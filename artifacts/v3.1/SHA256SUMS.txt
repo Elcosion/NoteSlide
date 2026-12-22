@@ -1,0 +1,3 @@
+d206402cfceae34ac558afc53678667c5de2a7bab5ec077c9dc5decdb2bcd63a  release/NoteSlide-Portable-3.1.0-x64.exe
+8c0a0b912f5595802e8398066388befd8a1822a7e85a961aec55a7c0f2c46907  release/NoteSlide-Setup-3.1.0-x64.exe
+303f7eff06a7686d383a6b28cf5d4918097148df29013bb2346af2c6975cb787  dist/index.html

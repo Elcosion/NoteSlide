@@ -58,7 +58,7 @@ function check(page) {
     if (short < 56) warn(area,'当前图幅偏窄/偏矮，建议换用更大图幅版式。');
   }
   for (const el of page.querySelectorAll('.card')) {
-    if (byCard(el)?.accent?.visible && tooLight(colorOf(byCard(el).accent))) warn(el,'这个颜色在白底上偏浅，投影时可能不易看清。');
+    if (el.querySelector(':scope > .stripe') && tooLight(colorOf(byCard(el).accent))) warn(el,'这个颜色在白底上偏浅，投影时可能不易看清。');
   }
   page.querySelectorAll('.badge').forEach(el=>el.remove());
   for (const [group,reasons] of warnings) {
@@ -187,23 +187,7 @@ function redraw(selectedId){
     b.setAttribute('role','button');b.tabIndex=0;
     b.onkeydown=e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.click()}};
     b.className='thumb';
-    b.draggable=true;
-    b.ondragstart=e=>{dragPage=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};
-    b.ondragover=e=>{
-      if(dragPage==null) return;
-      e.preventDefault();
-      b.classList.add('target');
-    };
-    b.ondragleave=()=>b.classList.remove('target');
-    b.ondragend=()=>{dragPage=null;document.querySelectorAll('.target').forEach(b=>b.classList.remove('target'))};
-    b.ondrop=e=>{
-      if(dragPage==null) return;
-      e.preventDefault();
-      const from=dragPage;
-      dragPage=null;
-      b.classList.remove('target');
-      movePage(from,i);
-    };
+    ThumbSet.drag(b,i);
     caption(b,s,i);
     b.onclick=e=>{if(!eventElement(e).closest('button'))pickPage(e,i)};
     const mini=element(b,'div','mini');
@@ -224,6 +208,7 @@ function redraw(selectedId){
   fit();
 }
 function init(){
+  Reveal.bind();
   bindCommands();
   bindTools();
   bindMath();
@@ -246,6 +231,7 @@ function init(){
     if(pages[current]) check(pages[current]);
   });
 }
+project=tutorialProject(); current=0;
 bindSuite();bindTables();bindAnnotations();
 init();
 bindPresent();bindPNG();bindPaletteCommands();bindOverview();bindEfficiency();bindRibbon();

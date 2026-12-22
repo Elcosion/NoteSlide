@@ -63,8 +63,48 @@ function finishCrop(apply){
   }
   paint(current);
 }
+async function autoTrim(card){
+  const asset=project.assets[card?.imageAssetId];
+  if(!asset||isLocked(card)||!host.idle()||cropping||preview)return;
+  const crop=card.imageCrop,rect=cropBox(asset,crop),token=uid();
+  const canvas=document.createElement('canvas');
+  pending.set(card,token);
+  try{
+    await host.hydrate();
+    const img=new Image();
+    img.src=host.source(asset);
+    await img.decode();
+    if(selected!==card||pending.get(card)!==token||card.imageCrop!==crop||cropping||
+       isLocked(card)||annotating||preview||dragging||isPresenting())return;
+    const bounds={left:asset.width,top:asset.height,right:0,bottom:0};
+    canvas.width=Math.min(rect.width,2048);
+    canvas.height=Math.min(rect.height,1024);
+    const ctx=requireValue(canvas.getContext('2d',{willReadFrequently:true}));
+    const right=rect.left+rect.width,bottom=rect.top+rect.height;
+    for(let y=rect.top;y<bottom;y+=canvas.height){
+      for(let x=rect.left;x<right;x+=canvas.width){
+        const w=Math.min(canvas.width,right-x),h=Math.min(canvas.height,bottom-y);
+        ctx.clearRect(0,0,w,h);
+        ctx.drawImage(img,x,y,w,h,0,0,w,h);
+        extendInkBounds(bounds,ctx.getImageData(0,0,w,h),x,y);
+      }
+    }
+    const next=trimmedCrop(bounds,rect,asset,crop);
+    if(!next)return message('当前图片已无多余白边');
+    record('','去除图片白边');
+    card.imageCrop=next;
+    card.imageTransform=original();
+    paint(current);
+    message('已自动裁除多余白边');
+  }catch{message('无法读取原图像素，请尝试手动裁切。')}
+  finally{
+    canvas.width=0;
+    if(pending.get(card)===token)pending.delete(card);
+  }
+}
 function bindCrop(){
   $('startCrop').onclick=()=>startCrop(selected);
+  $('autoTrim').onclick=()=>autoTrim(selected);
   $('resetCrop').onclick=()=>{
     if(cropping) finishCrop(false);
     record('','裁切图片');delete selected.imageCrop;selected.imageTransform=original();paint(current);

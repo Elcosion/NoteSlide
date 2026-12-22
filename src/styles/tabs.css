@@ -1,15 +1,25 @@
 #tabBar {
   height:var(--tabs);background:var(--soft);display:flex;align-items:center;gap:6px;
-  padding:0 42px 0 14px;position:relative;user-select:none
+  padding:0 14px;position:relative;user-select:none
 }
-#tabBar.native {padding-right:196px;-webkit-app-region:drag}
+#tabBar.native {padding-right:154px;-webkit-app-region:drag}
+#tabTools {display:flex;flex:none;margin-left:auto;align-items:center;gap:7px;-webkit-app-region:no-drag}
+main>#tabTools {display:none}
+#tabTools button {height:28px;font-size:13px;gap:5px}
+#tabTools button:hover:not(:disabled) {background:#e6e7ed}
+#tabTools #preview {padding:0 8px 0 10px;border-radius:var(--pill-radius) 0 0 var(--pill-radius)}
+#tabTools #showMenu {padding:0 4px 0 1px;width:22px;border-radius:0 var(--pill-radius) var(--pill-radius) 0}
+#tabTools :is(#sideMode,#search) {padding:0;width:29px;border-radius:var(--pill-radius)}
+#tabTools #sideMode[aria-pressed=true] {background:#dfeaff;color:var(--blue)}
 #tabBar .logo {flex:none;width:20px;height:20px;border-radius:6px;margin:0 7px 0 1px}
 #tabBar .logo i {width:12px;height:10px;border-radius:2px;box-shadow:-2px 2px #fff7}
 #tabBar .logo i:before {width:6px;height:2px;margin:2px}
 #tabBar :is(.tabList,.docTab,.windowButtons,button),button,input,select,textarea,[popover] {-webkit-app-region:no-drag}
-.tabList {display:flex;align-items:center;height:100%;min-width:0;overflow:auto hidden;scrollbar-width:none}
+.tabList {display:flex;align-items:center;height:100%;min-width:0;overflow:auto hidden;scrollbar-width:none;scroll-padding-inline:18px}
+.tabList.fadeEnd {mask-image:linear-gradient(to left,transparent,#000 20px)}
+@media(prefers-reduced-motion:no-preference){.tabList {scroll-behavior:smooth}}
 .docTab {
-  width:clamp(145px,14vw,207px);min-width:115px;cursor:default;position:relative;
+  flex:none;width:clamp(145px,14vw,207px);cursor:default;position:relative;
   display:flex;align-items:center;gap:6px;height:32px;padding:0 7px 0 14px;border-radius:var(--button-radius);
   font-size:13px;color:#626266;touch-action:none;outline-offset:-3px
 }

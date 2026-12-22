@@ -41,8 +41,24 @@ const TabStore=(()=>{
     const logo=element(row,'span','logo');element(logo,'i');
     logo.title='NoteSlide';
     const list=element(row,'div','tabList');list.setAttribute('role','tablist');
-    list.onwheel=e=>{list.scrollLeft+=e.deltaY};
+    function fade(){
+      list.classList.toggle('fadeEnd',list.scrollWidth-list.clientWidth>list.scrollLeft+1);
+    }
+    new ResizeObserver(fade).observe(list);
+    list.addEventListener('scroll',fade);
+    let destination=0,lastWheel=-Infinity;
+    list.onwheel=e=>{
+      if(!e.deltaY||e.deltaX||e.ctrlKey||e.metaKey)return;
+      const max=list.scrollWidth-list.clientWidth;
+      if(max<=0)return;
+      e.preventDefault();
+      if(e.timeStamp-lastWheel>200)destination=list.scrollLeft;
+      lastWheel=e.timeStamp;
+      destination=clamp(destination+e.deltaY*(e.deltaMode===1?18:1),0,max);
+      list.scrollTo({left:destination});
+    };
     button(row,'newTab','新建标签页 Ctrl+T','＋',()=>act('new'));
+    row.append($('tabTools'));
     const hint=element(document.body,'div','tabHint','松手独立为新窗口');
     hint.hidden=true;
     const menu=element(document.body,'div');
@@ -56,7 +72,7 @@ const TabStore=(()=>{
       expand=button(buttons,'maxWindow','最大化','□',()=>api.window('max'));
       button(buttons,'closeWindow','关闭窗口','×',()=>api.window('close'));
       const move=button($('filePanel'),'moveTab','移至新窗口','移至新窗口',()=>act('move',active));
-      $('demo').before(move);
+      $('tutorial').before(move);
     }
     function menuFor(e,t){
       e.preventDefault();
@@ -135,8 +151,13 @@ const TabStore=(()=>{
         el.firstChild.textContent=name(t);
         return el;
       });
-      if(items.length!==list.children.length||items.some((el,i)=>list.children[i]!==el))list.replaceChildren(...items);
-      if(changed)items[tabs.indexOf(chosen)]?.scrollIntoView({block:'nearest',inline:'nearest'});
+      const reordered=items.length!==list.children.length||items.some((el,i)=>list.children[i]!==el);
+      if(reordered)list.replaceChildren(...items);
+      if(changed||reordered){
+        lastWheel=-Infinity;
+        items[tabs.indexOf(chosen)]?.scrollIntoView({block:'nearest',inline:'nearest'});
+        fade();
+      }
     }
     function maximized(yes){
       expand.textContent=yes?'❐':'□';

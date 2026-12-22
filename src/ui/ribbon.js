@@ -56,12 +56,42 @@ function updatePDFSwitch(on=pdfIncludesBackup()){
     '当前：仅导出正文 '+(total-n)+' 页（点击切换含 '+n+' 张备用页）';
   toggle.setAttribute('aria-label',toggle.title);
 }
+// Hidden input values reflect into the value attribute. This also updates
+// the button states after Undo, opening a document or switching pages.
+function bindSegments(){
+  for(const root of document.querySelectorAll('.segments')){
+    const input=requireValue(root.querySelector('input')),options=root.querySelectorAll('button');
+    const spacing=input.id==='spacing';
+    function reflect(){
+      for(const item of options){
+        item.setAttribute('aria-pressed',String(input.value===item.value));
+        item.disabled=input.disabled;
+      }
+      if(spacing)$('lineChoice').textContent=(input.value||'行距')+' ▾';
+      if(input.title)root.setAttribute('title',input.title);
+    }
+    for(const item of options)item.onclick=()=>{
+      if(spacing)$('linePanel').hidePopover();
+      if(input.disabled||input.value===item.value)return;
+      input.value=item.value;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    new MutationObserver(reflect).observe(input,{attributeFilter:['value','disabled','title']});
+    reflect();
+  }
+  $('lineChoice').onclick=()=>{
+    const rect=$('lineChoice').getBoundingClientRect(),panel=$('linePanel');
+    panel.style.right=Math.max(4,innerWidth-rect.right)+'px';
+    panel.style.top=rect.bottom+6+'px';
+  };
+}
 function bindRibbon(){
+  bindSegments();
   bindDrawers();
   $('pdfBackup').onclick=()=>updatePDFSwitch(!pdfIncludesBackup());
   const ribbon=$('ribbon'),tools=$('tools'),more=$('moreFormat'),panel=$('morePanel');
   const controls=Array.from(tools.children).filter(el=>el!==more&&el!==panel);
-  const batches=['[data-list],#spacing','[data-mark=underline],[data-mark=sup],[data-mark=sub]','[data-align]','#resetSize,#decrease,#increase','#symbolsBtn,#formula','[data-mark],#textColor','#size','#painter','#fontChoice'];
+  const batches=['[data-list],#lineControl','[data-mark=underline],[data-mark=sup],[data-mark=sub]','[data-align]','#resetSize,#decrease,#increase','#symbolsBtn,#formula','[data-mark],#textColor','#size','#painter','#fontChoice'];
   // Cache thresholds per density. During a rail animation only move controls
   // when a complete group crosses a breakpoint, never on every animation frame.
   const widths=new Map();

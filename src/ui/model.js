@@ -13,5 +13,4 @@ function button(parent,id,title,text,click) {
   b.onclick=click;
   return b;
 }
-project=migrate(sample);
-current=Math.min(1,project.slides.length-1);
+if(sample.slides.length){project=migrate(sample);current=Math.min(1,project.slides.length-1)}

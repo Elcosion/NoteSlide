@@ -39,9 +39,9 @@ async function drawers(p,r,ea){
   await leave();await p.waitForTimeout(155);assert(await p.isVisible('nav.revealed'));
   await p.waitForSelector('nav',{state:'hidden'});assert.deepEqual(await stage(),full);
   await reveal(true);await shot('drawer_right');
-  await p.focus('#headerPlacement');await leave();await p.waitForTimeout(520);
+  await p.click('#footerPanel summary');await p.focus('#footerText');await leave();await p.waitForTimeout(520);
   assert(await p.isVisible('aside.revealed'));
-  await p.evaluate(()=>$('headerPlacement').blur());
+  await p.evaluate(()=>{$('footerText').blur();$('footerPanel').querySelector('details').open=false;document.querySelector('aside').scrollTop=0});
   await p.waitForSelector('aside',{state:'hidden'});
   await reveal(true);
   const box=await p.locator('#themeWheel').boundingBox();

@@ -1,4 +1,7 @@
 'use strict';
+if(process.argv.slice(1).includes('--cli'))require('./cli').run();
+else{
+const {bindBackground,atomic,stamp}=require('./background');
 const {app,BrowserWindow,dialog,ipcMain,session,clipboard,ClipboardItem,Menu,screen}=require('electron');
 const path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
@@ -15,7 +18,7 @@ const maxSize=256*1024*1024;
 const windows=new Map(),sessions=new Map(),moves=new Map();
 let recent=[],recentPath,recoveryDir,first=true;
 const args=process.argv.slice(1);
-const initial=args.find(f=>!f.startsWith('-')&&/\.noteslide$/i.test(f));
+const initial=args.find(f=>!f.startsWith('-')&&/\.(noteslide|nstpl)$/i.test(f));
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('disable-sync');
@@ -23,12 +26,6 @@ app.commandLine.appendSwitch('disable-sync');
 app.commandLine.appendSwitch('disable-gpu-rasterization');
 const workers=Math.min(8,Math.floor(require('node:os').availableParallelism()/2));
 if(workers>4)app.commandLine.appendSwitch('num-raster-threads',String(workers));
-function atomic(file,data){
-  const tmp=path.join(path.dirname(file),'.noteslide-'+randomUUID()+'.tmp');
-  const fd=fs.openSync(tmp,'wx');
-  try{fs.writeFileSync(fd,data);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
-  fs.renameSync(tmp,file);
-}
 function read(file){
   const stat=fs.statSync(file);
   if(!stat.isFile()||stat.size>maxSize) throw Error('不是工程文件或超过 256 MiB');
@@ -61,12 +58,13 @@ function lookup(client,id){
   if(!tab||tab.client!==client) throw Error('工程未绑定到此窗口');
   return tab;
 }
-function register(client,file='',recovered=false){
+function register(client,file='',recovered=false,version=null){
+  if(/\.nstpl$/i.test(file))file='';
   if(file&&!recovered&&focusExisting(file)) throw Error('文件已在其他标签页打开');
   const id=randomUUID(),recovery=path.join(recoveryDir,'session-'+process.pid+'-'+id+'.noteslide');
   if(recovered) fs.renameSync(file,recovery);
   const filePath=recovered?'':file;
-  sessions.set(id,{client,file:filePath,recovery,dirty:recovered});
+  sessions.set(id,{client,file:filePath,recovery,dirty:recovered,stamp:filePath?version:null});
   if(filePath) setFile(filePath);
   return {tabId:id,recoveryId:id,filePath};
 }
@@ -84,10 +82,10 @@ function focusExisting(file,except){
   return false;
 }
 function chooseFile(client,file,recovered=false){
-  if(!file||!/\.(noteslide|json)$/i.test(file)) throw Error('不支持此文件');
+  if(!file||!/\.(noteslide|nstpl|json)$/i.test(file)) throw Error('不支持此文件');
   if(!recovered&&focusExisting(file)) return;
-  const bytes=read(file);
-  client.candidate={file,recovered};
+  const version=stamp(file),bytes=read(file);
+  client.candidate={file,recovered,version};
   return {name:recovered?'':path.basename(file),bytes,recovered};
 }
 let maintenance;
@@ -275,47 +273,56 @@ function bind(){
     }
     return {recent};
   });
+  bindBackground({dir,lookup,handle,notify,windows});
   handle('open',async(client,index)=>{
     if(index==='cli')return chooseFile(client,client.queue.shift());
-    if(index!==-1){
+    if(index!==-1&&index!=='template'){
       if(!recent.includes(index)) throw Error('最近项目不存在');
       return chooseFile(client,index);
     }
-    const {canceled,filePaths}=await dialog.showOpenDialog(client.win,{properties:['openFile'],filters:[{name:'NoteSlide 工程',extensions:['noteslide','json']}]});
+    const {canceled,filePaths}=await dialog.showOpenDialog(client.win,{properties:['openFile'],filters:index==='template'?[{name:'NoteSlide 模板',extensions:['nstpl']}]:[{name:'NoteSlide 工程与模板',extensions:['noteslide','nstpl','json']}]});
     if(!canceled) return chooseFile(client,filePaths[0]);
   });
   handle('register',(client,accept)=>{
-    if(!accept)return register(client);
+    if(!accept){client.candidate=null;return register(client)}
     if(!client.candidate) throw Error('尚未选择工程');
-    const {file,recovered}=client.candidate;
+    const {file,recovered,version}=client.candidate;
     client.candidate=null;
-    return register(client,file,recovered);
+    return register(client,file,recovered,version);
   });
-  handle('discard',(client,id)=>{
+  handle('discard',async(client,id)=>{
     const tab=lookup(client,id);
+    await tab.pending?.catch(()=>{});
     clean(tab.recovery);sessions.delete(id);
   });
   handle('confirm',confirmChanges);
+  const overwrite=require('./versions').bindFiles({app,dialog,shell:require('electron').shell,handle,lookup,read});
+  handle('template',async({win},data)=>{
+    validate(data);
+    const file=await destination(win,'nstpl','另存为 NoteSlide 模板','演示模板.nstpl');
+    if(!file)return false;
+    atomic(file,data);return true;
+  });
   handle('save',async(client,id,data,as)=>{
     validate(data);
     const tab=lookup(client,id);
+    await tab.pending?.catch(()=>{});
+    tab.staging=null;
     let file=tab.file;
     if(as||!file.toLowerCase().endsWith('.noteslide')){
       file=await destination(client.win,'noteslide','保存 NoteSlide 工程',file?.replace(/\.json$/i,'.noteslide')||'未命名.noteslide');
     }
     if(!file) return;
     if(lookup(client,id)!==tab||focusExisting(file,id))throw Error('文件已在其他标签页打开，无法覆盖');
-    atomic(file,data);
-    tab.file=file;
+    const same=tab.file&&path.resolve(file).toLowerCase()===path.resolve(tab.file).toLowerCase();
+    if(same)overwrite(file,()=>atomic(file,data,as?null:tab.stamp));
+    else atomic(file,data);
+    tab.file=file;tab.stamp=stamp(file);tab.lastBackup=same?Date.now():null;
     setFile(file);
     clean(tab.recovery);
     return {filePath:file,name:path.basename(file)};
   });
-  handle('snapshot',(client,id,data)=>{
-    validate(data);
-    const t=lookup(client,id);
-    if(t.dirty)atomic(t.recovery,data);
-  });
+
   handle('dirty',(client,id,value)=>{lookup(client,id).dirty=!!value});
   handle('image',async()=> (await clipboardData(clipboard)).files[0]);
   handle('clipboard',()=>clipboardData(clipboard));
@@ -328,7 +335,7 @@ function bind(){
     atomic(file,bytes);
   });
   handle('drop', (client,file)=>{
-    if(typeof file!=='string'||!path.isAbsolute(file)||!file.toLowerCase().endsWith('.noteslide'))throw Error('请拖入本地工程');
+    if(typeof file!=='string'||!path.isAbsolute(file)||!/\.(noteslide|nstpl)$/i.test(file))throw Error('请拖入本地工程');
     return chooseFile(client,file);
   });
   handle('copy-card',async(_,bytes)=>{
@@ -465,7 +472,7 @@ else app.whenReady().then(()=>{
   bindPresentation();
   createWindow();
   app.on('second-instance',(_,argv,cwd)=>{
-    const file=argv.find(f=>!f.startsWith('-')&&/\.noteslide$/i.test(f));
+    const file=argv.find(f=>!f.startsWith('-')&&/\.(noteslide|nstpl)$/i.test(f));
     const client=[...windows.values()].find(c=>c.win.isFocused())||windows.values().next().value;
     if(!client)return;
     const {win}=client;
@@ -478,3 +485,4 @@ else app.whenReady().then(()=>{
   });
 });
 app.on('window-all-closed',()=>app.quit());
+}

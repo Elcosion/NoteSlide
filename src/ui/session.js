@@ -4,7 +4,8 @@ const host=(()=>{
   const {api,local,source,styleStore}=storage;
   const hydrate=(doc=project)=>storage.hydrate(doc);
   let active,busy=false,timer,firstEdit=0,bar,webPage,writing=true;
-  const tabs=[],backups=new Set();
+  const tabs=[];
+  const saver=fileScheduler(api,{tabs,remember,title,statusOf:(t,text)=>{if(active===t)status(text)}});
   const idle=()=>!busy&&!isPresenting()&&!dragging&&!pending.size&&!printing&&!document.querySelector('dialog[open]');
   const name=t=>t.filename||t.project.meta.title||'无标题演示';
   const status=text=>$('local').textContent=text;
@@ -53,24 +54,7 @@ const host=(()=>{
     if(dragging||busy){timer=setTimeout(backup,240);return}
     try{
       remember();
-      if(api){
-        for(const t of [...backups]){
-          if(!tabs.includes(t)||!t.dirty){backups.delete(t);continue}
-          const rev=t.rev;
-          try{
-            await hydrate(t.project);
-            if(rev!==t.rev||!t.dirty||!tabs.includes(t)||!backups.has(t))continue;
-            if(dragging||busy){timer=setTimeout(backup,240);continue}
-            await api.snapshot(t.tabId,archive.pack(t.project));
-            if(rev===t.rev){
-              backups.delete(t);
-              if(t===active&&t.dirty)status('已留恢复副本');
-            }
-          }catch{
-            if(t.dirty&&tabs.includes(t))message(name(t)+' 暂存失败，请立即另存。');
-          }
-        }
-      }else if(writing){
+      if(!api&&writing){
         const t=active,rev=t.rev;
         await local({tabs,activeId:t.tabId});
         if(t===active&&t.rev===rev&&t.dirty)status('已本地暂存');
@@ -88,8 +72,8 @@ const host=(()=>{
     active.rev++;
     if(!active.dirty)mark(true);
     status('编辑中');
-    if(api)backups.add(active);
-    schedule();
+    if(api)saver.changed(active);
+    else schedule();
   }
   function recent(list){
     $('recent').replaceChildren();
@@ -119,11 +103,15 @@ const host=(()=>{
   function session(doc,filename='',dirty=false,current=0){
     const tabId=uid();
     return {tabId,recoveryId:tabId,project:doc,current,activeSlideId:doc.slides[current].id,
-      filePath:'',filename,dirty,rev:0,history:{past:[],future:[]}};
+      filePath:/** @type {string|null} */ (''),filename,dirty,rev:0,history:{past:[],future:[]}};
   }
   async function load(result){
     if(!result?.bytes)return;
-    const {doc}=await archive.open(new Uint8Array(result.bytes));
+    const {doc,kind}=await archive.open(new Uint8Array(result.bytes));
+    if(kind==='template'||/\.nstpl$/i.test(result.name)){
+      const t=session(doc,'未命名 - 来自 '+(result.name||doc.meta.title).replace(/\.(nstpl|noteslide)$/i,''));
+      await add(t);t.filePath=null;return;
+    }
     await add(session(doc,result.name,!!result.recovered,0),true);
   }
   async function run(fn){
@@ -138,6 +126,7 @@ const host=(()=>{
   }
   async function persist(as=false){
     const t=active;
+    await saver.settle(t);
     await hydrate();
     const version=t.rev,data=archive.pack();
     if(api){
@@ -145,8 +134,8 @@ const host=(()=>{
       if(!result)return false;
       t.filename=result.name;
       t.filePath=result.filePath;
-      if(version!==t.rev){title();schedule();return false}
-      backups.delete(t);
+      if(version!==t.rev){title();saver.changed(t);return false}
+      saver.cancel(t);
     }else{
       downloadBlob(new Blob([data],{type:'application/zip'}),name(t).replace(/\.(noteslide|json)$/i,'')+'.noteslide');
       schedule();
@@ -157,6 +146,7 @@ const host=(()=>{
   }
   function save(as=false){return run(()=>persist(as))}
   async function allow(t){
+    await saver.settle(t);
     if(!t.dirty)return true;
     activate(t);
     if(!api)return confirm(name(t)+' 有未导出的修改。放弃修改并继续？');
@@ -165,7 +155,7 @@ const host=(()=>{
   }
   /** @param {string|number} [index] @param {File} [file] */
   async function open(index=-1,file){
-    if(!api&&!file){$('importFile').click();return}
+    if(!api&&!file){$('importFile').accept=index==='template'?'.nstpl':'.noteslide,.nstpl,.json';$('importFile').click();return}
     return run(async()=>load(api?await api.open(index):{name:requireValue(file).name,bytes:new Uint8Array(await requireValue(file).arrayBuffer())}));
   }
   function drop(file){
@@ -187,11 +177,9 @@ const host=(()=>{
     });
   }
   async function blank(){
-    const doc=migrate(sample);
-    doc.meta={title:'无标题演示',meetingAndDate:'',updatedAt:new Date().toISOString()};
-    doc.assets={};
-    doc.footer.text='';
-    doc.slides=[createSlide('blank')];
+    const doc={schemaVersion:4,meta:{title:'无标题演示',meetingAndDate:'',updatedAt:new Date().toISOString()},
+      theme:{presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
+      footer:{text:'',showFooterText:true,showPageNumber:true,pageNumberFormat:'number',hideOnCover:true},assets:{},slides:[createSlide('blank')]};
     try{
       const defaults=await styleStore();
       if(defaults){
@@ -207,10 +195,18 @@ const host=(()=>{
     }catch{message('默认外观无法读取，已使用出厂设置。')}
     return session(doc);
   }
-  function reset(demo){return run(async()=>add(demo?session(migrate(sample)):await blank()))}
+  function saveTemplate(){
+    return run(async()=>{
+      await hydrate();
+      const data=archive.pack(project,'template');
+      if(api){if(!await api.template(data))return}
+      else downloadBlob(new Blob([data],{type:'application/zip'}),name(active).replace(/\.(noteslide|json)$/i,'')+'.nstpl');
+      message(api?'模板已保存，当前工程保持不变。':'已请求下载模板。');
+    });
+  }
   function hide(){ $('filePanel').hidePopover() }
   function remove(t){
-    backups.delete(t);
+    saver.cancel(t);
     const i=tabs.indexOf(t);
     tabs.splice(i,1);
     if(t===active){
@@ -229,6 +225,7 @@ const host=(()=>{
   async function move(t,point){
     if(!api||!tabs.includes(t))return;
     remember();
+    await saver.settle(t);
     const payload=TabStore.encode(t);
     if(await api.detach(t.tabId,payload,point))remove(t);
     else message('未能移至目标窗口，工程仍在当前窗口。');
@@ -244,7 +241,7 @@ const host=(()=>{
       activate(t);
       ok=await api.attach(token,true);
       if(!ok)throw Error('标签接收超时');
-      if(t.dirty){backups.add(t);schedule()}
+      if(t.dirty)saver.changed(t);
     }finally{
       if(!ok){
         if(t&&tabs.includes(t))tabs.splice(tabs.indexOf(t),1);
@@ -282,6 +279,7 @@ const host=(()=>{
     }
     if(type==='max')return bar.maximized(data);
     if(type==='recent')return recent(data);
+    if(type==='automatic')return saver.update(data);
     if(type==='close'){
       const ok=!busy&&!dragging&&!pending.size&&!printing&&await run(async()=>{
         for(const t of tabs)if(!await allow(t))return false;
@@ -303,11 +301,19 @@ const host=(()=>{
   async function start(){
     if(api?.audience)return Present.audience(api);
     bar=TabStore.build(act,api);
+    bindFileTools(api,()=>api?.versions(active.tabId),async key=>{
+      const bytes=await api?.versions(active.tabId,key);
+      const {doc}=await archive.open(new Uint8Array(bytes));
+      await add(session(doc,name(active).replace(/\.noteslide$/i,'')+' · 恢复版.noteslide',true));
+      mark(true);
+    });
     $('styleSave').onclick=()=>setDefault(false);
     $('styleReset').onclick=()=>setDefault(true);
     $('handout').onclick=()=>{hide();printSlides(true,true)};
+    await saver.setup();
     $('save').onclick=()=>save();
-    for(const [id,fn] of Object.entries({blank:()=>reset(false),demo:()=>reset(true),saveAs:()=>save(true),open:()=>open()})){
+    for(const [id,fn] of Object.entries({blank:()=>run(async()=>add(await blank())),tutorial:()=>run(()=>add(session(tutorialProject()))),
+      templateSave:saveTemplate,templateNew:()=>open('template'),saveAs:()=>save(true),open:()=>open()})){
       $(id).onclick=()=>{hide();fn()};
     }
     $('importFile').onchange=e=>{
@@ -424,5 +430,5 @@ const host=(()=>{
     }).finally(focusPage);
   }
   return {desktop:!!api,drop,copyCard:(...args)=>requireValue(api).copyCard(...args),saveImage:(...args)=>requireValue(api).saveImage(...args),idle,screen:(...params)=>api?.screen(...params),sheetCSS:()=>api?.sheetCSS(),
-    savePNG:(...params)=>requireValue(api).png(...params),navigated,cropPending,hydrate,source,importPages,copyPage,pastePage,run,start,edited,title,clipboard,readClipboard,print};
+    batch:(...params)=>requireValue(api).batch(...params),savePNG:(...params)=>requireValue(api).png(...params),navigated,cropPending,hydrate,source,importPages,copyPage,pastePage,run,start,edited,title,clipboard,readClipboard,print};
 })();

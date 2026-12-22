@@ -1,33 +1,35 @@
 'use strict';
-let picked=[],owner=null,pageSet=[],pageAnchor=0,spaceDown=false;
+let picked=[],owner=null,pageSet=[],pageAnchor=0;
 const parentOf=n=>slide().elements.find(c=>c.blocks?.includes(n)||c.accent===n);
 const isLocked=n=>!!(n?.locked||parentOf(n)?.locked);
 function render(page,s,index,doc=project){
   const gaps=drawSlide(page,s,index,doc,{field,tableBlock,slot});
   const palette=doc.theme.palette;
   const a=pageAccent(s);
-  if(a?.visible){
+  if(Bento.accentShown(s,a,doc.theme)){
     const stripe=box(page,'stripe thankLine',s.sectionAccent?[80,232,48,5]:[462,162,36,4.5]);
     stripe.style.background=a.customColor||palette[a.slot];
   }
   drawProgress(page,s,doc);
   renderFooter(page,s,index);
   renderLogo(page,s,doc);
-  if(doc===project)drawPills(page,gaps);
+  if(doc===project){drawPills(page,gaps);captionControls(s)}
 }
 function clearPageSet(){
-  for(const i of pageSet)thumbs[i]?.closest('.thumb').classList.remove('multi');
+  for(const i of pageSet){
+    const row=thumbs[i]?.closest('.thumb');
+    if(row){row.classList.remove('multi');delete row.dataset.order}
+  }
   pageSet=[];
 }
 function pickPage(e,i){
+  if(!pageSet.length)pageAnchor=current;
   const prev=pageSet.length?pageSet:[current];
   const next=e.shiftKey?project.slides.map((_,k)=>k).filter(k=>k>=Math.min(pageAnchor,i)&&k<=Math.max(pageAnchor,i)):
     e.ctrlKey||e.metaKey?(prev.includes(i)&&prev.length>1?prev.filter(j=>j!==i):[...new Set([...prev,i])]):[i];
   if(!e.shiftKey)pageAnchor=i;
   go(next.includes(i)?i:next.at(-1));
-  pageSet=next;
-  for(const j of next)thumbs[j].closest('.thumb').classList.add('multi');
-  thumbs[current].closest('.thumb').focus({preventScroll:true});
+  ThumbSet.mark(next);
 }
 function deletePages(){
   if(project.slides.length===1)return message('至少保留一页。');
@@ -125,11 +127,7 @@ function bindCanvas(){
     for(const a of targets()){a.slot=slot;delete a.customColor}
     paint(current);
   });
-  $('stripeOn').onchange=()=>{record('','调整彩线');for(const a of targets())a.visible=$('stripeOn').checked;paint(current)};
   const deck=$('deck');
-  window.addEventListener('keyup',e=>{if(e.code==='Space')spaceDown=false});
-  window.addEventListener('blur',()=>spaceDown=false);
-  document.addEventListener('keydown',e=>{if(e.code==='Space'&&selected?.type==='image'&&!editing&&!eventElement(e).matches('textarea,input')){spaceDown=true;e.preventDefault()}});
   deck.onpointerdown=e=>{
     if(preview||cropping||e.button!==0||eventElement(e).closest('button,.pageLogo,.pill,.bannerGrip,.annotating,.tableActions,.tableGrip'))return;
     const hit=eventElement(e).closest('.card')?.nodeModel;
@@ -147,7 +145,6 @@ function bindCanvas(){
     }
     const card=eventElement(e).closest('.card')?.nodeModel;
     const n=grip?.block||eventElement(e).closest('.slot')?.nodeModel||card;
-    if(spaceDown&&(n?.imageTransform?.zoom??1)>1)return;
     e.preventDefault();
     $('stage').focus({preventScroll:true});clearEditing();
     select(n);

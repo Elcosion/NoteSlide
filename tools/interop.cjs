@@ -46,7 +46,7 @@ async function checkImport(p,file,indices,theme){
   await p.setInputFiles('#pageFile',file);
   await p.waitForSelector('#imports .mini');
   for(const n of indices)await p.locator('#imports button').nth(n).click();
-  await p.selectOption('#importTheme',theme);
+  await p.click('#importTheme ~ button[value="'+theme+'"]');
   await p.click('#confirmImport');
   await p.waitForFunction(n=>pages.length===n&&!document.querySelector('main').inert,before.slides.length+indices.length);
   const after=await state(p);

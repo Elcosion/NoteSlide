@@ -1,0 +1,3377 @@
+[
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "NoteSlide-acceptance",
+          "version": "1"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "noteslide-mcp",
+          "version": "3.1.0"
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized",
+      "params": {}
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list",
+      "params": {}
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "name": "noteslide_get_schema",
+            "description": "获取 13 种版式、JSON Schema 与 SVG 静帧约定",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_create_deck",
+            "description": "用声明式对象建稿并检查真实排版。base 为图片基准目录。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "input": {
+                  "type": "object"
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "template": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "base": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "input",
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_inspect_deck",
+            "description": "读取文稿或模板结构、公式和备注",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "deck"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_upsert_slide",
+            "description": "按 1 起始页号替换。省略 index 追加，省略 output 原地修改。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "slide": {
+                  "type": "object"
+                },
+                "base": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "deck",
+                "slide"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_delete_slides",
+            "description": "删除指定页号，至少保留一页。省略 output 原地修改。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "indices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "deck",
+                "indices"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_reorder_slides",
+            "description": "用全部页号的排列重排，省略 output 原地修改。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "indices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "deck",
+                "indices"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_replace_image",
+            "description": "替换第 index 页第 cardIndex 卡首图。image 为含 image 路径或 svg 的对象，支持 autoTrim 和 annotations。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "cardIndex": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "image": {
+                  "type": "object"
+                },
+                "base": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "deck",
+                "index",
+                "cardIndex",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_check_layout",
+            "description": "检查溢出、字号下限、缺图与小图",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "deck"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_render_slides",
+            "description": "高清 PNG，页码从 1 开始。指定页码时包含所选备用页。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "directory": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slides": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "scale": {
+                  "type": "integer",
+                  "enum": [
+                    2,
+                    3
+                  ]
+                },
+                "includeBackup": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "deck",
+                "directory"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_export_pdf",
+            "description": "导出矢量正文或 A4 备注讲义",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "handout": {
+                  "type": "boolean"
+                },
+                "includeBackup": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "deck",
+                "output"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "noteslide_open_gui",
+            "description": "在桌面打开指定工程，供人工编辑",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "deck": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "deck"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_get_schema",
+        "arguments": {}
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"schema\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"NoteSlide AI Deck v1\",\"type\":\"object\",\"properties\":{\"$schema\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"meetingAndDate\":{\"type\":\"string\"}},\"required\":[],\"additionalProperties\":false},\"template\":{\"type\":\"string\",\"pattern\":\"\\\\.[nN][sS][tT][pP][lL]$\"},\"theme\":{\"type\":\"object\",\"properties\":{\"presetId\":{\"enum\":[\"bright\",\"coast\",\"aurora\",\"sunset\",\"projector\",\"mono-blue\",\"custom\"]},\"palette\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"},\"minItems\":6,\"maxItems\":6},\"hideAllAccents\":{\"type\":\"boolean\"}},\"required\":[],\"additionalProperties\":false},\"typography\":{\"type\":\"object\",\"properties\":{\"cjkFont\":{\"enum\":[\"sans\",\"serif\",\"kai\",\"fangsong\",\"round\"]},\"latinFont\":{\"enum\":[\"sans\",\"serif\",\"mono\",\"calibri\",\"georgia\"]}},\"required\":[],\"additionalProperties\":false},\"footer\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\"},\"align\":{\"enum\":[\"left\",\"center\",\"right\"]},\"showFooterText\":{\"type\":\"boolean\"},\"showPageNumber\":{\"type\":\"boolean\"},\"hideOnCover\":{\"type\":\"boolean\"},\"pageNumberFormat\":{\"enum\":[\"number\",\"number-total\"]}},\"required\":[],\"additionalProperties\":false},\"logo\":{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\"},\"opacity\":{\"type\":\"number\",\"minimum\":0.2,\"maximum\":1},\"assetId\":{\"type\":\"string\"},\"rect\":{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},\"w\":{\"type\":\"number\"},\"h\":{\"type\":\"number\"}},\"required\":[\"x\",\"y\",\"w\",\"h\"],\"additionalProperties\":false}},\"required\":[],\"additionalProperties\":false},\"progressBar\":{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\"},\"position\":{\"enum\":[\"top\",\"bottom\"]},\"slot\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":5},\"customColor\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"},\"hideOnCover\":{\"type\":\"boolean\"},\"hideOnThanks\":{\"type\":\"boolean\"}},\"required\":[],\"additionalProperties\":false},\"slides\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/slide\"},\"minItems\":1}},\"required\":[\"slides\"],\"additionalProperties\":false,\"$defs\":{\"slide\":{\"type\":\"object\",\"properties\":{\"layout\":{\"enum\":[\"cover-minimal\",\"section-divider\",\"three-column-cards\",\"two-figure-compare\",\"single-figure-conclusion\",\"four-metrics\",\"four-grid\",\"six-grid\",\"wide-figure-two-notes\",\"side-figure-notes\",\"summary-split\",\"thank-you-minimal\",\"blank\"]},\"title\":{\"type\":\"string\"},\"subtitle\":{\"type\":\"string\"},\"eyebrow\":{\"type\":\"string\"},\"authors\":{\"type\":\"string\"},\"affiliation\":{\"type\":\"string\"},\"number\":{\"type\":\"string\"},\"lead\":{\"type\":\"string\"},\"contact\":{\"type\":\"string\"},\"thanks\":{\"type\":\"string\"},\"notes\":{\"type\":\"string\"},\"isBackup\":{\"type\":\"boolean\"},\"revealEnabled\":{\"type\":\"boolean\"},\"cards\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/card\"},\"minItems\":0},\"footerNote\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"},\"step\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"body\"],\"additionalProperties\":false}},\"required\":[\"layout\"],\"additionalProperties\":false},\"card\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"stepLabel\":{\"type\":\"string\"},\"step\":{\"type\":\"integer\",\"minimum\":0},\"body\":{\"type\":\"string\"},\"caption\":{\"type\":\"string\"},\"metric\":{\"type\":\"string\"},\"image\":{\"type\":\"string\"},\"svg\":{\"type\":\"string\"},\"autoTrim\":{\"type\":\"boolean\"},\"annotations\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/annotation\"},\"minItems\":0},\"table\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"minItems\":1},\"minItems\":1}},\"required\":[],\"additionalProperties\":false,\"not\":{\"required\":[\"image\",\"svg\"]}},\"annotation\":{\"oneOf\":[{\"type\":\"object\",\"properties\":{\"type\":{\"const\":\"label\"},\"x\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"y\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"text\":{\"type\":\"string\"},\"color\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"},\"fillAlpha\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"fontSizePt\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"strokePt\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"required\":[\"type\",\"x\",\"y\",\"text\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"type\":{\"const\":\"arrow\"},\"x1\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"y1\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"x2\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"y2\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"color\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"},\"fillAlpha\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"fontSizePt\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"strokePt\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"required\":[\"type\",\"x1\",\"y1\",\"x2\",\"y2\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"type\":{\"const\":\"rect\"},\"x\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"y\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"w\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"h\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"color\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-fA-F]{6}$\"},\"fillAlpha\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"fontSizePt\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"strokePt\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"required\":[\"type\",\"x\",\"y\",\"w\",\"h\"],\"additionalProperties\":false}]}}},\"layouts\":[\"cover-minimal\",\"section-divider\",\"three-column-cards\",\"two-figure-compare\",\"single-figure-conclusion\",\"four-metrics\",\"four-grid\",\"six-grid\",\"wide-figure-two-notes\",\"side-figure-notes\",\"summary-split\",\"thank-you-minimal\",\"blank\"],\"svg\":\"Self-contained SVG with viewBox, CSS @keyframes. No scripts, external resources or events. data-print-frame=\\\"true\\\" shows a static layer; \\\"false\\\" hides a moving layer in exports.\"}"
+          }
+        ],
+        "structuredContent": {
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoteSlide AI Deck v1",
+            "type": "object",
+            "properties": {
+              "$schema": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "meetingAndDate": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "template": {
+                "type": "string",
+                "pattern": "\\.[nN][sS][tT][pP][lL]$"
+              },
+              "theme": {
+                "type": "object",
+                "properties": {
+                  "presetId": {
+                    "enum": [
+                      "bright",
+                      "coast",
+                      "aurora",
+                      "sunset",
+                      "projector",
+                      "mono-blue",
+                      "custom"
+                    ]
+                  },
+                  "palette": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "hideAllAccents": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "typography": {
+                "type": "object",
+                "properties": {
+                  "cjkFont": {
+                    "enum": [
+                      "sans",
+                      "serif",
+                      "kai",
+                      "fangsong",
+                      "round"
+                    ]
+                  },
+                  "latinFont": {
+                    "enum": [
+                      "sans",
+                      "serif",
+                      "mono",
+                      "calibri",
+                      "georgia"
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "footer": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "align": {
+                    "enum": [
+                      "left",
+                      "center",
+                      "right"
+                    ]
+                  },
+                  "showFooterText": {
+                    "type": "boolean"
+                  },
+                  "showPageNumber": {
+                    "type": "boolean"
+                  },
+                  "hideOnCover": {
+                    "type": "boolean"
+                  },
+                  "pageNumberFormat": {
+                    "enum": [
+                      "number",
+                      "number-total"
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "logo": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0.2,
+                    "maximum": 1
+                  },
+                  "assetId": {
+                    "type": "string"
+                  },
+                  "rect": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "w": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "progressBar": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "enum": [
+                      "top",
+                      "bottom"
+                    ]
+                  },
+                  "slot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "customColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "hideOnCover": {
+                    "type": "boolean"
+                  },
+                  "hideOnThanks": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "slides": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/slide"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "slides"
+            ],
+            "additionalProperties": false,
+            "$defs": {
+              "slide": {
+                "type": "object",
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "cover-minimal",
+                      "section-divider",
+                      "three-column-cards",
+                      "two-figure-compare",
+                      "single-figure-conclusion",
+                      "four-metrics",
+                      "four-grid",
+                      "six-grid",
+                      "wide-figure-two-notes",
+                      "side-figure-notes",
+                      "summary-split",
+                      "thank-you-minimal",
+                      "blank"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "eyebrow": {
+                    "type": "string"
+                  },
+                  "authors": {
+                    "type": "string"
+                  },
+                  "affiliation": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "lead": {
+                    "type": "string"
+                  },
+                  "contact": {
+                    "type": "string"
+                  },
+                  "thanks": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "isBackup": {
+                    "type": "boolean"
+                  },
+                  "revealEnabled": {
+                    "type": "boolean"
+                  },
+                  "cards": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/card"
+                    },
+                    "minItems": 0
+                  },
+                  "footerNote": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "step": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "body"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "layout"
+                ],
+                "additionalProperties": false
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "stepLabel": {
+                    "type": "string"
+                  },
+                  "step": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "caption": {
+                    "type": "string"
+                  },
+                  "metric": {
+                    "type": "string"
+                  },
+                  "image": {
+                    "type": "string"
+                  },
+                  "svg": {
+                    "type": "string"
+                  },
+                  "autoTrim": {
+                    "type": "boolean"
+                  },
+                  "annotations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/annotation"
+                    },
+                    "minItems": 0
+                  },
+                  "table": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "not": {
+                  "required": [
+                    "image",
+                    "svg"
+                  ]
+                }
+              },
+              "annotation": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "label"
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "fillAlpha": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "fontSizePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "strokePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "x",
+                      "y",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "arrow"
+                      },
+                      "x1": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y1": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "x2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y2": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "fillAlpha": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "fontSizePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "strokePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "x1",
+                      "y1",
+                      "x2",
+                      "y2"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "rect"
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "w": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "h": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "fillAlpha": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "fontSizePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "strokePt": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "layouts": [
+            "cover-minimal",
+            "section-divider",
+            "three-column-cards",
+            "two-figure-compare",
+            "single-figure-conclusion",
+            "four-metrics",
+            "four-grid",
+            "six-grid",
+            "wide-figure-two-notes",
+            "side-figure-notes",
+            "summary-split",
+            "thank-you-minimal",
+            "blank"
+          ],
+          "svg": "Self-contained SVG with viewBox, CSS @keyframes. No scripts, external resources or events. data-print-frame=\"true\" shows a static layer; \"false\" hides a moving layer in exports."
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_create_deck",
+        "arguments": {
+          "input": {
+            "$schema": "../schema/ai-deck.schema.json",
+            "meta": {
+              "title": "幅度校正与时间测量",
+              "meetingAndDate": "探测器读出 · 方法演示"
+            },
+            "slides": [
+              {
+                "layout": "cover-minimal",
+                "eyebrow": "PULSE LAB    /    METHOD NOTE    01",
+                "title": "幅度校正与时间测量",
+                "authors": "从信号幅度到到达时间残差",
+                "affiliation": "模拟数据 · 仅用于展示分析流程",
+                "notes": "说明两个曲线使用示意性模拟数据。"
+              },
+              {
+                "layout": "two-figure-compare",
+                "title": "校正后，低幅信号的系统偏移减小",
+                "subtitle": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                "revealEnabled": true,
+                "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+                "cards": [
+                  {
+                    "title": "校正前  /  低幅端延迟",
+                    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 324\" width=\"1080\" height=\"648\"><style>@keyframes trace{0%{stroke-dashoffset:540}60%,100%{stroke-dashoffset:0}}.fit{stroke-dasharray:540;animation:trace 4s ease-in-out infinite}</style><rect width=\"540\" height=\"324\" fill=\"white\"/><g fill=\"#4D6076\" font-family=\"Arial\" font-size=\"14\"><path d=\"M56 51h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"56\">100</text><text x=\"56\" y=\"270\">0</text><path d=\"M56 99h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"104\">50</text><text x=\"162\" y=\"270\">25</text><path d=\"M56 147h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"152\">0</text><text x=\"268\" y=\"270\">50</text><path d=\"M56 195h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"200\">-50</text><text x=\"374\" y=\"270\">75</text><path d=\"M56 243h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"248\">-100</text><text x=\"480\" y=\"270\">100</text><text x=\"57\" y=\"31\">Residual (ps)</text><text x=\"340\" y=\"294\">Amplitude (mV)</text></g><rect x=\"56\" y=\"126\" width=\"426\" height=\"42\" fill=\"#E2F3F0\"/><path stroke=\"#52677D\" fill=\"none\" d=\"M56 49V247H484\"/><circle cx=\"64\" cy=\"208\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"76\" cy=\"187\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"88\" cy=\"186\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"100\" cy=\"193\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"112\" cy=\"169\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"124\" cy=\"159\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"136\" cy=\"155\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"148\" cy=\"171\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"160\" cy=\"145\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"172\" cy=\"141\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"184\" cy=\"137\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"196\" cy=\"157\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"208\" cy=\"132\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"220\" cy=\"130\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"232\" cy=\"127\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"244\" cy=\"147\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"256\" cy=\"125\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"268\" cy=\"121\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"280\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"292\" cy=\"139\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"304\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"316\" cy=\"114\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"328\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"340\" cy=\"132\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"352\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"364\" cy=\"108\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"376\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"388\" cy=\"127\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"400\" cy=\"126\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"412\" cy=\"104\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"424\" cy=\"123\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"436\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"448\" cy=\"126\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"460\" cy=\"102\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"472\" cy=\"123\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><path class=\"fit\" d=\"M60 209Q100 126 220 121T478 117\" stroke=\"#086BC2\" fill=\"none\" stroke-width=\"3.5\"/></svg>",
+                    "step": 1,
+                    "autoTrim": true,
+                    "caption": "小信号较晚越过固定阈值。",
+                    "annotations": [
+                      {
+                        "type": "rect",
+                        "x": 0.108,
+                        "y": 0.43,
+                        "w": 0.2,
+                        "h": 0.29,
+                        "color": "#D86324"
+                      },
+                      {
+                        "type": "label",
+                        "text": "低幅区",
+                        "x": 0.22,
+                        "y": 0.32,
+                        "color": "#BA4E16"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "校正后  /  残差趋平",
+                    "image": "residual.svg",
+                    "step": 2,
+                    "autoTrim": true,
+                    "body": "逐事件扣除拟合偏移 $t_c=t-f(A)$。"
+                  }
+                ],
+                "footerNote": {
+                  "label": "读图要点",
+                  "body": "校正消除了主要的幅度依赖。剩余离散程度还需通过**独立样本**评估。",
+                  "step": 3
+                }
+              },
+              {
+                "layout": "single-figure-conclusion",
+                "title": "示例工作点下的时间分辨率",
+                "subtitle": "模拟数据，误差为示例统计不确定度。",
+                "cards": [
+                  {
+                    "title": "不同工作点的对照",
+                    "table": [
+                      [
+                        "工作点",
+                        "阈值 (mV)",
+                        "效率 (%)",
+                        "时间分辨率 (ps)"
+                      ],
+                      [
+                        "A",
+                        "10",
+                        "98.2",
+                        "$78.4 \\pm 1.5$"
+                      ],
+                      [
+                        "B",
+                        "15",
+                        "98.5",
+                        "$73.6 \\pm 1.2$"
+                      ],
+                      [
+                        "C",
+                        "20",
+                        "96.8",
+                        "$75.7 \\pm 1.4$"
+                      ]
+                    ]
+                  }
+                ],
+                "footerNote": {
+                  "label": "下一步",
+                  "body": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。"
+                }
+              },
+              {
+                "layout": "summary-split",
+                "thanks": "验证清单",
+                "title": "如何检验校正是否可靠",
+                "cards": [
+                  {
+                    "title": "拟合与验证",
+                    "body": "1. 分开拟合样本和验证样本。\n2. 按幅度分箱，比较平均残差。\n3. 分别报告核心宽度和尾部比例。"
+                  },
+                  {
+                    "title": "报告指标",
+                    "body": "- 标明**触发阈值**和有效样本数。\n- 记录参考探测器的分辨率。\n- 独立误差按方差扣除。\n$$\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}$$"
+                  }
+                ]
+              },
+              {
+                "layout": "thank-you-minimal",
+                "title": "谢谢大家！",
+                "subtitle": "欢迎讨论测量方法与系统误差"
+              },
+              {
+                "layout": "section-divider",
+                "title": "备用资料",
+                "subtitle": "补充拟合区间、参考通道与误差传播。",
+                "isBackup": true
+              }
+            ]
+          },
+          "template": "D:\\CodexProjects\\NoteSlide\\artifacts\\v3.1\\ai_template.nstpl",
+          "base": "D:\\CodexProjects\\NoteSlide\\ai\\examples",
+          "output": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_check_layout",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {}
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_render_slides",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "slides": [
+            2
+          ],
+          "scale": 2,
+          "directory": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"pngs\":[\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\02.png\"]}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "pngs": [
+              "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\02.png"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_export_pdf",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "output": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\full.pdf",
+          "includeBackup": true
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"pdf\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\full.pdf\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "pdf": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\full.pdf"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_inspect_deck",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"meta\":{\"title\":\"幅度校正与时间测量\",\"meetingAndDate\":\"探测器读出 · 方法演示\"},\"slides\":[{\"slideIndex\":1,\"layout\":\"cover-minimal\",\"title\":\"幅度校正与时间测量\",\"notes\":\"说明两个曲线使用示意性模拟数据。\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"cover-eyebrow\",\"text\":\"PULSE LAB    /    METHOD NOTE    01\",\"formulas\":[]},{\"role\":\"cover-title\",\"text\":\"幅度校正与时间测量\",\"formulas\":[]},{\"role\":\"cover-authors\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]},{\"role\":\"cover-affiliation\",\"text\":\"模拟数据 · 仅用于展示分析流程\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":2,\"layout\":\"two-figure-compare\",\"title\":\"校正后，低幅信号的系统偏移减小\",\"notes\":\"先指出左图的低幅拖尾，再比较右图的平坦区域。\",\"isBackup\":false,\"revealEnabled\":true,\"fields\":[{\"role\":\"page-title\",\"text\":\"校正后，低幅信号的系统偏移减小\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"step\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正前  /  低幅端延迟\",\"formulas\":[]},{\"image\":\"figure.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[{\"color\":\"#D86324\",\"strokePt\":2,\"type\":\"rect\",\"x\":0.108,\"y\":0.43,\"w\":0.2,\"h\":0.29,\"id\":\"bf63f1e9-b80c-471e-ab82-10b3c0df6aa7\"},{\"color\":\"#BA4E16\",\"fontSizePt\":13,\"type\":\"label\",\"text\":\"低幅区\",\"x\":0.22,\"y\":0.32,\"id\":\"1645a5e7-5ed7-4376-9621-529ade06ef00\"}]},{\"role\":\"body\",\"text\":\"小信号较晚越过固定阈值。\",\"formulas\":[]}]},{\"cardIndex\":2,\"step\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正后  /  残差趋平\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[]},{\"role\":\"body\",\"text\":\"逐事件扣除拟合偏移 t_c=t-f(A)。\",\"formulas\":[{\"type\":\"math\",\"latex\":\"t_c=t-f(A)\",\"displayMode\":false}]}]},{\"cardIndex\":0,\"step\":3,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"读图要点\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。\",\"formulas\":[]}]}]},{\"slideIndex\":3,\"layout\":\"single-figure-conclusion\",\"title\":\"示例工作点下的时间分辨率\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"示例工作点下的时间分辨率\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"模拟数据，误差为示例统计不确定度。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"不同工作点的对照\",\"formulas\":[]},{\"table\":[[\"工作点\",\"阈值 (mV)\",\"效率 (%)\",\"时间分辨率 (ps)\"],[\"A\",\"10\",\"98.2\",\"78.4 \\\\pm 1.5\"],[\"B\",\"15\",\"98.5\",\"73.6 \\\\pm 1.2\"],[\"C\",\"20\",\"96.8\",\"75.7 \\\\pm 1.4\"]]}]},{\"cardIndex\":0,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"下一步\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。\",\"formulas\":[]}]}]},{\"slideIndex\":4,\"layout\":\"summary-split\",\"title\":\"如何检验校正是否可靠\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"如何检验校正是否可靠\",\"formulas\":[]},{\"role\":\"ack\",\"text\":\"验证清单\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"拟合与验证\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"分开拟合样本和验证样本。\\n按幅度分箱，比较平均残差。\\n分别报告核心宽度和尾部比例。\",\"formulas\":[]}]},{\"cardIndex\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"报告指标\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"标明触发阈值和有效样本数。\\n记录参考探测器的分辨率。\\n独立误差按方差扣除。\\n\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"formulas\":[{\"type\":\"math\",\"latex\":\"\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"displayMode\":true}]}]}]},{\"slideIndex\":5,\"layout\":\"thank-you-minimal\",\"title\":\"谢谢大家！\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"thanks-title\",\"text\":\"谢谢大家！\",\"formulas\":[]},{\"role\":\"thanks-subtitle\",\"text\":\"欢迎讨论测量方法与系统误差\",\"formulas\":[]},{\"role\":\"thanks-contact\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":6,\"layout\":\"section-divider\",\"title\":\"备用资料\",\"notes\":\"\",\"isBackup\":true,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"备用资料\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"补充拟合区间、参考通道与误差传播。\",\"formulas\":[]}],\"cards\":[]}],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "meta": {
+            "title": "幅度校正与时间测量",
+            "meetingAndDate": "探测器读出 · 方法演示"
+          },
+          "slides": [
+            {
+              "slideIndex": 1,
+              "layout": "cover-minimal",
+              "title": "幅度校正与时间测量",
+              "notes": "说明两个曲线使用示意性模拟数据。",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "cover-eyebrow",
+                  "text": "PULSE LAB    /    METHOD NOTE    01",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-title",
+                  "text": "幅度校正与时间测量",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-authors",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-affiliation",
+                  "text": "模拟数据 · 仅用于展示分析流程",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 2,
+              "layout": "two-figure-compare",
+              "title": "校正后，低幅信号的系统偏移减小",
+              "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+              "isBackup": false,
+              "revealEnabled": true,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "校正后，低幅信号的系统偏移减小",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "step": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正前  /  低幅端延迟",
+                      "formulas": []
+                    },
+                    {
+                      "image": "figure.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": [
+                        {
+                          "color": "#D86324",
+                          "strokePt": 2,
+                          "type": "rect",
+                          "x": 0.108,
+                          "y": 0.43,
+                          "w": 0.2,
+                          "h": 0.29,
+                          "id": "bf63f1e9-b80c-471e-ab82-10b3c0df6aa7"
+                        },
+                        {
+                          "color": "#BA4E16",
+                          "fontSizePt": 13,
+                          "type": "label",
+                          "text": "低幅区",
+                          "x": 0.22,
+                          "y": 0.32,
+                          "id": "1645a5e7-5ed7-4376-9621-529ade06ef00"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "body",
+                      "text": "小信号较晚越过固定阈值。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "step": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正后  /  残差趋平",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "逐事件扣除拟合偏移 t_c=t-f(A)。",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "t_c=t-f(A)",
+                          "displayMode": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "step": 3,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "读图要点",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 3,
+              "layout": "single-figure-conclusion",
+              "title": "示例工作点下的时间分辨率",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "示例工作点下的时间分辨率",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "模拟数据，误差为示例统计不确定度。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "不同工作点的对照",
+                      "formulas": []
+                    },
+                    {
+                      "table": [
+                        [
+                          "工作点",
+                          "阈值 (mV)",
+                          "效率 (%)",
+                          "时间分辨率 (ps)"
+                        ],
+                        [
+                          "A",
+                          "10",
+                          "98.2",
+                          "78.4 \\pm 1.5"
+                        ],
+                        [
+                          "B",
+                          "15",
+                          "98.5",
+                          "73.6 \\pm 1.2"
+                        ],
+                        [
+                          "C",
+                          "20",
+                          "96.8",
+                          "75.7 \\pm 1.4"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "下一步",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 4,
+              "layout": "summary-split",
+              "title": "如何检验校正是否可靠",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "如何检验校正是否可靠",
+                  "formulas": []
+                },
+                {
+                  "role": "ack",
+                  "text": "验证清单",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "拟合与验证",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "分开拟合样本和验证样本。\n按幅度分箱，比较平均残差。\n分别报告核心宽度和尾部比例。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "报告指标",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "标明触发阈值和有效样本数。\n记录参考探测器的分辨率。\n独立误差按方差扣除。\n\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                          "displayMode": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 5,
+              "layout": "thank-you-minimal",
+              "title": "谢谢大家！",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "thanks-title",
+                  "text": "谢谢大家！",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-subtitle",
+                  "text": "欢迎讨论测量方法与系统误差",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-contact",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 6,
+              "layout": "section-divider",
+              "title": "备用资料",
+              "notes": "",
+              "isBackup": true,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "备用资料",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "补充拟合区间、参考通道与误差传播。",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            }
+          ],
+          "outputs": {}
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_upsert_slide",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "slide": {
+            "layout": "section-divider",
+            "title": "新增章节"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":7,\"mainSlideCount\":6,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 7,
+          "mainSlideCount": 6,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_upsert_slide",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "index": 7,
+          "slide": {
+            "layout": "section-divider",
+            "title": "修订章节"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":7,\"mainSlideCount\":6,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 7,
+          "mainSlideCount": 6,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_reorder_slides",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "indices": [
+            7,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":7,\"mainSlideCount\":6,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 7,
+          "mainSlideCount": 6,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_inspect_deck",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":7,\"mainSlideCount\":6,\"backupSlideCount\":1,\"diagnostics\":[],\"meta\":{\"title\":\"幅度校正与时间测量\",\"meetingAndDate\":\"探测器读出 · 方法演示\"},\"slides\":[{\"slideIndex\":1,\"layout\":\"section-divider\",\"title\":\"修订章节\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"修订章节\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"本节内容\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":2,\"layout\":\"cover-minimal\",\"title\":\"幅度校正与时间测量\",\"notes\":\"说明两个曲线使用示意性模拟数据。\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"cover-eyebrow\",\"text\":\"PULSE LAB    /    METHOD NOTE    01\",\"formulas\":[]},{\"role\":\"cover-title\",\"text\":\"幅度校正与时间测量\",\"formulas\":[]},{\"role\":\"cover-authors\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]},{\"role\":\"cover-affiliation\",\"text\":\"模拟数据 · 仅用于展示分析流程\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":3,\"layout\":\"two-figure-compare\",\"title\":\"校正后，低幅信号的系统偏移减小\",\"notes\":\"先指出左图的低幅拖尾，再比较右图的平坦区域。\",\"isBackup\":false,\"revealEnabled\":true,\"fields\":[{\"role\":\"page-title\",\"text\":\"校正后，低幅信号的系统偏移减小\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"step\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正前  /  低幅端延迟\",\"formulas\":[]},{\"image\":\"figure.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[{\"color\":\"#D86324\",\"strokePt\":2,\"type\":\"rect\",\"x\":0.108,\"y\":0.43,\"w\":0.2,\"h\":0.29,\"id\":\"bf63f1e9-b80c-471e-ab82-10b3c0df6aa7\"},{\"color\":\"#BA4E16\",\"fontSizePt\":13,\"type\":\"label\",\"text\":\"低幅区\",\"x\":0.22,\"y\":0.32,\"id\":\"1645a5e7-5ed7-4376-9621-529ade06ef00\"}]},{\"role\":\"body\",\"text\":\"小信号较晚越过固定阈值。\",\"formulas\":[]}]},{\"cardIndex\":2,\"step\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正后  /  残差趋平\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[]},{\"role\":\"body\",\"text\":\"逐事件扣除拟合偏移 t_c=t-f(A)。\",\"formulas\":[{\"type\":\"math\",\"latex\":\"t_c=t-f(A)\",\"displayMode\":false}]}]},{\"cardIndex\":0,\"step\":3,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"读图要点\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。\",\"formulas\":[]}]}]},{\"slideIndex\":4,\"layout\":\"single-figure-conclusion\",\"title\":\"示例工作点下的时间分辨率\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"示例工作点下的时间分辨率\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"模拟数据，误差为示例统计不确定度。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"不同工作点的对照\",\"formulas\":[]},{\"table\":[[\"工作点\",\"阈值 (mV)\",\"效率 (%)\",\"时间分辨率 (ps)\"],[\"A\",\"10\",\"98.2\",\"78.4 \\\\pm 1.5\"],[\"B\",\"15\",\"98.5\",\"73.6 \\\\pm 1.2\"],[\"C\",\"20\",\"96.8\",\"75.7 \\\\pm 1.4\"]]}]},{\"cardIndex\":0,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"下一步\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。\",\"formulas\":[]}]}]},{\"slideIndex\":5,\"layout\":\"summary-split\",\"title\":\"如何检验校正是否可靠\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"如何检验校正是否可靠\",\"formulas\":[]},{\"role\":\"ack\",\"text\":\"验证清单\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"拟合与验证\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"分开拟合样本和验证样本。\\n按幅度分箱，比较平均残差。\\n分别报告核心宽度和尾部比例。\",\"formulas\":[]}]},{\"cardIndex\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"报告指标\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"标明触发阈值和有效样本数。\\n记录参考探测器的分辨率。\\n独立误差按方差扣除。\\n\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"formulas\":[{\"type\":\"math\",\"latex\":\"\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"displayMode\":true}]}]}]},{\"slideIndex\":6,\"layout\":\"thank-you-minimal\",\"title\":\"谢谢大家！\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"thanks-title\",\"text\":\"谢谢大家！\",\"formulas\":[]},{\"role\":\"thanks-subtitle\",\"text\":\"欢迎讨论测量方法与系统误差\",\"formulas\":[]},{\"role\":\"thanks-contact\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":7,\"layout\":\"section-divider\",\"title\":\"备用资料\",\"notes\":\"\",\"isBackup\":true,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"备用资料\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"补充拟合区间、参考通道与误差传播。\",\"formulas\":[]}],\"cards\":[]}],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 7,
+          "mainSlideCount": 6,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "meta": {
+            "title": "幅度校正与时间测量",
+            "meetingAndDate": "探测器读出 · 方法演示"
+          },
+          "slides": [
+            {
+              "slideIndex": 1,
+              "layout": "section-divider",
+              "title": "修订章节",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "修订章节",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "本节内容",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 2,
+              "layout": "cover-minimal",
+              "title": "幅度校正与时间测量",
+              "notes": "说明两个曲线使用示意性模拟数据。",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "cover-eyebrow",
+                  "text": "PULSE LAB    /    METHOD NOTE    01",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-title",
+                  "text": "幅度校正与时间测量",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-authors",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-affiliation",
+                  "text": "模拟数据 · 仅用于展示分析流程",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 3,
+              "layout": "two-figure-compare",
+              "title": "校正后，低幅信号的系统偏移减小",
+              "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+              "isBackup": false,
+              "revealEnabled": true,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "校正后，低幅信号的系统偏移减小",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "step": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正前  /  低幅端延迟",
+                      "formulas": []
+                    },
+                    {
+                      "image": "figure.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": [
+                        {
+                          "color": "#D86324",
+                          "strokePt": 2,
+                          "type": "rect",
+                          "x": 0.108,
+                          "y": 0.43,
+                          "w": 0.2,
+                          "h": 0.29,
+                          "id": "bf63f1e9-b80c-471e-ab82-10b3c0df6aa7"
+                        },
+                        {
+                          "color": "#BA4E16",
+                          "fontSizePt": 13,
+                          "type": "label",
+                          "text": "低幅区",
+                          "x": 0.22,
+                          "y": 0.32,
+                          "id": "1645a5e7-5ed7-4376-9621-529ade06ef00"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "body",
+                      "text": "小信号较晚越过固定阈值。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "step": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正后  /  残差趋平",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "逐事件扣除拟合偏移 t_c=t-f(A)。",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "t_c=t-f(A)",
+                          "displayMode": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "step": 3,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "读图要点",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 4,
+              "layout": "single-figure-conclusion",
+              "title": "示例工作点下的时间分辨率",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "示例工作点下的时间分辨率",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "模拟数据，误差为示例统计不确定度。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "不同工作点的对照",
+                      "formulas": []
+                    },
+                    {
+                      "table": [
+                        [
+                          "工作点",
+                          "阈值 (mV)",
+                          "效率 (%)",
+                          "时间分辨率 (ps)"
+                        ],
+                        [
+                          "A",
+                          "10",
+                          "98.2",
+                          "78.4 \\pm 1.5"
+                        ],
+                        [
+                          "B",
+                          "15",
+                          "98.5",
+                          "73.6 \\pm 1.2"
+                        ],
+                        [
+                          "C",
+                          "20",
+                          "96.8",
+                          "75.7 \\pm 1.4"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "下一步",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 5,
+              "layout": "summary-split",
+              "title": "如何检验校正是否可靠",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "如何检验校正是否可靠",
+                  "formulas": []
+                },
+                {
+                  "role": "ack",
+                  "text": "验证清单",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "拟合与验证",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "分开拟合样本和验证样本。\n按幅度分箱，比较平均残差。\n分别报告核心宽度和尾部比例。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "报告指标",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "标明触发阈值和有效样本数。\n记录参考探测器的分辨率。\n独立误差按方差扣除。\n\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                          "displayMode": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 6,
+              "layout": "thank-you-minimal",
+              "title": "谢谢大家！",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "thanks-title",
+                  "text": "谢谢大家！",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-subtitle",
+                  "text": "欢迎讨论测量方法与系统误差",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-contact",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 7,
+              "layout": "section-divider",
+              "title": "备用资料",
+              "notes": "",
+              "isBackup": true,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "备用资料",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "补充拟合区间、参考通道与误差传播。",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            }
+          ],
+          "outputs": {}
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_delete_slides",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "indices": [
+            1
+          ]
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_inspect_deck",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"meta\":{\"title\":\"幅度校正与时间测量\",\"meetingAndDate\":\"探测器读出 · 方法演示\"},\"slides\":[{\"slideIndex\":1,\"layout\":\"cover-minimal\",\"title\":\"幅度校正与时间测量\",\"notes\":\"说明两个曲线使用示意性模拟数据。\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"cover-eyebrow\",\"text\":\"PULSE LAB    /    METHOD NOTE    01\",\"formulas\":[]},{\"role\":\"cover-title\",\"text\":\"幅度校正与时间测量\",\"formulas\":[]},{\"role\":\"cover-authors\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]},{\"role\":\"cover-affiliation\",\"text\":\"模拟数据 · 仅用于展示分析流程\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":2,\"layout\":\"two-figure-compare\",\"title\":\"校正后，低幅信号的系统偏移减小\",\"notes\":\"先指出左图的低幅拖尾，再比较右图的平坦区域。\",\"isBackup\":false,\"revealEnabled\":true,\"fields\":[{\"role\":\"page-title\",\"text\":\"校正后，低幅信号的系统偏移减小\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"step\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正前  /  低幅端延迟\",\"formulas\":[]},{\"image\":\"figure.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[{\"color\":\"#D86324\",\"strokePt\":2,\"type\":\"rect\",\"x\":0.108,\"y\":0.43,\"w\":0.2,\"h\":0.29,\"id\":\"bf63f1e9-b80c-471e-ab82-10b3c0df6aa7\"},{\"color\":\"#BA4E16\",\"fontSizePt\":13,\"type\":\"label\",\"text\":\"低幅区\",\"x\":0.22,\"y\":0.32,\"id\":\"1645a5e7-5ed7-4376-9621-529ade06ef00\"}]},{\"role\":\"body\",\"text\":\"小信号较晚越过固定阈值。\",\"formulas\":[]}]},{\"cardIndex\":2,\"step\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正后  /  残差趋平\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[]},{\"role\":\"body\",\"text\":\"逐事件扣除拟合偏移 t_c=t-f(A)。\",\"formulas\":[{\"type\":\"math\",\"latex\":\"t_c=t-f(A)\",\"displayMode\":false}]}]},{\"cardIndex\":0,\"step\":3,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"读图要点\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。\",\"formulas\":[]}]}]},{\"slideIndex\":3,\"layout\":\"single-figure-conclusion\",\"title\":\"示例工作点下的时间分辨率\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"示例工作点下的时间分辨率\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"模拟数据，误差为示例统计不确定度。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"不同工作点的对照\",\"formulas\":[]},{\"table\":[[\"工作点\",\"阈值 (mV)\",\"效率 (%)\",\"时间分辨率 (ps)\"],[\"A\",\"10\",\"98.2\",\"78.4 \\\\pm 1.5\"],[\"B\",\"15\",\"98.5\",\"73.6 \\\\pm 1.2\"],[\"C\",\"20\",\"96.8\",\"75.7 \\\\pm 1.4\"]]}]},{\"cardIndex\":0,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"下一步\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。\",\"formulas\":[]}]}]},{\"slideIndex\":4,\"layout\":\"summary-split\",\"title\":\"如何检验校正是否可靠\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"如何检验校正是否可靠\",\"formulas\":[]},{\"role\":\"ack\",\"text\":\"验证清单\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"拟合与验证\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"分开拟合样本和验证样本。\\n按幅度分箱，比较平均残差。\\n分别报告核心宽度和尾部比例。\",\"formulas\":[]}]},{\"cardIndex\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"报告指标\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"标明触发阈值和有效样本数。\\n记录参考探测器的分辨率。\\n独立误差按方差扣除。\\n\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"formulas\":[{\"type\":\"math\",\"latex\":\"\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"displayMode\":true}]}]}]},{\"slideIndex\":5,\"layout\":\"thank-you-minimal\",\"title\":\"谢谢大家！\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"thanks-title\",\"text\":\"谢谢大家！\",\"formulas\":[]},{\"role\":\"thanks-subtitle\",\"text\":\"欢迎讨论测量方法与系统误差\",\"formulas\":[]},{\"role\":\"thanks-contact\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":6,\"layout\":\"section-divider\",\"title\":\"备用资料\",\"notes\":\"\",\"isBackup\":true,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"备用资料\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"补充拟合区间、参考通道与误差传播。\",\"formulas\":[]}],\"cards\":[]}],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "meta": {
+            "title": "幅度校正与时间测量",
+            "meetingAndDate": "探测器读出 · 方法演示"
+          },
+          "slides": [
+            {
+              "slideIndex": 1,
+              "layout": "cover-minimal",
+              "title": "幅度校正与时间测量",
+              "notes": "说明两个曲线使用示意性模拟数据。",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "cover-eyebrow",
+                  "text": "PULSE LAB    /    METHOD NOTE    01",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-title",
+                  "text": "幅度校正与时间测量",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-authors",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-affiliation",
+                  "text": "模拟数据 · 仅用于展示分析流程",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 2,
+              "layout": "two-figure-compare",
+              "title": "校正后，低幅信号的系统偏移减小",
+              "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+              "isBackup": false,
+              "revealEnabled": true,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "校正后，低幅信号的系统偏移减小",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "step": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正前  /  低幅端延迟",
+                      "formulas": []
+                    },
+                    {
+                      "image": "figure.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": [
+                        {
+                          "color": "#D86324",
+                          "strokePt": 2,
+                          "type": "rect",
+                          "x": 0.108,
+                          "y": 0.43,
+                          "w": 0.2,
+                          "h": 0.29,
+                          "id": "bf63f1e9-b80c-471e-ab82-10b3c0df6aa7"
+                        },
+                        {
+                          "color": "#BA4E16",
+                          "fontSizePt": 13,
+                          "type": "label",
+                          "text": "低幅区",
+                          "x": 0.22,
+                          "y": 0.32,
+                          "id": "1645a5e7-5ed7-4376-9621-529ade06ef00"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "body",
+                      "text": "小信号较晚越过固定阈值。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "step": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正后  /  残差趋平",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "逐事件扣除拟合偏移 t_c=t-f(A)。",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "t_c=t-f(A)",
+                          "displayMode": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "step": 3,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "读图要点",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 3,
+              "layout": "single-figure-conclusion",
+              "title": "示例工作点下的时间分辨率",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "示例工作点下的时间分辨率",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "模拟数据，误差为示例统计不确定度。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "不同工作点的对照",
+                      "formulas": []
+                    },
+                    {
+                      "table": [
+                        [
+                          "工作点",
+                          "阈值 (mV)",
+                          "效率 (%)",
+                          "时间分辨率 (ps)"
+                        ],
+                        [
+                          "A",
+                          "10",
+                          "98.2",
+                          "78.4 \\pm 1.5"
+                        ],
+                        [
+                          "B",
+                          "15",
+                          "98.5",
+                          "73.6 \\pm 1.2"
+                        ],
+                        [
+                          "C",
+                          "20",
+                          "96.8",
+                          "75.7 \\pm 1.4"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "下一步",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 4,
+              "layout": "summary-split",
+              "title": "如何检验校正是否可靠",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "如何检验校正是否可靠",
+                  "formulas": []
+                },
+                {
+                  "role": "ack",
+                  "text": "验证清单",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "拟合与验证",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "分开拟合样本和验证样本。\n按幅度分箱，比较平均残差。\n分别报告核心宽度和尾部比例。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "报告指标",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "标明触发阈值和有效样本数。\n记录参考探测器的分辨率。\n独立误差按方差扣除。\n\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                          "displayMode": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 5,
+              "layout": "thank-you-minimal",
+              "title": "谢谢大家！",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "thanks-title",
+                  "text": "谢谢大家！",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-subtitle",
+                  "text": "欢迎讨论测量方法与系统误差",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-contact",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 6,
+              "layout": "section-divider",
+              "title": "备用资料",
+              "notes": "",
+              "isBackup": true,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "备用资料",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "补充拟合区间、参考通道与误差传播。",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            }
+          ],
+          "outputs": {}
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_replace_image",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide",
+          "base": "D:\\CodexProjects\\NoteSlide\\ai\\examples",
+          "index": 2,
+          "cardIndex": 1,
+          "image": {
+            "image": "residual.svg",
+            "autoTrim": true,
+            "annotations": [
+              {
+                "type": "arrow",
+                "x1": 0.2,
+                "y1": 0.2,
+                "x2": 0.4,
+                "y2": 0.6
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"outputs\":{\"noteslide\":\"D:\\\\CodexProjects\\\\NoteSlide\\\\output\\\\m8\\\\mcp\\\\live.noteslide\"}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "outputs": {
+            "noteslide": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_inspect_deck",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\output\\m8\\mcp\\live.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"meta\":{\"title\":\"幅度校正与时间测量\",\"meetingAndDate\":\"探测器读出 · 方法演示\"},\"slides\":[{\"slideIndex\":1,\"layout\":\"cover-minimal\",\"title\":\"幅度校正与时间测量\",\"notes\":\"说明两个曲线使用示意性模拟数据。\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"cover-eyebrow\",\"text\":\"PULSE LAB    /    METHOD NOTE    01\",\"formulas\":[]},{\"role\":\"cover-title\",\"text\":\"幅度校正与时间测量\",\"formulas\":[]},{\"role\":\"cover-authors\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]},{\"role\":\"cover-affiliation\",\"text\":\"模拟数据 · 仅用于展示分析流程\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":2,\"layout\":\"two-figure-compare\",\"title\":\"校正后，低幅信号的系统偏移减小\",\"notes\":\"先指出左图的低幅拖尾，再比较右图的平坦区域。\",\"isBackup\":false,\"revealEnabled\":true,\"fields\":[{\"role\":\"page-title\",\"text\":\"校正后，低幅信号的系统偏移减小\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"step\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正前  /  低幅端延迟\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[{\"color\":\"#FF3B30\",\"strokePt\":2,\"type\":\"arrow\",\"x1\":0.2,\"y1\":0.2,\"x2\":0.4,\"y2\":0.6,\"id\":\"4af84162-d3ca-44ec-a5f8-67911b66531c\"}]},{\"role\":\"body\",\"text\":\"小信号较晚越过固定阈值。\",\"formulas\":[]}]},{\"cardIndex\":2,\"step\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正后  /  残差趋平\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[]},{\"role\":\"body\",\"text\":\"逐事件扣除拟合偏移 t_c=t-f(A)。\",\"formulas\":[{\"type\":\"math\",\"latex\":\"t_c=t-f(A)\",\"displayMode\":false}]}]},{\"cardIndex\":0,\"step\":3,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"读图要点\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。\",\"formulas\":[]}]}]},{\"slideIndex\":3,\"layout\":\"single-figure-conclusion\",\"title\":\"示例工作点下的时间分辨率\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"示例工作点下的时间分辨率\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"模拟数据，误差为示例统计不确定度。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"不同工作点的对照\",\"formulas\":[]},{\"table\":[[\"工作点\",\"阈值 (mV)\",\"效率 (%)\",\"时间分辨率 (ps)\"],[\"A\",\"10\",\"98.2\",\"78.4 \\\\pm 1.5\"],[\"B\",\"15\",\"98.5\",\"73.6 \\\\pm 1.2\"],[\"C\",\"20\",\"96.8\",\"75.7 \\\\pm 1.4\"]]}]},{\"cardIndex\":0,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"下一步\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。\",\"formulas\":[]}]}]},{\"slideIndex\":4,\"layout\":\"summary-split\",\"title\":\"如何检验校正是否可靠\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"如何检验校正是否可靠\",\"formulas\":[]},{\"role\":\"ack\",\"text\":\"验证清单\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"拟合与验证\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"分开拟合样本和验证样本。\\n按幅度分箱，比较平均残差。\\n分别报告核心宽度和尾部比例。\",\"formulas\":[]}]},{\"cardIndex\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"报告指标\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"标明触发阈值和有效样本数。\\n记录参考探测器的分辨率。\\n独立误差按方差扣除。\\n\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"formulas\":[{\"type\":\"math\",\"latex\":\"\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"displayMode\":true}]}]}]},{\"slideIndex\":5,\"layout\":\"thank-you-minimal\",\"title\":\"谢谢大家！\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"thanks-title\",\"text\":\"谢谢大家！\",\"formulas\":[]},{\"role\":\"thanks-subtitle\",\"text\":\"欢迎讨论测量方法与系统误差\",\"formulas\":[]},{\"role\":\"thanks-contact\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":6,\"layout\":\"section-divider\",\"title\":\"备用资料\",\"notes\":\"\",\"isBackup\":true,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"备用资料\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"补充拟合区间、参考通道与误差传播。\",\"formulas\":[]}],\"cards\":[]}],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "meta": {
+            "title": "幅度校正与时间测量",
+            "meetingAndDate": "探测器读出 · 方法演示"
+          },
+          "slides": [
+            {
+              "slideIndex": 1,
+              "layout": "cover-minimal",
+              "title": "幅度校正与时间测量",
+              "notes": "说明两个曲线使用示意性模拟数据。",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "cover-eyebrow",
+                  "text": "PULSE LAB    /    METHOD NOTE    01",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-title",
+                  "text": "幅度校正与时间测量",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-authors",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-affiliation",
+                  "text": "模拟数据 · 仅用于展示分析流程",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 2,
+              "layout": "two-figure-compare",
+              "title": "校正后，低幅信号的系统偏移减小",
+              "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+              "isBackup": false,
+              "revealEnabled": true,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "校正后，低幅信号的系统偏移减小",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "step": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正前  /  低幅端延迟",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": [
+                        {
+                          "color": "#FF3B30",
+                          "strokePt": 2,
+                          "type": "arrow",
+                          "x1": 0.2,
+                          "y1": 0.2,
+                          "x2": 0.4,
+                          "y2": 0.6,
+                          "id": "4af84162-d3ca-44ec-a5f8-67911b66531c"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "body",
+                      "text": "小信号较晚越过固定阈值。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "step": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正后  /  残差趋平",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "逐事件扣除拟合偏移 t_c=t-f(A)。",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "t_c=t-f(A)",
+                          "displayMode": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "step": 3,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "读图要点",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 3,
+              "layout": "single-figure-conclusion",
+              "title": "示例工作点下的时间分辨率",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "示例工作点下的时间分辨率",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "模拟数据，误差为示例统计不确定度。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "不同工作点的对照",
+                      "formulas": []
+                    },
+                    {
+                      "table": [
+                        [
+                          "工作点",
+                          "阈值 (mV)",
+                          "效率 (%)",
+                          "时间分辨率 (ps)"
+                        ],
+                        [
+                          "A",
+                          "10",
+                          "98.2",
+                          "78.4 \\pm 1.5"
+                        ],
+                        [
+                          "B",
+                          "15",
+                          "98.5",
+                          "73.6 \\pm 1.2"
+                        ],
+                        [
+                          "C",
+                          "20",
+                          "96.8",
+                          "75.7 \\pm 1.4"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "下一步",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 4,
+              "layout": "summary-split",
+              "title": "如何检验校正是否可靠",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "如何检验校正是否可靠",
+                  "formulas": []
+                },
+                {
+                  "role": "ack",
+                  "text": "验证清单",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "拟合与验证",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "分开拟合样本和验证样本。\n按幅度分箱，比较平均残差。\n分别报告核心宽度和尾部比例。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "报告指标",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "标明触发阈值和有效样本数。\n记录参考探测器的分辨率。\n独立误差按方差扣除。\n\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                          "displayMode": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 5,
+              "layout": "thank-you-minimal",
+              "title": "谢谢大家！",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "thanks-title",
+                  "text": "谢谢大家！",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-subtitle",
+                  "text": "欢迎讨论测量方法与系统误差",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-contact",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 6,
+              "layout": "section-divider",
+              "title": "备用资料",
+              "notes": "",
+              "isBackup": true,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "备用资料",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "补充拟合区间、参考通道与误差传播。",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            }
+          ],
+          "outputs": {}
+        }
+      }
+    }
+  },
+  {
+    "direction": "client",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "method": "tools/call",
+      "params": {
+        "name": "noteslide_open_gui",
+        "arguments": {
+          "deck": "D:\\CodexProjects\\NoteSlide\\artifacts\\v3.1\\ai_generated.noteslide"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ok\":true,\"slideCount\":6,\"mainSlideCount\":5,\"backupSlideCount\":1,\"diagnostics\":[],\"meta\":{\"title\":\"幅度校正与时间测量\",\"meetingAndDate\":\"探测器读出 · 方法演示\"},\"slides\":[{\"slideIndex\":1,\"layout\":\"cover-minimal\",\"title\":\"幅度校正与时间测量\",\"notes\":\"说明两个曲线使用示意性模拟数据。\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"cover-eyebrow\",\"text\":\"PULSE LAB    /    METHOD NOTE    01\",\"formulas\":[]},{\"role\":\"cover-title\",\"text\":\"幅度校正与时间测量\",\"formulas\":[]},{\"role\":\"cover-authors\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]},{\"role\":\"cover-affiliation\",\"text\":\"模拟数据 · 仅用于展示分析流程\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":2,\"layout\":\"two-figure-compare\",\"title\":\"校正后，低幅信号的系统偏移减小\",\"notes\":\"先指出左图的低幅拖尾，再比较右图的平坦区域。\",\"isBackup\":false,\"revealEnabled\":true,\"fields\":[{\"role\":\"page-title\",\"text\":\"校正后，低幅信号的系统偏移减小\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"step\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正前  /  低幅端延迟\",\"formulas\":[]},{\"image\":\"figure.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[{\"color\":\"#D86324\",\"strokePt\":2,\"type\":\"rect\",\"x\":0.108,\"y\":0.43,\"w\":0.2,\"h\":0.29,\"id\":\"c4564e3d-e749-4c6f-9b6d-4e99c9371da1\"},{\"color\":\"#BA4E16\",\"fontSizePt\":13,\"type\":\"label\",\"text\":\"低幅区\",\"x\":0.22,\"y\":0.32,\"id\":\"db820670-bebc-4dcd-babc-67c0839373af\"}]},{\"role\":\"body\",\"text\":\"小信号较晚越过固定阈值。\",\"formulas\":[]}]},{\"cardIndex\":2,\"step\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"校正后  /  残差趋平\",\"formulas\":[]},{\"image\":\"residual.svg\",\"width\":1080,\"height\":648,\"crop\":{\"left\":0.025925925925925925,\"right\":0.06481481481481481,\"top\":0.05864197530864197,\"bottom\":0.07716049382716049},\"annotations\":[]},{\"role\":\"body\",\"text\":\"逐事件扣除拟合偏移 t_c=t-f(A)。\",\"formulas\":[{\"type\":\"math\",\"latex\":\"t_c=t-f(A)\",\"displayMode\":false}]}]},{\"cardIndex\":0,\"step\":3,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"读图要点\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。\",\"formulas\":[]}]}]},{\"slideIndex\":3,\"layout\":\"single-figure-conclusion\",\"title\":\"示例工作点下的时间分辨率\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"示例工作点下的时间分辨率\",\"formulas\":[]},{\"role\":\"page-subtitle\",\"text\":\"模拟数据，误差为示例统计不确定度。\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"不同工作点的对照\",\"formulas\":[]},{\"table\":[[\"工作点\",\"阈值 (mV)\",\"效率 (%)\",\"时间分辨率 (ps)\"],[\"A\",\"10\",\"98.2\",\"78.4 \\\\pm 1.5\"],[\"B\",\"15\",\"98.5\",\"73.6 \\\\pm 1.2\"],[\"C\",\"20\",\"96.8\",\"75.7 \\\\pm 1.4\"]]}]},{\"cardIndex\":0,\"variant\":\"banner\",\"blocks\":[{\"role\":\"metric\",\"text\":\"下一步\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。\",\"formulas\":[]}]}]},{\"slideIndex\":4,\"layout\":\"summary-split\",\"title\":\"如何检验校正是否可靠\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"page-title\",\"text\":\"如何检验校正是否可靠\",\"formulas\":[]},{\"role\":\"ack\",\"text\":\"验证清单\",\"formulas\":[]}],\"cards\":[{\"cardIndex\":1,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"拟合与验证\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"分开拟合样本和验证样本。\\n按幅度分箱，比较平均残差。\\n分别报告核心宽度和尾部比例。\",\"formulas\":[]}]},{\"cardIndex\":2,\"variant\":\"standard\",\"blocks\":[{\"role\":\"title\",\"text\":\"报告指标\",\"formulas\":[]},{\"role\":\"body\",\"text\":\"标明触发阈值和有效样本数。\\n记录参考探测器的分辨率。\\n独立误差按方差扣除。\\n\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"formulas\":[{\"type\":\"math\",\"latex\":\"\\\\sigma_t=\\\\sqrt{\\\\sigma_{obs}^2-\\\\sigma_{ref}^2}\",\"displayMode\":true}]}]}]},{\"slideIndex\":5,\"layout\":\"thank-you-minimal\",\"title\":\"谢谢大家！\",\"notes\":\"\",\"isBackup\":false,\"revealEnabled\":false,\"fields\":[{\"role\":\"thanks-title\",\"text\":\"谢谢大家！\",\"formulas\":[]},{\"role\":\"thanks-subtitle\",\"text\":\"欢迎讨论测量方法与系统误差\",\"formulas\":[]},{\"role\":\"thanks-contact\",\"text\":\"从信号幅度到到达时间残差\",\"formulas\":[]}],\"cards\":[]},{\"slideIndex\":6,\"layout\":\"section-divider\",\"title\":\"备用资料\",\"notes\":\"\",\"isBackup\":true,\"revealEnabled\":false,\"fields\":[{\"role\":\"section-number\",\"text\":\"01\",\"formulas\":[]},{\"role\":\"section-title\",\"text\":\"备用资料\",\"formulas\":[]},{\"role\":\"section-lead\",\"text\":\"补充拟合区间、参考通道与误差传播。\",\"formulas\":[]}],\"cards\":[]}],\"outputs\":{}}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "slideCount": 6,
+          "mainSlideCount": 5,
+          "backupSlideCount": 1,
+          "diagnostics": [],
+          "meta": {
+            "title": "幅度校正与时间测量",
+            "meetingAndDate": "探测器读出 · 方法演示"
+          },
+          "slides": [
+            {
+              "slideIndex": 1,
+              "layout": "cover-minimal",
+              "title": "幅度校正与时间测量",
+              "notes": "说明两个曲线使用示意性模拟数据。",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "cover-eyebrow",
+                  "text": "PULSE LAB    /    METHOD NOTE    01",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-title",
+                  "text": "幅度校正与时间测量",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-authors",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                },
+                {
+                  "role": "cover-affiliation",
+                  "text": "模拟数据 · 仅用于展示分析流程",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 2,
+              "layout": "two-figure-compare",
+              "title": "校正后，低幅信号的系统偏移减小",
+              "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+              "isBackup": false,
+              "revealEnabled": true,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "校正后，低幅信号的系统偏移减小",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "step": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正前  /  低幅端延迟",
+                      "formulas": []
+                    },
+                    {
+                      "image": "figure.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": [
+                        {
+                          "color": "#D86324",
+                          "strokePt": 2,
+                          "type": "rect",
+                          "x": 0.108,
+                          "y": 0.43,
+                          "w": 0.2,
+                          "h": 0.29,
+                          "id": "c4564e3d-e749-4c6f-9b6d-4e99c9371da1"
+                        },
+                        {
+                          "color": "#BA4E16",
+                          "fontSizePt": 13,
+                          "type": "label",
+                          "text": "低幅区",
+                          "x": 0.22,
+                          "y": 0.32,
+                          "id": "db820670-bebc-4dcd-babc-67c0839373af"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "body",
+                      "text": "小信号较晚越过固定阈值。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "step": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "校正后  /  残差趋平",
+                      "formulas": []
+                    },
+                    {
+                      "image": "residual.svg",
+                      "width": 1080,
+                      "height": 648,
+                      "crop": {
+                        "left": 0.025925925925925925,
+                        "right": 0.06481481481481481,
+                        "top": 0.05864197530864197,
+                        "bottom": 0.07716049382716049
+                      },
+                      "annotations": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "逐事件扣除拟合偏移 t_c=t-f(A)。",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "t_c=t-f(A)",
+                          "displayMode": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "step": 3,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "读图要点",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "校正消除了主要的幅度依赖。剩余离散程度还需通过独立样本评估。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 3,
+              "layout": "single-figure-conclusion",
+              "title": "示例工作点下的时间分辨率",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "示例工作点下的时间分辨率",
+                  "formulas": []
+                },
+                {
+                  "role": "page-subtitle",
+                  "text": "模拟数据，误差为示例统计不确定度。",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "不同工作点的对照",
+                      "formulas": []
+                    },
+                    {
+                      "table": [
+                        [
+                          "工作点",
+                          "阈值 (mV)",
+                          "效率 (%)",
+                          "时间分辨率 (ps)"
+                        ],
+                        [
+                          "A",
+                          "10",
+                          "98.2",
+                          "78.4 \\pm 1.5"
+                        ],
+                        [
+                          "B",
+                          "15",
+                          "98.5",
+                          "73.6 \\pm 1.2"
+                        ],
+                        [
+                          "C",
+                          "20",
+                          "96.8",
+                          "75.7 \\pm 1.4"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 0,
+                  "variant": "banner",
+                  "blocks": [
+                    {
+                      "role": "metric",
+                      "text": "下一步",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。",
+                      "formulas": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 4,
+              "layout": "summary-split",
+              "title": "如何检验校正是否可靠",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "page-title",
+                  "text": "如何检验校正是否可靠",
+                  "formulas": []
+                },
+                {
+                  "role": "ack",
+                  "text": "验证清单",
+                  "formulas": []
+                }
+              ],
+              "cards": [
+                {
+                  "cardIndex": 1,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "拟合与验证",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "分开拟合样本和验证样本。\n按幅度分箱，比较平均残差。\n分别报告核心宽度和尾部比例。",
+                      "formulas": []
+                    }
+                  ]
+                },
+                {
+                  "cardIndex": 2,
+                  "variant": "standard",
+                  "blocks": [
+                    {
+                      "role": "title",
+                      "text": "报告指标",
+                      "formulas": []
+                    },
+                    {
+                      "role": "body",
+                      "text": "标明触发阈值和有效样本数。\n记录参考探测器的分辨率。\n独立误差按方差扣除。\n\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                      "formulas": [
+                        {
+                          "type": "math",
+                          "latex": "\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}",
+                          "displayMode": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slideIndex": 5,
+              "layout": "thank-you-minimal",
+              "title": "谢谢大家！",
+              "notes": "",
+              "isBackup": false,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "thanks-title",
+                  "text": "谢谢大家！",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-subtitle",
+                  "text": "欢迎讨论测量方法与系统误差",
+                  "formulas": []
+                },
+                {
+                  "role": "thanks-contact",
+                  "text": "从信号幅度到到达时间残差",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            },
+            {
+              "slideIndex": 6,
+              "layout": "section-divider",
+              "title": "备用资料",
+              "notes": "",
+              "isBackup": true,
+              "revealEnabled": false,
+              "fields": [
+                {
+                  "role": "section-number",
+                  "text": "01",
+                  "formulas": []
+                },
+                {
+                  "role": "section-title",
+                  "text": "备用资料",
+                  "formulas": []
+                },
+                {
+                  "role": "section-lead",
+                  "text": "补充拟合区间、参考通道与误差传播。",
+                  "formulas": []
+                }
+              ],
+              "cards": []
+            }
+          ],
+          "outputs": {}
+        }
+      }
+    }
+  }
+]

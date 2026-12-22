@@ -73,9 +73,11 @@ export function icons(){
     <rect x="10" y="15.3" width="2.6" height="1.6" rx=".8" fill="#12ac8d"/>
     <rect x="13" y="15.3" width="2.5" height="1.6" rx=".8" fill="#ff9500"/>
   </svg>`);
+  const tpl=bundle("<svg>\n    <stop stop-color=\"#49ACFF\"/><stop stop-color=\"#0059D9\"/>\n    <rect x=\"2\" y=\"0\" width=\"16\" height=\"20\" rx=\"3.5\" fill=\"#1173DE\"/>\n    <rect x=\"2.8\" y=\".8\" width=\"14.4\" height=\"18.4\" rx=\"2.8\" fill=\"#FFFFFF\"/>\n    <rect x=\"4.5\" y=\"4\" width=\"7\" height=\"2\" rx=\"1\" fill=\"#1173DE\"/>\n    <rect x=\"4.5\" y=\"8.1\" width=\"5\" height=\"8\" rx=\"1.2\" fill=\"url(#blue)\"/>\n    <rect x=\"10.5\" y=\"8.1\" width=\"5\" height=\"3.5\" rx=\"1\" fill=\"#16B3AA\"/>\n    <rect x=\"10.5\" y=\"12.6\" width=\"5\" height=\"3.5\" rx=\"1\" fill=\"#84BBFE\"/>\n    <rect x=\"12.3\" y=\"0\" width=\"6.2\" height=\"6.2\" rx=\"1.8\" fill=\"url(#blue)\"/>\n    <rect x=\"13.55\" y=\"2.5\" width=\"3.7\" height=\"1.2\" rx=\".6\" fill=\"#FFFFFF\"/>\n    <rect x=\"14.8\" y=\"1.25\" width=\"1.2\" height=\"3.7\" rx=\".6\" fill=\"#FFFFFF\"/>\n  </svg>");
   fs.mkdirSync('dist',{recursive:true});
   fs.writeFileSync('dist/NoteSlide.ico',app.ico);
   fs.writeFileSync('dist/NoteSlide.png',app.png);
   fs.writeFileSync('dist/doc.ico',doc.ico);
+  fs.writeFileSync('dist/tpl.ico',tpl.ico);
   return 'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64');
 }

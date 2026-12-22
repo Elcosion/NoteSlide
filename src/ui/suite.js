@@ -18,6 +18,10 @@ function drawProgress(page,s,doc){
 }
 function updateLayoutPanel(){
   const s=slide(),fixed=fixedPage(s);
+  $('revealEnabled').checked=!!s.revealEnabled;
+  $('revealEnabled').disabled=fixed;
+  $('hideAccents').checked=!!s.hideAccents;
+  $('hideAllAccents').checked=!!project.theme.hideAllAccents;
   if($('layoutOptions').hidden!==fixed)$('layoutOptions').hidden=fixed;
   if(!fixed){
     const cfg=Bento.header(s);

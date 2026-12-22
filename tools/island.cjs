@@ -58,9 +58,9 @@ async function drawers(p,r,ea){
   await leave();await p.waitForTimeout(155);assert(await p.isVisible('nav.revealed'));
   await p.waitForSelector('nav',{state:'hidden'});assert.deepEqual(await stage(),full);
   await reveal(true);await shot('drawer_right');
-  await p.focus('#headerPlacement');await leave();await p.waitForTimeout(520);
+  await p.click('#footerPanel summary');await p.focus('#footerText');await leave();await p.waitForTimeout(520);
   assert(await p.isVisible('aside.revealed'));
-  await p.evaluate(()=>$('headerPlacement').blur());
+  await p.evaluate(()=>{$('footerText').blur();$('footerPanel').querySelector('details').open=false;document.querySelector('aside').scrollTop=0});
   await p.waitForSelector('aside',{state:'hidden'});
   await reveal(true);
   const box=await p.locator('#themeWheel').boundingBox();
@@ -108,6 +108,9 @@ async function exercise(p,channel,ea){
   const ev=fn=>p.evaluate(fn),key=s=>p.keyboard.press(s);
   const r=results[channel]={widths:[]};
   await ready(p);
+  await p.click('#fileMenu');await p.click('#examples');await p.click('#demo');
+  await p.waitForFunction(()=>pages.length===9&&host.idle());
+  await ready(p);
   for(const width of [1600,1280,1366,1440,1920,1152,1024,960]){
     const height=width===1600?980:Math.max(700,Math.round(width*9/16));
     if(ea)await ea.evaluate(({BrowserWindow},[w,h])=>BrowserWindow.getAllWindows()[0].setContentSize(w,h),[width,height]);
@@ -134,7 +137,7 @@ async function exercise(p,channel,ea){
         hidden:$('morePanel').childElementCount,png:[rect('#png2').width,rect('#png3').width],stage:rect('#stage').height};
     });
     r.widths.push(dims);console.log(channel,width,dims.gap,dims.hidden,dims.stage);
-    assert.deepEqual(dims.h.map(Math.round),[38,40,39,40,85,46,46]);assert(!dims.overflow&&dims.gap>=2&&dims.center<1.1&&dims.png.every(x=>x>22),JSON.stringify(dims));
+    assert.deepEqual(dims.h.map(Math.round),[38,40,39,40,48,46,46]);assert(!dims.overflow&&dims.gap>=2&&dims.center<1.1&&dims.png.every(x=>x>22),JSON.stringify(dims));
     if(width>=1440)assert.equal(dims.hidden,0);
   }
   await ev(()=>go(5));

@@ -2,8 +2,8 @@
 // Coordinates are frozen at pointer-down. Each candidate frame and the final
 // commit use the same snapshot, even if Alt changes halfway through a drag.
 const Seams=(()=>{
-  function capture(s,index){
-    const gaps=Bento.layout(s),g=gaps[index];
+  function capture(s,index,theme){
+    const gaps=Bento.layout(s,theme),g=gaps[index];
     const axis=g.direction==='row'?'x':'y';
     const parallel=gaps.filter(other=>!other.inner&&!other.header&&other.direction===g.direction);
     const candidates=g.inner||g.header?[]:parallel.filter(n=>n.node!==g.node);
@@ -31,7 +31,7 @@ const Seams=(()=>{
         if(c.variant==='banner')followers.push(()=>c.bannerSplitRatio=ratio);
       }
     }
-    return {g,gaps,index,axis,linked,saved,candidates,followers};
+    return {g,gaps,index,theme,axis,linked,saved,candidates,followers};
   }
   function adjust(s,plan,delta,alt=false){
     const {g,axis,linked,saved,candidates}=plan;
@@ -57,7 +57,7 @@ const Seams=(()=>{
       const diff=delta===null?null:g[axis]+delta-n[axis];
       Bento.resize(s,n,diff,true,alt);
     }
-    const positions=Bento.layout(s);
+    const positions=Bento.layout(s,plan.theme);
     return {positions,active:positions[plan.index],guide:aligned||linkedNow,aligned};
   }
   return {capture,adjust};

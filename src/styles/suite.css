@@ -1,5 +1,4 @@
 #layoutOptions,#progressSettings,#paperTools {font-size:13px}
-#layoutOptions select,#progressSettings select {font:inherit;padding:4px 8px;border-radius:7px;border:1px solid #dedee5;background:white;color:inherit}
 #visibility {display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:12px 0}
 #visibility label {flex-direction:column;gap:6px;cursor:pointer}
 #progressSettings summary {font-size:14px;font-weight:600;cursor:pointer}

@@ -6,9 +6,9 @@ function createArchive(currentProject,flush){
   const hex=x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x);
   function check(ok,msg='工程结构或数据无效'){if(!ok) throw Error(msg)}
   function bytes(src){return Uint8Array.fromBase64(src.slice(src.indexOf(',')+1))}
-  function state(source=currentProject()){
+  function state(source=currentProject(),defer=false){
     const {assets,...rest}=source;
-    const result={...structuredClone(rest),assets:{}}, files=/** @type {Record<string,Uint8Array>} */ ({}), seen=new Map();
+    const result={...structuredClone(rest),assets:{}}, files=/** @type {Record<string,Uint8Array|string>} */ ({}), seen=new Map();
     let total=0;
     const refs=result.slides.flatMap(allCards);
     const logo={imageAssetId:result.logo?.assetId};
@@ -22,24 +22,28 @@ function createArchive(currentProject,flush){
         seen.set(key,a.id);
         const path='assets/'+a.id+'.'+types[a.mimeType];
         result.assets[a.id]={...a,src:path};
-        files[path]=bytes(src);
-        total+=files[path].length;
+        files[path]=defer?key:bytes(src);
+        total+=defer?Math.ceil(key.length*.75):files[path].length;
     }
     if(logo.imageAssetId)result.logo.assetId=logo.imageAssetId;
     check(total<limit,'工程图片超过 256 MiB，请拆分文稿。');
     return {doc:result,files};
   }
-  function pack(source){
+  function parts(source,kind='deck',defer=false){
+    check(kind==='deck'||kind==='template','未知的文件类型');
     if(!source||source===currentProject())flush();
-    const {doc,files}=state(source);
-    const meta={formatVersion:1,appVersion:'3.0.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
+    const {doc,files}=state(source,defer);
+    const meta={formatVersion:1,kind,appVersion:'3.1.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
     files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
     validate(doc);
     for(const s of doc.slides)Bento.compact(s);
     files['project.json']=fflate.strToU8(JSON.stringify(doc));
     check(Object.keys(files).length<=entries,'工程包最多支持 4094 张不同图片');
-    check(Object.values(files).reduce((s,f)=>s+f.length,0)+Object.keys(files).length*400+22<=limit,'工程包超过 256 MiB');
-    return fflate.zipSync(files,{level:0});
+    check(Object.values(files).reduce((s,f)=>s+(typeof f==='string'?Math.ceil(f.length*.75):f.length),0)+Object.keys(files).length*400+22<=limit,'工程包超过 256 MiB');
+    return files;
+  }
+  function pack(source,kind='deck'){
+    return fflate.zipSync(/** @type {Record<string,Uint8Array>} */(parts(source,kind)),{level:0});
   }
   // Only the three documented entry forms are accepted. Files never reach a disk path.
   const table=Array.from({length:256},(_,n)=>{
@@ -74,8 +78,8 @@ function createArchive(currentProject,flush){
     check(files['manifest.json']&&files['project.json'],'工程缺少清单或文稿');
     return files;
   }
-  function validBox(r){
-    check(r&&[r.x,r.y,r.w,r.h].every(n=>Number.isFinite(n)&&Math.abs(n)<1e6)&&r.w>0&&r.h>0,'无效画框');
+  function validBox(r,collapsed=false){
+    check(r&&[r.x,r.y,r.w,r.h].every(n=>Number.isFinite(n)&&Math.abs(n)<1e6)&&r.w>0&&(r.h>0||collapsed&&r.h===0),'无效画框');
   }
   function validFormula(n){
     check(typeof n.latex==='string');
@@ -107,7 +111,7 @@ function createArchive(currentProject,flush){
   }
   function validateNode(n,top,unique){
     unique(n.id);
-    validBox(n.rect);
+    validBox(n.rect,!top&&n.type==='text'&&(n.kind==='caption'||n.label==='图注'));
     if(top) check(Number.isFinite(n.zIndex));
     if(n.locked!=null) check(typeof n.locked==='boolean');
     if(n.type==='image') return validImage(n);
@@ -120,6 +124,7 @@ function createArchive(currentProject,flush){
     }
     check(top&&n.type==='card'&&Array.isArray(n.blocks));
     check(!n.cls||['summary','wideNote','conclusion'].includes(n.cls));
+    check(n.revealStep===undefined||Number.isSafeInteger(n.revealStep)&&n.revealStep>=0);
     const style=n.style;
     check(style&&hex(style.fill)&&hex(style.borderColor)&&[style.borderWidthPt,style.radiusPt].every(Number.isFinite));
     if(n.accent){
@@ -133,6 +138,7 @@ function createArchive(currentProject,flush){
     const ids=new Set();
     function unique(id){check(idOK(id)&&!ids.has(id));ids.add(id)}
     check([2,3,4].includes(doc.schemaVersion)&&typeof doc.meta.title==='string'&&typeof doc.meta.meetingAndDate==='string');
+    check(doc.theme.hideAllAccents===undefined||typeof doc.theme.hideAllAccents==='boolean');
     check(Array.isArray(doc.theme.palette)&&doc.theme.palette.length===6&&doc.theme.palette.every(hex));
     check(Array.isArray(doc.slides)&&doc.slides.length&&doc.assets&&typeof doc.assets==='object'&&!Array.isArray(doc.assets));
     if(doc.typography){
@@ -154,6 +160,8 @@ function createArchive(currentProject,flush){
     check(typeof f.text==='string'&&['number','number-total'].includes(f.pageNumberFormat)&&
       [f.showFooterText,f.showPageNumber,f.hideOnCover].every(x=>typeof x==='boolean'));
     for(const s of doc.slides){
+      check(s.revealEnabled===undefined||typeof s.revealEnabled==='boolean');
+      check(s.hideAccents===undefined||typeof s.hideAccents==='boolean');
       unique(s.id);
       check(s.isBackup==null||typeof s.isBackup==='boolean');
       check((s.notes==null||typeof s.notes==='string')&&(s.hideFooter==null||typeof s.hideFooter==='boolean'));
@@ -170,7 +178,7 @@ function createArchive(currentProject,flush){
       validateLegacySlide(s,{check,unique,validAccent,validImage,validText});
     }
   }
-  async function restore(data,files){
+  async function restore(data,files,kind='deck'){
     const doc=migrate(data,validate);
     validate(doc);
     await Promise.all(Object.entries(doc.assets).map(async([id,a])=>{
@@ -183,6 +191,7 @@ function createArchive(currentProject,flush){
       }else if(a.src.startsWith('data:'+a.mimeType+';base64,')) src=a.src;
       else if(sample.assets[id]?.filename===a.filename && a.src==='assets/'+a.filename) src=sample.assets[id].src;
       if(!src){delete doc.assets[id];return}
+      if(a.mimeType==='image/svg+xml'&&src.startsWith('data:'))src=sanitizeSvgSource(src);
       // Read intrinsic dimensions on load. Defer full pixel decoding until display.
       const img=new Image();
       const ok=await new Promise(resolve=>{
@@ -193,7 +202,7 @@ function createArchive(currentProject,flush){
       if(!ok){delete doc.assets[id];return}
       Object.assign(a,{src,width:img.naturalWidth,height:img.naturalHeight});
     }));
-    return {doc};
+    return {doc,kind};
   }
   async function open(raw){
     check(raw.length<=limit,'工程超过 256 MiB');
@@ -201,7 +210,8 @@ function createArchive(currentProject,flush){
     if(raw[0]!==80) return restore(parse(raw));
     const files=unzip(raw), meta=parse(files['manifest.json']), doc=parse(files['project.json']);
     check(meta.formatVersion===1&&meta.schemaVersion===doc.schemaVersion&&meta.slideCount===doc.slides.length,'清单与工程不符');
-    return restore(doc,files);
+    check(meta.kind===undefined||meta.kind==='deck'||meta.kind==='template','未知的文件类型');
+    return restore(doc,files,meta.kind);
   }
-  return {pack,open,state,restore,validate};
+  return {pack,open,state,restore,validate,parts};
 }

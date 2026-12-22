@@ -1,4 +1,17 @@
 'use strict';
+function wheelPixels(e){return e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)}
+function wheelNavigator(){
+  let last=-Infinity,previous=-Infinity,sum=0;
+  return delta=>{
+    const now=performance.now();
+    if(now-last<220)return 0;
+    if(now-previous>200||delta*sum<0)sum=0;
+    previous=now;sum+=delta;
+    if(Math.abs(sum)<35)return 0;
+    last=now;sum=0;
+    return Math.sign(delta);
+  };
+}
 // Zoom is relative to best fit. Only the viewport moves, never the slide model.
 const canvasView=(()=>{
   let x=0,y=0,zoom=1,pan,grab=false,frame,target=1;
@@ -36,6 +49,17 @@ const canvasView=(()=>{
       const label=k?k*100+'%':'最佳适配';
       button(menu,'',label,label,()=>{menu.hidePopover();if(k)set(k);else reset()});
     }
+    const step=wheelNavigator();
+    v.addEventListener('wheel',e=>{
+      if(e.ctrlKey||e.metaKey||e.defaultPrevented||preview||!host.idle()||cropping||pan)return;
+      const field=eventElement(e).closest('.field');
+      if(field&&field.scrollHeight>field.clientHeight+1&&/auto|scroll/.test(getComputedStyle(field).overflowY))return;
+      e.preventDefault();
+      const delta=wheelPixels(e);
+      if(zoom>1){y-=delta;position();return}
+      const dir=step(delta);
+      if(dir)go(current+dir);
+    },{passive:false});
     $('workspace').addEventListener('wheel',e=>{
       if(!(e.ctrlKey||e.metaKey)||preview||isPresenting())return;
       e.preventDefault();
@@ -48,8 +72,9 @@ const canvasView=(()=>{
       if(e.isComposing||preview||isPresenting()||cropping||document.querySelector('dialog[open],#overview:popover-open'))return;
       if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();reset();return}
       if(eventElement(e).isContentEditable||eventElement(e).matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
-      if(e.key==='?'){e.preventDefault();showShortcuts()}
-      if(e.code==='Space'&&zoom>1&&!dragging){
+      if((e.key==='PageDown'||e.key==='PageUp')&&host.idle()){e.preventDefault();go(current+(e.key==='PageDown'?1:-1));return}
+      if(e.key==='?'||e.key==='？'||(e.code==='Slash'&&e.shiftKey)){e.preventDefault();showShortcuts()}
+      if(e.code==='Space'&&!dragging){
         e.preventDefault();e.stopImmediatePropagation();grab=true;v.classList.add('grab');
       }
     },true);
@@ -114,7 +139,7 @@ async function dropFigure(file,index){
   // Decode first. Failure or a tab switch must not leave an empty slide.
   const target=project;
   await host.run(async()=>{
-    const src=await asDataURL(file);
+    const src=sanitizeSvgSource(await asDataURL(file));
     const img=new Image();img.src=src;await img.decode();
     if(target!==project||!img.naturalWidth||!img.naturalHeight)return;
     const s=createSlide('single-figure-conclusion'),id=uid();
@@ -177,7 +202,7 @@ function bindSmartMenu(){
   document.addEventListener('drop',async e=>{
     const files=Array.from(e.dataTransfer?.files||[]);
     if(!files.length)return;
-    const decks=files.filter(f=>/\.noteslide$/i.test(f.name));
+    const decks=files.filter(f=>/\.(?:noteslide|nstpl)$/i.test(f.name));
     const sidebar=eventElement(e).closest('nav');
     if(!decks.length&&!sidebar)return;
     e.preventDefault();e.stopImmediatePropagation();

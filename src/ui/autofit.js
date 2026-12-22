@@ -115,12 +115,13 @@ const AutoFit=(()=>{
     let dirty=false;
     for(const cards of groups.values()){
       const group=cards.map(c=>{
-        const padding=c.padding[1]+c.padding[3],h=c.rect.h;
+        const [,top,,bottom]=Bento.contentPadding(c,s,page.doc.theme);
+        const padding=top+bottom,h=c.rect.h;
         return {node:c.contentTree,h:h-padding*Math.min(1,h/(padding+10)),m:envelope(c.contentTree,metrics)};
       });
       if(solve(group))dirty=true;
     }
-    if(dirty)projectPills(page,s,Bento.layout(s));
+    if(dirty)projectPills(page,s,Bento.layout(s,page.doc.theme));
     return sizeText(page,s)||dirty;
   }
   function flush(target){

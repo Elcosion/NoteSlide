@@ -1,6 +1,4 @@
 .splitControl {display:flex;align-items:stretch;gap:0;white-space:nowrap}
-.actions .splitControl>button:first-child {border-radius:18px 0 0 18px;padding-right:10px}
-.actions .splitControl>button:last-child {width:28px;padding:0 4px 1px 1px;border-radius:0 18px 18px 0}
 #showMenu {border:1px solid #dedee3;border-left:0}
 .outputMenu {margin:0;inset:auto;min-width:208px;border:1px solid #ececf2;box-shadow:0 10px 42px #18214b20;padding:5px;border-radius:13px}
 .outputMenu button {display:flex;justify-content:space-between;width:100%;font-size:13px;padding:8px 11px}
@@ -78,14 +76,15 @@
 #presentation .slot img {-webkit-user-drag:none}
 #showZoom {position:absolute;inset:0;z-index:9;background:rgba(15,15,18,.88);backdrop-filter:blur(13px);
   display:grid;place-items:center;cursor:zoom-out}
-#zoomSheet {position:relative}
+#zoomSheet {position:relative;grid-area:1/1}
+#showZoom {grid-template:100%/100%;overflow:hidden}
 .zoomMedia {position:absolute;inset:0;pointer-events:none;overflow:hidden;background:white;box-shadow:0 16px 60px #0007;border-radius:7px}
 .zoomMedia img {position:absolute;pointer-events:none}
 #presentation #blankView {z-index:21}
 #presentation #showInk {position:absolute;z-index:14;pointer-events:none;overflow:hidden}
-#showInk path {stroke:#ff3b30;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
-#presentation select {background:#ffffff12;font:inherit;color:#fff;max-width:92px;border:0;border-radius:9px;padding:6px;cursor:pointer}
-#presentation option {color:#222;background:#fafafa}
+#showInk path {fill:#ff3b30;stroke:none;fill-rule:evenodd;transform-box:fill-box;transform-origin:center}
+.jumpList {inset:auto;margin:0;width:240px;padding:6px;max-height:45vh;background:#292a30;color:white;border-radius:14px;border:1px solid #fff3;overflow:auto}
+.jumpList button {display:block;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #presentHint:not(:empty){position:absolute;pointer-events:none;z-index:22;bottom:7%;left:50%;transform:translateX(-50%);
   border-radius:24px;background:#17181ddd;color:#fff;font-size:15px;box-shadow:0 0 2px #fff2;padding:7px 16px}
 #presentation[data-blank]:not([data-blank=""]) :is(#laser,.laserTail){display:none}

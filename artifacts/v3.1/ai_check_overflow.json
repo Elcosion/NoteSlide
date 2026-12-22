@@ -1,0 +1,33 @@
+{
+  "ok": false,
+  "slideCount": 6,
+  "mainSlideCount": 5,
+  "backupSlideCount": 1,
+  "diagnostics": [
+    {
+      "slideIndex": 2,
+      "slideTitle": "校正后，低幅信号的系统偏移减小",
+      "cardIndex": 1,
+      "severity": "warning",
+      "code": "OVERFLOW",
+      "detail": "图注超界，请缩短文字或拆页"
+    },
+    {
+      "slideIndex": 2,
+      "slideTitle": "校正后，低幅信号的系统偏移减小",
+      "cardIndex": 1,
+      "severity": "warning",
+      "code": "FONT_AT_MIN_LIMIT",
+      "detail": "自动字号已达 11 pt，请精简文字"
+    },
+    {
+      "slideIndex": 2,
+      "slideTitle": "校正后，低幅信号的系统偏移减小",
+      "cardIndex": 2,
+      "severity": "warning",
+      "code": "FONT_AT_MIN_LIMIT",
+      "detail": "自动字号已达 11 pt，请精简文字"
+    }
+  ],
+  "outputs": {}
+}

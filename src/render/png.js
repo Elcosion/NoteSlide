@@ -23,7 +23,7 @@ async function rasterSlide(index,scale,card,{sheet,original,project,host,nodeEl,
   await host.hydrate();
   await Promise.all([...sheet.querySelectorAll('img')].map(async img=>{
     const id=img.dataset.logo||allCards(project.slides[index]).find(n=>n.id===img.closest('[data-node]')?.dataset.node)?.imageAssetId;
-    if(id&&project.assets[id])img.src=host.source(project.assets[id]);
+    if(id&&project.assets[id])img.src=frozenGraphic(host.source(project.assets[id]));
     if(!img.src.startsWith('data:'))throw Error('请检查图片。');
     await img.decode();
   }));

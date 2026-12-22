@@ -43,5 +43,5 @@ for(const [file,refs] of Object.entries(deps)){
 if(unused.length)throw Error('Unused declarations: '+unused.join(', '));
 const core=Object.keys(deps).filter(f=>f.startsWith('src/core'));
 console.log(unused,[...candidates],Object.fromEntries(core.map(f=>[f,deps[f]])));
-fs.writeFileSync('output/m7/architecture.json',JSON.stringify({stats,deps,symbols,unused,cssCandidates:[...candidates]},null,2));
+fs.writeFileSync('output/m8/architecture.json',JSON.stringify({stats,deps,symbols,unused,cssCandidates:[...candidates]},null,2));
 if(core.some(f=>deps[f].some(d=>!core.includes(d))))throw Error('core has external dependencies');

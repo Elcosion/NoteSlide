@@ -10,7 +10,7 @@ function applyRect(el,r){
   Object.assign(el.style,{left:r.x+'pt',top:r.y+'pt',width:r.w+'pt',height:r.h+'pt'});
 }
 function drawSlide(page,s,index,doc,{field,tableBlock,slot}){
-  const gaps=Bento.layout(s);
+  const gaps=Bento.layout(s,doc.theme);
   page.doc=doc;
   FontStyles.sheet(page,doc);
   page.replaceChildren();
@@ -29,7 +29,7 @@ function drawSlide(page,s,index,doc,{field,tableBlock,slot}){
       el.style.setProperty('--accent',color);
       Object.assign(el.style,{backgroundColor:st.fill,borderRadius:st.radiusPt+'pt',
         boxShadow:'inset 0 0 0 '+st.borderWidthPt+'pt '+st.borderColor+(st.shadow?',0 2.7pt 9.8pt rgba(32,32,32,.095)':'')});
-      if(a?.visible){
+      if(Bento.accentShown(s,a,doc.theme)){
         const bar=box(el,'stripe',coords(a.rect));
         bar.style.backgroundColor=color;
         if(a.front) bar.style.zIndex=1;

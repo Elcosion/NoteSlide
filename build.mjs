@@ -10,6 +10,7 @@ const icon=icons();
 const template=read('src/index.html').replace('</head>',
   '<link rel="icon" href="'+icon+'"><style>#tabBar .logo{background:center/cover url('+icon+')}#tabBar .logo i{display:none}</style></head>');
 const sample=JSON.parse(read('src/cee.json'));
+sample.slides=[];sample.meta={title:'',meetingAndDate:''};
 const files=Array.from(template.matchAll(/<script defer src="([^"]+)"><\/script>/g),m=>m[1]);
 const styles=Array.from(template.matchAll(/<link rel="stylesheet" href="([^"]+)">/g),m=>m[1]);
 const bare=template.replace(/<script defer src="[^"]+"><\/script>|<link rel="stylesheet" href="[^"]+">/g,'');
@@ -20,6 +21,7 @@ function scripts(doc){
     read('src/'+(vendor.includes(name)?'vendor/':'')+name)).join('\n;\n');
 }
 export function desktop(app){
+  fs.copyFileSync('src/vendor/fflate.js',app+'fflate.js');
   for(const dir of ['fonts','assets']) fs.mkdirSync(app+dir,{recursive:true});
   for(const a of Object.values(sample.assets)) fs.copyFileSync('src/'+a.src,app+a.src);
   for(const dir of ['src/vendor','resources/fonts']){
@@ -51,4 +53,4 @@ const bundled=bare.replace("script-src 'self'","script-src 'sha256-"+hash+"'").r
   .replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script>'+js+'</script></body>');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/index.html',bundled);
-console.log('NoteSlide 3.0 · dist/index.html');
+console.log('NoteSlide 3.1 · dist/index.html');

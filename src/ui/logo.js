@@ -54,7 +54,7 @@ async function uploadLogo(file){
   const source=project,id=uid();
   pending.set(source,id);
   try{
-    const src=await asDataURL(file.type?file:new Blob([file],{type}));
+    const src=sanitizeSvgSource(await asDataURL(file.type?file:new Blob([file],{type})));
     const img=new Image();
     img.src=src;
     await img.decode();

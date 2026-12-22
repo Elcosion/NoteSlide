@@ -13,6 +13,8 @@
 <script defer src="katex.min.js"></script>
 <script defer src="fflate.js"></script>
 <script defer src="sample.js"></script>
+<script defer src="core/svg-sanitizer.js"></script>
+<script defer src="core/ink-stroke.js"></script>
 <script defer src="core/schema.js"></script>
 <script defer src="core/sync.js"></script>
 <script defer src="core/commands.js"></script>
@@ -32,6 +34,7 @@
 <script defer src="core/clipboard-parser.js"></script>
 <script defer src="ui/smart-paste.js"></script>
 <script defer src="render/media.js"></script>
+<script defer src="core/auto-trim.js"></script>
 <script defer src="ui/images.js"></script>
 <script defer src="ui/colors.js"></script>
 <script defer src="render/print.js"></script>
@@ -80,6 +83,14 @@
 <script defer src="layout/autofit.js"></script>
 <script defer src="ui/autofit.js"></script>
 <script defer src="ui/interactions.js"></script>
+<link rel="stylesheet" href="styles/files.css">
+<script defer src="ui/files.js"></script>
+<script defer src="ui/tutorial.js"></script>
+<link rel="stylesheet" href="styles/m8.css">
+<script defer src="core/ai-compiler.js"></script>
+<script defer src="ui/reveal.js"></script>
+<script defer src="ui/thumbs.js"></script>
+<script defer src="ui/headless.js"></script>
 <script defer src="ui/editor.js"></script>
 <link rel="stylesheet" href="render/handout.css">
 <script defer src="render/handout.js"></script>
@@ -100,7 +111,11 @@
 </defs>
 </svg>
 <main>
-<button id="sideMode" class="editOnly" title="大画布模式" aria-label="大画布模式"><svg><use href="#sideIcon"/></svg></button>
+  <div id="tabTools" class="editOnly">
+    <button id="search" title="搜索指令 Ctrl+K" aria-label="搜索指令"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+    <button id="preview"><svg><use href="#eye"/></svg><span>放映</span></button>
+    <button id="sideMode" title="大画布模式" aria-label="大画布模式"><svg><use href="#sideIcon"/></svg></button>
+  </div>
   <header id="ribbon">
     <div id="tools" role="toolbar" aria-label="文字与公式">
       <div id="insert" class="editOnly"><button id="addCard">＋ 便签</button></div><i></i>
@@ -117,7 +132,12 @@
       <button id="painter" title="格式刷 · 双击连续刷 · Ctrl+Shift+C / V" aria-label="格式刷"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="7" rx="2"/><path d="M18 6h3v7H11v3"/><rect x="9" y="16" width="4" height="6" rx="1"/></svg></button><i></i>
       <button data-align="left" title="左对齐"><svg viewBox="0 0 20 20"><path d="M2 4h16M2 8h10M2 12h16M2 16h10"/></svg></button><button data-align="center" title="居中"><svg viewBox="0 0 20 20"><path d="M2 4h16M5 8h10M2 12h16M5 16h10"/></svg></button><button data-align="right" title="右对齐"><svg viewBox="0 0 20 20"><path d="M2 4h16M8 8h10M2 12h16M8 16h10"/></svg></button>
       <button data-list="bullet" title="项目符号">• ☰</button><button data-list="number" title="编号列表">1. ☰</button>
-      <select id="spacing" title="行距" aria-label="行距"><option value="">行距</option><option value="1.25">1.25</option><option value="1.45">1.45</option><option value="1.65">1.65</option></select>
+      <div id="lineControl">
+        <button id="lineChoice" popovertarget="linePanel" title="行距" aria-label="行距">行距 ▾</button>
+        <div id="linePanel" popover><div class="segments" role="group" aria-label="行距">
+          <input type="hidden" id="spacing"><button value="">自动</button><button value="1.25">1.25</button><button value="1.45">1.45</button><button value="1.65">1.65</button>
+        </div></div>
+      </div>
       <i></i><button id="symbolsBtn" popovertarget="symbols" title="常用符号">Ω</button>
       <button id="formula" title="插入公式 Ctrl+M"><em>ƒx</em><span>公式</span></button>
       <button id="moreFormat" title="更多格式" popovertarget="morePanel" hidden>···</button>
@@ -132,13 +152,18 @@
   <div class="files"><button id="fileMenu" popovertarget="filePanel">文件 ▾</button><button id="save" title="保存工程 Ctrl+S">保存</button></div>
   <div popover id="filePanel">
     <button id="blank">新建空白工程</button><button id="open">打开工程… <small>Ctrl+O</small></button>
-    <button id="importPages">导入其他工程页面…</button><button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button><button id="demo">重新载入 CEE 完整示例</button>
+    <button id="importPages">导入其他工程页面…</button><button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button>
+    <button id="templateSave">另存为模板 (.nstpl)…</button><button id="templateNew">从模板新建…</button>
+    <button id="autoSave" hidden role="menuitemcheckbox" aria-checked="true">自动保存 <span>✓</span></button>
+    <button id="tutorial">快速上手教程</button>
+    <button id="batchPNG">导出全部页为 PNG（2× / 3×）…</button>
     <button id="handout">导出讲义 PDF（含备注）…</button>
     <button id="styleSave">将当前外观设为新建默认</button>
     <button id="styleReset">恢复出厂默认外观</button>
-    <div id="recent"></div>
+    <button id="historyFiles" hidden>恢复此前保存的版本…</button>
+    <div id="recent"></div><button id="about">关于 NoteSlide</button>
   </div>
-  <input hidden type="file" id="importFile" accept=".noteslide,.json"><input hidden type="file" id="pageFile" accept=".noteslide"><span id="name"></span>
+  <input hidden type="file" id="importFile" accept=".noteslide,.nstpl,.json"><input hidden type="file" id="pageFile" accept=".noteslide"><span id="name"></span>
   <div class="history"><button id="undo" aria-label="撤销" title="撤销 Ctrl+Z">↶</button><button id="redo" aria-label="重做" title="重做 Ctrl+Y">↷</button></div>
   <button id="pinLeft" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
@@ -159,6 +184,7 @@
         <span id="counter"></span><button id="next" aria-label="下一页"><svg><use href="#right"/></svg></button></div>
         <div id="zoomControl"></div>
         <button id="notesToggle" aria-controls="notes" aria-expanded="false" title="演讲者备注 Ctrl+Shift+N">备注</button>
+        <button id="helpButton" title="快捷键速查" aria-label="快捷键速查">?</button>
       </div>
       <span id="status" role="status"></span>
       <div id="noteArea">
@@ -169,20 +195,22 @@
   </section>
   <div class="rail railRight"><aside>
   <div class="actions"><span class="local" id="local">本地离线</span>
-    <button id="search" title="搜索指令 Ctrl+K" aria-label="搜索指令"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
-    <button id="preview"><svg><use href="#eye"/></svg><span>放映</span></button>
-    <button id="pinRight" class="pin"><svg><use href="#pinIcon"/></svg></button>
     <div class="exports"><div id="pdfGroup"><button id="pdfBackup" aria-pressed="false" hidden>+备用</button>
     <button class="primary" id="export" title="打印目标选“另存为 PDF”，缩放 100%，无边距，关闭页眉和页脚"><svg><use href="#download"/></svg><span class="verb">导出 </span>PDF</button></div>
     <div id="pngGroup" aria-label="导出当前页高清 PNG"><button id="png2" title="导出当前页高清 PNG · 1920×1080">2×</button><button id="png3" title="导出当前页高清 PNG · 2880×1620">3×</button></div></div>
+    <button id="pinRight" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
 
     <section>
       <h2>页面布局 <button id="layout" title="切换版式"></button></h2>
       <div id="layoutOptions">
         <div id="visibility"><label>页标题<input id="titleVisible" type="checkbox" role="switch"></label><label>副标题<input id="subtitleVisible" type="checkbox" role="switch"></label><label>结论条<input id="footerVisible" aria-label="底部结论条" type="checkbox" role="switch"></label></div>
-        <label>页眉排布<select id="headerPlacement"><option value="full">通栏</option><option value="left">仅占左侧</option></select></label>
+        <div class="positionRow">页眉排布<div class="segments" role="group" aria-label="页眉排布">
+          <input type="hidden" id="headerPlacement" value="full"><button value="full">通栏</button><button value="left">仅占左侧</button>
+        </div></div>
       </div>
+      <label class="backupRow">隐藏本页彩线<input type="checkbox" id="hideAccents" role="switch"></label>
+      <label class="backupRow">逐卡显现<input type="checkbox" id="revealEnabled" role="switch"></label>
       <label class="backupRow">备用页<input type="checkbox" id="backup" role="switch"></label>
       <button hidden id="stash">恢复暂存元素</button>
     </section>
@@ -196,17 +224,20 @@
     </section>
     <section id="images">
       <h2>科研图 <small id="ratio"></small></h2>
-      <div class="actionsRow"><button class="upload" id="replace"><svg><use href="#photo"/></svg>替换图片</button>
-      <button hidden id="pasteImage" title="从系统剪贴板读取图片">粘贴</button><button id="clear">清空</button></div>
+      <div class="actionsRow cropActions">
+        <button id="startCrop" title="裁切图片，也可双击图片进入裁切">裁切</button>
+        <button id="autoTrim" title="自动裁去图片四周的近白或透明边缘，保留原图">去白边</button>
+        <button id="resetCrop" title="恢复完整原图" hidden>重置裁切</button>
+      </div>
+      <div class="actionsRow"><button id="replace" title="选择本地图片替换，也可直接拖入图片">替换</button>
+        <button id="pasteImage" title="粘贴图片 Ctrl+V">粘贴</button><button id="clear" title="清空图片，保留图槽">清空</button></div>
       <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-      <div class="actionsRow cropActions"><button id="startCrop">裁切</button><button id="resetCrop">重置裁切</button></div>
-      <div class="zoomrow"><input id="zoom" type="range" min="70" max="160" aria-label="图片缩放"><output id="percent"></output><button id="resetZoom" title="恢复完整原始比例"><svg><use href="#reset"/></svg></button></div>
-      <button hidden id="crop">已放大显示，点此恢复完整图幅</button>
-      <p>Ctrl+V 替换图片，双击裁切。放大后按住空格拖动对焦。</p>
+      <div class="zoomrow"><input id="zoom" type="range" min="70" max="160" aria-label="图片缩放" title="双击滑块复位。放大后直接拖动图片对焦，空格拖动画布"><output id="percent"></output><button id="resetZoom" title="恢复 100% 缩放" aria-label="恢复 100% 缩放"><svg><use href="#reset"/></svg></button></div>
     </section>
     <section id="colors">
       <h2>彩线配色 <small id="slotLabel"></small></h2>
       <div id="themeWheel" role="spinbutton" tabindex="0" aria-label="全稿彩线配色" aria-valuemin="1" title="上下拖动、滚动或点选方案，切换整套配色并重置单卡自定色"><div id="themeRows"></div></div>
+      <label class="backupRow">隐藏全稿彩线<input type="checkbox" id="hideAllAccents" role="switch"></label>
       <div id="custom">
         <div id="scope"><button id="single">只改这张</button><button id="global">全稿同色</button></div>
       <div id="swatches"></div>
@@ -225,14 +256,18 @@
       <div class="positionRow">位置<div id="footerAlign" role="group" aria-label="页脚位置"><button data-position="left">左</button><button data-position="center">中</button><button data-position="right">右</button></div></div>
       <label>页脚文字<input id="showFooterText" type="checkbox" role="switch"></label>
       <label>页码<input id="showPageNumber" type="checkbox" role="switch"></label>
-      <label>页码格式<select id="pageNumberFormat"><option value="number">2</option><option value="number-total">2 / 9</option></select></label>
+      <div class="positionRow">页码格式<div class="segments" role="group" aria-label="页码格式">
+        <input type="hidden" id="pageNumberFormat" value="number"><button value="number">2</button><button value="number-total">2 / 9</button>
+      </div></div>
       <label>封面隐藏<input id="hideOnCover" type="checkbox" role="switch"></label>
       <label>本页隐藏页脚<input id="hideFooter" type="checkbox" role="switch"></label>
       </details>
     </section>
     <section id="progressSettings"><details><summary>全稿进度条</summary>
       <label>显示进度条<input id="progressEnabled" type="checkbox" role="switch"></label>
-      <label>位置<select id="progressPosition"><option value="bottom">底部</option><option value="top">顶部</option></select></label>
+      <div class="positionRow">位置<div class="segments" role="group" aria-label="进度条位置">
+        <input type="hidden" id="progressPosition" value="bottom"><button value="top">顶部</button><button value="bottom">底部</button>
+      </div></div>
       <div class="progressDots"><div id="progressSlot" role="group" aria-label="进度条颜色"></div><input id="progressColor" type="color" aria-label="自定义进度色" title="自定义进度色"></div>
       <label>封面与致谢页隐藏<input id="progressHide" type="checkbox" role="switch"></label>
     </details></section>
@@ -245,7 +280,9 @@
 <dialog id="importDialog">
   <h2>导入其他工程页面<button data-close>取消</button></h2>
   <div class="importOptions"><label><input type="checkbox" id="allPages">全选</label>
-  <select id="importTheme"><option value="adapt">适配当前工程主题色</option><option value="keep">保留源工程彩线色</option></select></div>
+  <div class="segments" role="group" aria-label="导入页面配色">
+    <input type="hidden" id="importTheme" value="adapt"><button value="adapt">适配当前工程主题色</button><button value="keep">保留源工程彩线色</button>
+  </div></div>
   <div id="imports"></div><div class="dialogActions"><button class="primary" id="confirmImport">导入选中页面</button></div>
 </dialog>
 <dialog id="mathDialog">
@@ -255,5 +292,23 @@
   <div id="mathPreview" aria-live="polite"></div>
   <div class="guide"><span id="candidate"></span><details id="mathGuide"><summary>简写速查</summary><div></div></details></div>
   <div class="dialogActions"><button id="deleteMath">删除公式</button><button data-close>取消</button><button class="primary" id="saveMath">插入公式</button></div>
+</dialog>
+<dialog class="filePopup" id="aboutDialog">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <img id="aboutIcon" width="80" height="80" alt="NoteSlide">
+  <h2>NoteSlide</h2><small>v3.1.0　·　离线科研演示编辑器</small>
+  <p>KaTeX、fflate　·　MIT<br>Noto Sans / Serif SC、Noto Serif、Noto Sans Math / Symbols、Inter、JetBrains Mono　·　SIL OFL 1.1</p>
+  <div id="maintenanceActions" hidden><button id="folder">打开本地数据与备份目录</button><button id="cache">清理临时缓存</button></div>
+  <small id="maintenanceStatus" role="status"></small>
+</dialog>
+<dialog class="filePopup" id="batchDialog">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2>导出全部页为 PNG</h2><p>每页单独保存，文件名按页码排序。</p>
+  <label id="batchBackupRow"><input type="checkbox" id="batchBackup" checked> 包含备用页</label>
+  <button id="batch2">2×　1920 × 1080</button><button id="batch3">3×　2880 × 1620</button>
+</dialog>
+<dialog class="filePopup" id="versionDialog">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2>恢复此前保存的版本</h2><small>选择版本在新标签页打开。当前编辑内容会保留。</small><div id="versionList"></div>
 </dialog>
 </body></html>

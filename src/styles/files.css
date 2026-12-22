@@ -1,0 +1,15 @@
+#filePanel #autoSave span {color:#007aff;font-weight:bold}
+#filePanel #autoSave[aria-checked=false] span {visibility:hidden}
+#filePanel #about {margin-top:5px;border-top:1px solid var(--rule)}
+.filePopup {width:min(450px,92vw);text-align:center}
+.filePopup h2 {margin:10px 0;font-size:21px;letter-spacing:-.4px}
+.filePopup p,.filePopup small {color:#676771;line-height:1.7;font-size:13px}
+.filePopup button {background:#f0f2f6;padding:8px 14px;height:auto}
+.filePopup form {position:absolute;right:12px;top:12px}
+.filePopup form button {border-radius:50%;width:26px;height:26px;padding:0;font-size:17px}
+.filePopup #aboutIcon {border-radius:19px;box-shadow:0 5px 12px #0b6adc24}
+.filePopup #maintenanceActions {display:flex;gap:6px;justify-content:center;margin-top:20px}
+.filePopup #maintenanceStatus {display:block;margin-top:8px;color:#1266cb}
+#versionList button {display:flex;align-items:center;justify-content:space-between;width:100%;margin:5px 0}
+#batchDialog label {display:block;margin:14px auto}
+#batchDialog>button {font-weight:600;margin:4px;color:#0567c9;background:#edf5ff}

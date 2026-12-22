@@ -1,8 +1,9 @@
 
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 process.chdir(path.resolve(__dirname,'..'));
-const name='m7',out=path.resolve('output/m7');
-const orig=path.resolve('release','NoteSlide-win32-x64');
+const sustained=process.argv.includes('--sustained');
+const name=sustained?'m8-sustained':'m8',out=path.resolve('output/m8');
+const orig=path.resolve('release','NoteSlide-win32-x64-3.1.0');
 const root=out+'/bench-'+name;
 fs.mkdirSync(root,{recursive:true});
 // Reuse immutable runtime files via hard links. Only the instrumented entry is copied.
@@ -14,7 +15,7 @@ for(const entry of fs.readdirSync(orig,{recursive:true,withFileTypes:true})){
 }
 const main=root+'/resources/app/main.js';
 // Same passive instrumentation on both copies. No debugger or Playwright on launch.
-async function measure(){
+async function measure(longRun){
   const frame=()=>new Promise(ok=>requestAnimationFrame(ok));
   while(!document.body.dataset.ready||document.querySelector('main').inert||pages.length!==12) await frame();
   const field=pages[current].querySelector('[contenteditable=true]');
@@ -34,7 +35,9 @@ async function measure(){
     costs.push(performance.now()-start);
     await frame();frames.push(performance.now()-start);
   };
-  for(let i=1;i<=48;i++) await run(()=>go(i%12),switches,switchFrames);
+  const idleFrames=[],idleCosts=[];
+  for(let i=1;i<=(longRun?480:48);i++) await run(()=>go(i%12),switches,switchFrames);
+  if(longRun) for(let i=1;i<=480;i++) await run(()=>{},idleCosts,idleFrames);
   go(5);
   const el=pages[5].querySelector('.card .top');
   el.focus();
@@ -44,10 +47,10 @@ async function measure(){
   },typing,typeFrames);
   if(el.textContent!=='记录不同漂移时间对应的信号幅度与拟合结果') throw Error('input mismatch');
   const paint=performance.getEntriesByName('first-contentful-paint')[0];
-  return {paint:paint?performance.timeOrigin+paint.startTime:null,interactive,switches,typing,switchFrames,typeFrames};
+  return {paint:paint?performance.timeOrigin+paint.startTime:null,interactive,switches,typing,switchFrames,typeFrames,idleFrames};
 }
 const hook="let shown; const mark=()=>{shown??=Date.now()};win.once('show',mark);if(win.isVisible())mark();"+
-  "win.webContents.once('did-finish-load',async()=>{try{const result=await win.webContents.executeJavaScript("+JSON.stringify('('+measure.toString()+')()')+");"+
+  "win.webContents.once('did-finish-load',async()=>{try{const result=await win.webContents.executeJavaScript("+JSON.stringify('('+measure.toString()+')('+sustained+')')+");"+
   "if(!shown)throw Error('never shown');fs.writeFileSync(process.env.BENCH,JSON.stringify({shown,...result}));app.exit(0)}catch(e){console.error(e);app.exit(1)}});";
 const source=fs.readFileSync(main,'utf8');
 if(!source.includes('win.loadURL(entry)')) throw Error('hook');

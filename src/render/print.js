@@ -1,11 +1,17 @@
 'use strict';
+function frozenGraphic(src){return sanitizeSvgSource(src,true)}
 // Chromium can re-encode JPEGs with chroma subsampling. Freeze decoded RGB
 // pixels in a full-size lossless image. Original bytes stay in project.assets.
 async function prepareImage(img,undo,project,byCard) {
   await img.decode();
   const card = img.dataset.logo?{imageAssetId:img.dataset.logo}:byCard(img);
   const asset = project.assets[card.imageAssetId];
-  if(asset.mimeType==='image/svg+xml'||(!card.imageCrop&&asset.mimeType==='image/png')) return;
+  if(asset.mimeType==='image/svg+xml'){
+    const live=img.src,still=frozenGraphic(live);
+    if(live!==still){undo.push(()=>{img.src=live});img.src=still;await img.decode()}
+    return;
+  }
+  if(!card.imageCrop&&asset.mimeType==='image/png') return;
   const rect=cropBox(asset,card.imageCrop);
   const canvas = document.createElement('canvas');
   canvas.width=rect.width;canvas.height=rect.height;

@@ -5,13 +5,15 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {unzipSync}=createRequire(import.meta.url)('./src/vendor/fflate.js');
-const dest='release/NoteSlide-win32-x64/';
+const dest='release/NoteSlide-win32-x64-3.1.0/';
 const app=dest+'resources/app/';
 const raw=fs.readFileSync('resources/runtime/electron.zip');
 const sha='995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
 if(createHash('sha256').update(raw).digest('hex')!==sha) throw Error('Unexpected Electron 45.8.2 binary');
 const target=name=>dest+(name==='electron.exe'?'NoteSlide.exe':name);
+const locales=new Set(['locales/en-US.pak','locales/zh-CN.pak']);
 const files=unzipSync(raw,{filter:f=>!f.name.endsWith('/')&&f.name!=='resources/default_app.asar'&&
+  (!f.name.startsWith('locales/')||locales.has(f.name))&&!/\.(map|pdb|log|d\.ts)$/i.test(f.name)&&
   (f.name==='electron.exe'||!fs.existsSync(target(f.name))||fs.statSync(target(f.name)).size!==f.originalSize||process.argv.includes('--refresh'))});
 for(const [name,data] of Object.entries(files)){
   fs.mkdirSync(path.dirname(target(name)),{recursive:true});
@@ -22,7 +24,8 @@ for(const name of fs.readdirSync('electron').filter(name=>name.endsWith('.js')||
 desktop(app);
 for(const ext of ['png','ico'])fs.copyFileSync('dist/NoteSlide.'+ext,app+'NoteSlide.'+ext);
 fs.copyFileSync('dist/NoteSlide.ico',app+'assets/app.ico');
-fs.copyFileSync('dist/doc.ico',app+'assets/doc.ico');
+for(const type of ['doc','tpl'])fs.copyFileSync('dist/'+type+'.ico',app+'assets/'+type+'.ico');
+fs.copyFileSync('ai/schema/ai-deck.schema.json',app+'ai-deck.schema.json');
 brand(dest+'NoteSlide.exe',files['electron.exe'],app+'assets/app.ico');
 fs.copyFileSync('resources/fonts/Math-OFL.txt',dest+'NotoSansMath-OFL.txt');
 fs.copyFileSync('resources/fonts/OFL.txt',dest+'NotoSansSC-OFL.txt');

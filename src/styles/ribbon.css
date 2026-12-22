@@ -24,14 +24,12 @@
   .pin {width:24px;height:26px;padding:0;color:#727581;flex:none;border-radius:var(--pill-radius)}
   .pin svg {width:16px;height:16px}
   .pin[aria-pressed=false] svg {transform:rotate(42deg)}
-  .pin:hover,#sideMode[aria-pressed=true] {background:var(--selected);color:var(--blue)}
+  .pin:hover {background:var(--selected);color:var(--blue)}
   #layout {margin-left:auto;max-width:58%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #ribbon {display:flex;grid-area:1 / 2;justify-content:center;align-items:center;
     height:var(--island);font-size:13px;white-space:nowrap;min-width:0;padding-inline:var(--edge)}
   #ribbon #tools {padding:4px 6px;border:var(--panel-edge);height:var(--island);
     border-radius:var(--island-radius);box-shadow:var(--float-shadow);background:white}
-  #sideMode {margin-left:auto;padding:0;width:27px;height:28px;border-radius:var(--pill-radius);flex:none}
-  #sideMode svg {width:18px;height:18px}
   .preview #ribbon {display:none}
   .leading,.leading .files,.leading .history,#pngGroup,.exports {display:flex;align-items:center;gap:3px}
   .leading {padding-bottom:8px;border-bottom:1px solid var(--rule);font-size:13px;margin-bottom:9px}
@@ -43,18 +41,15 @@
   #ribbon #insert #addCard {background:#edf5ff;box-shadow:none;font-weight:600;padding-inline:9px}
   #ribbon #insert #addCard:hover:not(:disabled) {background:var(--blue);color:white}
   #ribbon #insert #addCard:disabled {background:var(--soft);color:#96969c}
-  aside {scroll-padding-top:94px}
-  aside .actions {flex-wrap:wrap;gap:6px;position:sticky;z-index:12;top:0;background:white;border-bottom:1px solid var(--rule);padding:9px 13px}
-  .exports {width:100%;justify-content:space-between}
-  .actions button {height:30px;font-size:13px;padding:0 9px;gap:4px}
-  .actions .pin {padding:0}
-  .actions #search {width:30px;padding:0}
-  .actions .splitControl>button:first-child {padding-right:8px}
-  .actions .splitControl>button:last-child {width:24px;padding:0}
+  aside {scroll-padding-top:52px}
+  aside .actions {gap:8px;position:sticky;z-index:12;top:0;background:white;border-bottom:1px solid var(--rule);padding:9px 10px 8px}
+  .exports {flex:auto;gap:9px}
+  .actions .exports button {height:30px;font-size:13px;padding:0 7px;gap:4px}
+  .actions .pin {flex:none}
   #pdfGroup {display:flex;align-items:center;gap:3px}
-  #pdfBackup {font-size:12px;color:#64656d;background:var(--soft)}
+  .exports #pdfBackup {font-size:12px;color:#64656d;background:var(--soft)}
   #pdfBackup[aria-pressed=true] {background:#e0eeff;color:#0066d2}
-  #export {border-radius:var(--pill-radius);padding:0 11px}
+  .exports #export {border-radius:var(--pill-radius);padding:0 11px}
   #pngGroup {background:#f3f4f7;border:1px solid #e6e7eb;border-radius:10px;gap:0}
   #pngGroup button {font:600 13px Arial;height:28px;min-width:31px;padding:0 6px;color:#353943;border-radius:9px}
   #pngGroup button:hover {background:#dfebff;color:#005ecb}
@@ -65,7 +60,9 @@
   #ribbon #tools i {margin:0 2px;height:16px}
   #ribbon #tools svg {width:16px;height:16px}
   #ribbon #size {width:39px;font-size:13px}
-  #ribbon #spacing {font-size:12px;padding:1px;width:49px}
+  #ribbon #tools #lineChoice {font-size:12px;padding:1px;width:53px}
+  #linePanel {inset:auto;margin:0;padding:5px;background:#fff;border:var(--panel-edge)}
+  #ribbon #tools #linePanel button {padding:0 10px;font-size:12px}
   #ribbon #fontChoice {min-width:52px}
   #ribbon #moreFormat {font-weight:700}
   #morePanel {inset:auto;margin:0;padding:6px;border:1px solid var(--rule);border-radius:var(--island-radius);background:white;
@@ -87,7 +84,6 @@
   #pages {padding:6px 5px 16px;scroll-padding-block:8px}
   .thumb:focus-visible {border-radius:var(--item-radius)}
   .pageActions button {border-radius:var(--button-radius)}
-  #layoutOptions select,#progressSettings select {border-radius:var(--button-radius)}
   #visibility label {margin:0}
   aside details summary {cursor:pointer;font:600 14px/1.55 var(--font-ui);list-style:none;display:flex;align-items:center;gap:10px}
   aside details summary::before {content:'';width:6px;height:6px;margin-left:3px;transform:rotate(45deg);
@@ -96,7 +92,6 @@
   aside section:has(details):hover summary {color:var(--blue)}
   #themeRows {position:relative}
   #ribbon #tools [data-list] {white-space:nowrap;letter-spacing:-.4px}
-  #ribbon #tools #spacing {width:53px}
   .drawerEdge.open::before {opacity:0;animation:none}
   #pages .thumb.backup {opacity:.72}
   .backup .thumbHead b {font-weight:600;letter-spacing:.1px;background:#eeeef1;color:#555561}
@@ -104,11 +99,21 @@
   #paperTools,#progressSettings,#layoutOptions,.positionRow {font-size:13px}
   aside section {padding:13px 16px}
   aside section h2 {margin-bottom:10px}
-  .positionRow,#footerAlign,.themeSlots,.progressDots {display:flex;align-items:center}
+  .positionRow,#footerAlign,.segments,.themeSlots,.progressDots {display:flex;align-items:center}
   .positionRow {justify-content:space-between;margin:11px 0}
-  #footerAlign {padding:2px;background:#f1f2f5;border-radius:9px}
-  #footerAlign button {padding:3px 14px;border-radius:7px;font-size:12px}
-  #footerAlign button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002;font-weight:600}
+  #footerAlign,.segments {padding:3px;gap:3px;background:var(--soft);border-radius:var(--button-radius)}
+  #footerAlign button,.segments button {flex:1;padding:4px 12px;border-radius:8px;font-size:12px;color:var(--muted)}
+  .positionRow :is(#footerAlign,.segments) {width:150px}
+  #footerAlign [aria-pressed=true],.segments [aria-pressed=true],#tools .segments [aria-pressed=true] {
+    background:white;color:var(--ink-ui);box-shadow:0 1px 4px #1112;font-weight:600}
+  .segments:has(:disabled) {opacity:.6}
+  #images .actionsRow {gap:4px}
+  #images .actionsRow+.actionsRow {margin-top:7px}
+  #images .actionsRow button {flex:1 0 auto;max-width:none;padding:6px 7px}
+  #images #annotate {background:var(--selected);color:var(--blue);font-weight:600}
+  #images #annotate:hover:not(:disabled) {background:#dbeaff}
+  #images #annotate:disabled {color:#91a4bf}
+  #images .zoomrow {margin-top:6px}
   .themeSlots,.progressDots {gap:8px}
   #themeSlot,.progressDots {margin:13px 0 4px 3px}
   .themeSlots button,#progressColor {padding:0;width:21px;height:21px;border-radius:50%;border:1px solid #0001;outline-offset:2px;transition:transform .14s}
@@ -136,6 +141,11 @@
     nav h2 small {font-size:12px}
     .leading :is(.files,.history) button {padding-inline:5px}
     .actions #export svg {display:none}
+    .exports #export {padding-inline:7px}
+    .exports {gap:6px}
+    #images .actionsRow button {padding-inline:4px}
+    .positionRow :is(#footerAlign,.segments) {width:139px}
+    .positionRow button {padding-inline:8px}
     .themeRow .dots i {width:13px;height:13px}
     #swatches button {width:20px;height:20px}
   }

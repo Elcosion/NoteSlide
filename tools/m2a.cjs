@@ -155,7 +155,7 @@ async function compose(p,ea){
   await p.click('#footerPanel summary');await p.click('#syncFooter');
   assert(await p.evaluate(()=>project.footer.text.includes('COLLABORATION')));
   await p.click('#undo');
-  await p.selectOption('#pageNumberFormat','number-total');
+  await p.click('#pageNumberFormat ~ button[value=number-total]');
   await p.click('#hideFooter');assert.equal(await p.locator(active+'.meeting').count(),0);
   await p.click('#hideFooter');
   await p.click('#hideOnCover');await p.evaluate(()=>completeDeck());
@@ -183,7 +183,7 @@ async function compose(p,ea){
   assert.equal(await p.evaluate(()=>slide().cards[0].customColor),undefined);
   await p.click('#undo');assert.equal((await state(p)).slides.length,9);
   await p.click('#fileMenu');await p.click('#importPages');
-  await p.check('#allPages');await p.selectOption('#importTheme','keep');await shot(p,'import');
+  await p.check('#allPages');await p.click('#importTheme ~ button[value=keep]');await shot(p,'import');
   await p.click('#confirmImport');await p.waitForFunction(()=>pages.length===12);
   const merged=await state(p);
   assert.equal(merged.slides[9].cards[0].customColor,'#006EE6');

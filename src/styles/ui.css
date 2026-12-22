@@ -75,16 +75,12 @@ p {font-size:12px;color:var(--muted);line-height:1.75;margin:10px 0 0}
 #tools #formula:disabled {color:#6681a2;background:#f5f7fb}
 select,textarea {font:inherit;color:inherit;background:white;border:1px solid var(--rule);border-radius:var(--button-radius);padding:5px 8px}
 select {font-size:13px;cursor:pointer}
-#spacing {border:0;padding:5px 1px}
 .row {margin-top:12px;font-size:12px}
 .row span {display:flex;align-items:center;gap:5px}
-#replace {flex:1;padding:6px}
-#clear {max-width:55px}
 .zoomrow {margin-top:10px;gap:10px}
 #zoom {flex:1;min-width:0;accent-color:var(--blue)}
 #percent {font-size:12px;min-width:34px}
 .zoomrow button {flex:0;color:var(--blue);background:white}
-#crop {color:#9a510b;font-size:12px;padding:2px}
 #scope,#modes {padding:3px;background:var(--soft);border-radius:var(--button-radius);margin-top:14px}
 #scope button,#modes button {flex:1;font-size:12px;padding:5px;color:var(--muted)}
 :is(#scope,#modes) [aria-pressed=true] {background:white;color:#202027;font-weight:600;box-shadow:0 1px 4px #1112}

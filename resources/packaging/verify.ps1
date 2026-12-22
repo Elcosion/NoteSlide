@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 # Node may inherit PowerShell 7 modules. Load the local Windows PowerShell 5.1 cmdlets.
 $env:PSModulePath="$PSHOME\Modules"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$folder=Join-Path $project 'output\m7\package'
+$folder=Join-Path $project 'output\v3.1\package'
 $root=Join-Path $folder "test-$Id"
 $reg="HKCU:\Software\NoteSlide.InstallTest.$Id"
 $manifest=Get-Content -Encoding UTF8 -LiteralPath "$folder\isolated.json" -Raw|ConvertFrom-Json
@@ -11,6 +11,8 @@ $source="$folder\test-installer.exe"
 $homeName=([string][char]0x6d4b)+[char]0x8bd5+' '+[char]0x5b89+[char]0x88c5
 $dest=Join-Path $root $homeName
 $shortcuts=@("$root\Desktop\NoteSlide.lnk","$root\Start Menu\NoteSlide.lnk")
+$templateExt="$reg\Classes\.nstpl"
+$templateClass="$reg\Classes\NoteSlide.Template"
 $extension="$reg\Classes\.noteslide"
 $progId="$reg\Classes\NoteSlide.Document"
 $appKey="$reg\Microsoft\Windows\CurrentVersion\Uninstall\NoteSlide"
@@ -35,15 +37,35 @@ function Test-Links {
   Assert-Setup ((Get-Item -LiteralPath $extension).GetValue('') -eq 'NoteSlide.Document') 'Missing ProgID'
   Assert-Setup ((Get-Item -LiteralPath "$progId\DefaultIcon").GetValue('') -eq ('"'+$dest+'\resources\app\assets\doc.ico",0')) 'Missing document icon'
   Assert-Setup ((Get-Item -LiteralPath "$progId\shell\open\command").GetValue('') -eq ('"'+$dest+'\NoteSlide.exe" "%1"')) 'Invalid open command'
+  Assert-Setup ((Get-Item -LiteralPath $templateExt).GetValue('') -eq 'NoteSlide.Template') 'Missing ProgID'
+  Assert-Setup ((Get-Item -LiteralPath "$templateClass\DefaultIcon").GetValue('') -eq ('"'+$dest+'\resources\app\assets\tpl.ico",0')) 'Missing template icon'
+  Assert-Setup ((Get-Item -LiteralPath "$templateClass\shell\open\command").GetValue('') -eq ('"'+$dest+'\NoteSlide.exe" "%1"')) 'Invalid open command'
   Assert-Setup ((Get-Item -LiteralPath $appKey).GetValue('UninstallString') -eq ('"'+$dest+'\Uninstall.exe"')) 'Uninstall string'
 }
 Assert-Setup (!(Test-Path -LiteralPath $root) -and !(Test-Path -LiteralPath $reg)) 'Isolation failed'
 Assert-Setup ($manifest.file -eq $source -and $manifest.hash -eq (Get-FileHash -LiteralPath $source).Hash) 'Test executable mismatch'
-foreach($path in @($project,"$project\output","$project\output\m7",$folder)){
+foreach($path in @($project,"$project\output","$project\output\v3.1",$folder)){
   Assert-Setup (!((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe path'
 }
+Add-Type -Path (Join-Path $PSScriptRoot 'Wizard.cs') -ReferencedAssemblies System.Drawing
+function Invoke-Wizard([bool]$Options) {
+  $wizard=Start-Process -FilePath $source -PassThru -WindowStyle Hidden
+  try {
+    [Wizard]::Test($wizard.Id,$folder,$dest,$Options)
+    Assert-Setup ($wizard.WaitForExit(10000) -and $wizard.ExitCode -eq 0) 'Wizard did not complete'
+    Assert-Setup (((Get-Item -LiteralPath $appKey).GetValue('WouldLaunch') -eq 1) -eq $Options) 'Launch option did not match'
+  } finally {
+    if(!$wizard.HasExited){$wizard.Kill();$wizard.WaitForExit()}
+  }
+}
 try {
-  Invoke-Setup $source '/S'
+  Invoke-Wizard $false
+  foreach($absent in @($shortcuts[0],$extension,$progId,$templateExt,$templateClass)){ Assert-Setup (!(Test-Path -LiteralPath $absent)) "Opt-out ignored: $absent" }
+  Assert-Setup (Test-Path -LiteralPath $shortcuts[1]) 'Missing start menu link'
+  Copy-Item -LiteralPath "$dest\Uninstall.exe" -Destination "$root\OptOut.exe"
+  Invoke-Setup "$root\OptOut.exe" "/S _?=$dest"
+  Assert-Setup (!(Test-Path -LiteralPath $appKey)) 'Opt-out uninstall failed'
+  Invoke-Wizard $true
   Test-Links
   $all=@($manifest.manifest.PSObject.Properties)
   foreach($item in $all){
@@ -53,7 +75,10 @@ try {
   $sentinel=Join-Path $dest 'keep.noteslide'
   Copy-Item -LiteralPath "$project\artifacts\cee_demo.noteslide" -Destination $sentinel
   $preserve=(Get-FileHash -LiteralPath $sentinel).Hash
+  $template=Join-Path $dest 'keep.nstpl'
+  Copy-Item -LiteralPath $sentinel -Destination $template
   # Simulate an existing third-party file association and reinstall.
+  Set-Item -LiteralPath $templateExt -Value 'Previous.TemplateProgID'
   Set-Item -LiteralPath $extension -Value 'Previous.ProgID'
   Invoke-Setup $source '/S'
   Test-Links
@@ -66,10 +91,12 @@ try {
   } finally {$lock.Dispose()}
   Invoke-Setup "$root\Remove.exe" "/S _?=$dest"
   Assert-Setup ((Get-Item -LiteralPath $extension).GetValue('') -eq 'Previous.ProgID') 'Previous ProgID not restored'
-  foreach($path in ($shortcuts+@($appKey,$progId))){Assert-Setup (!(Test-Path -LiteralPath $path)) "Uninstall residue $path"}
+  Assert-Setup ((Get-Item -LiteralPath $templateExt).GetValue('') -eq 'Previous.TemplateProgID') 'Prior template handler not restored'
+  foreach($path in ($shortcuts+@($appKey,$progId,$templateClass))){Assert-Setup (!(Test-Path -LiteralPath $path)) "Uninstall residue $path"}
   Assert-Setup ((Get-FileHash -LiteralPath $sentinel).Hash -eq $preserve) 'Document was modified'
-  Assert-Setup (@(Get-ChildItem -LiteralPath $dest -Force).Count -eq 1) 'Installer left extra files behind'
-  [pscustomobject]@{runs=2;blockedWhenLocked=2;files=$all.Count;document=$preserve;previousProgId='restored';testKey=$reg;folder=$root;shortcuts=$shortcuts;setupHash=$manifest.hash}|ConvertTo-Json|Set-Content -Encoding UTF8 -LiteralPath "$folder\tested.json"
+  Assert-Setup ((Get-FileHash -LiteralPath $template).Hash -eq $preserve) 'Template file was modified'
+  Assert-Setup (@(Get-ChildItem -LiteralPath $dest -Force).Count -eq 2) 'Installer left extra files behind'
+  [pscustomobject]@{runs=3;optOut=$true;customPath=$true;launchOption=$true;blockedWhenLocked=2;files=$all.Count;document=$preserve;previousProgId='restored';previousTemplateProgId='restored';testKey=$reg;folder=$root;shortcuts=$shortcuts;setupHash=$manifest.hash}|ConvertTo-Json|Set-Content -Encoding UTF8 -LiteralPath "$folder\tested.json"
   Write-Output "Isolated setup, repair, hash parity of $($all.Count) files, association, links, uninstall and user document preservation OK."
 }finally{
   if(Test-Path -LiteralPath $reg){

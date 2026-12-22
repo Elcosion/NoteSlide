@@ -83,7 +83,7 @@ function applyPreset(i,key=''){
   if(!p)return;
   if(project.theme.presetId===p.id&&!paletteBindings().some(a=>a.customColor))return;
   record(key,'切换彩线配色');
-  project.theme={presetId:p.id,palette:[...p.palette]};
+  project.theme={...project.theme,presetId:p.id,palette:[...p.palette]};
   for(const a of paletteBindings())delete a.customColor;
   repaintColors();
   message('已应用「'+p.label+'」，可撤销');
@@ -159,7 +159,7 @@ function bindThemeWheel(){
     const original=project.theme,custom=paletteBindings().filter(a=>a.customColor).map(a=>[a,a.customColor]);
     try{
       if(i>=0&&i<presets.length&&presets[i].id!==original.presetId){
-        const p=presets[i];project.theme={presetId:p.id,palette:p.palette};
+        const p=presets[i];project.theme={...project.theme,presetId:p.id,palette:p.palette};
         for(const [a] of custom)delete a.customColor;
       }
       repaintColors(true,true);
@@ -228,8 +228,32 @@ function bindThemeWheel(){
     last=performance.now();advance(Math.sign(e.deltaY),'theme-wheel');
   },{passive:false});
 }
+function setAccentVisibility(scope,checked){
+  if(cropping)finishCrop(true);
+  const cards=Object.values(slide().cards);
+  const before=new Map();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    for(const c of cards)for(const b of [c.step,c.title])if(b)before.set(b,b.rect.x);
+  }
+  record('',scope==='deck'?'调整全稿彩线显隐':scope==='page'?'调整本页彩线显隐':'调整彩线显隐');
+  if(scope==='deck')project.theme.hideAllAccents=checked;
+  else if(scope==='page')slide().hideAccents=checked;
+  else for(const a of targets())a.visible=checked;
+  paint(current);
+  if(scope==='deck')pages.forEach((page,i)=>{if(i!==current&&!page.deferred)paint(i)});
+  // Animate only the editor's new header nodes. Print, cloned thumbnails
+  // and presentation snapshots use the final logical coordinates immediately.
+  for(const [b,x] of before){
+    if(x===b.rect.x)continue;
+    nodeEl(b)?.animate([{transform:'translateX('+(x-b.rect.x)+'pt)'},{transform:'none'}],
+      {duration:160,easing:'ease-out'});
+  }
+}
 function bindColors(){
   bindThemeWheel();
+  $('stripeOn').onchange=e=>setAccentVisibility('card',eventChecked(e));
+  $('hideAccents').onchange=e=>setAccentVisibility('page',eventChecked(e));
+  $('hideAllAccents').onchange=e=>setAccentVisibility('deck',eventChecked(e));
   $('single').onclick=()=>{globalMode=false;syncColor()};
   $('global').onclick=()=>{globalMode=true;syncColor()};
   $('picker').oninput=e=>applyColor(eventInput(e).value,'picker-'+(owner||selected)?.id);

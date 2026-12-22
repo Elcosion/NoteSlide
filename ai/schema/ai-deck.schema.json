@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NoteSlide AI Deck v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "meetingAndDate": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "string",
+      "pattern": "\\.[nN][sS][tT][pP][lL]$"
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "presetId": {
+          "enum": [
+            "bright",
+            "coast",
+            "aurora",
+            "sunset",
+            "projector",
+            "mono-blue",
+            "custom"
+          ]
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "hideAllAccents": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "cjkFont": {
+          "enum": [
+            "sans",
+            "serif",
+            "kai",
+            "fangsong",
+            "round"
+          ]
+        },
+        "latinFont": {
+          "enum": [
+            "sans",
+            "serif",
+            "mono",
+            "calibri",
+            "georgia"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "footer": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "showFooterText": {
+          "type": "boolean"
+        },
+        "showPageNumber": {
+          "type": "boolean"
+        },
+        "hideOnCover": {
+          "type": "boolean"
+        },
+        "pageNumberFormat": {
+          "enum": [
+            "number",
+            "number-total"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "logo": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "rect": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "progressBar": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "position": {
+          "enum": [
+            "top",
+            "bottom"
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "customColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hideOnCover": {
+          "type": "boolean"
+        },
+        "hideOnThanks": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slide"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "slides"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "slide": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "enum": [
+            "cover-minimal",
+            "section-divider",
+            "three-column-cards",
+            "two-figure-compare",
+            "single-figure-conclusion",
+            "four-metrics",
+            "four-grid",
+            "six-grid",
+            "wide-figure-two-notes",
+            "side-figure-notes",
+            "summary-split",
+            "thank-you-minimal",
+            "blank"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "authors": {
+          "type": "string"
+        },
+        "affiliation": {
+          "type": "string"
+        },
+        "number": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "thanks": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "isBackup": {
+          "type": "boolean"
+        },
+        "revealEnabled": {
+          "type": "boolean"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "minItems": 0
+        },
+        "footerNote": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "stepLabel": {
+          "type": "string"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "body": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "svg": {
+          "type": "string"
+        },
+        "autoTrim": {
+          "type": "boolean"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          },
+          "minItems": 0
+        },
+        "table": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "image",
+          "svg"
+        ]
+      }
+    },
+    "annotation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "label"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "text": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "fillAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fontSizePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strokePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "x",
+            "y",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "arrow"
+            },
+            "x1": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y1": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "x2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "fillAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fontSizePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strokePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "x1",
+            "y1",
+            "x2",
+            "y2"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rect"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "w": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "fillAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fontSizePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strokePt": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

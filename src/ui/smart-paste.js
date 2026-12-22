@@ -27,7 +27,7 @@ function paperFromPaste(data){
   return paper;
 }
 async function imageAsset(file){
-  const src=await asDataURL(file),img=new Image();
+  const src=sanitizeSvgSource(await asDataURL(file)),img=new Image();
   img.src=src;await img.decode();
   return {id:uid(),filename:file.name,src,mimeType:file.type,width:img.naturalWidth,height:img.naturalHeight};
 }

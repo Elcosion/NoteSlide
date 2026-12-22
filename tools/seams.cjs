@@ -199,7 +199,7 @@ async function gestures(p,channel){
     await drag(banner,32,0);
     assert((await state()).footer>before+.03);
     await banner.dblclick();near((await state()).footer,.175);
-    await p.locator('#headerPlacement').selectOption('left');
+    await p.click('#headerPlacement ~ button[value=left]');
     await drag(loc('.headerPill'),0,20);
     const y=await p.evaluate(()=>Object.values(slide().cards).map(c=>c.rect.y));
     assert(y[0]>140);near(y[1],24);

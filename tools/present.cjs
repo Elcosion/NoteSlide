@@ -2,7 +2,7 @@
 const {desktop,destination,watch,ready,errors,external}=require('./verify.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {resolve}=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
-const out=resolve('output/m7/regression'),art=resolve('output/m7');
+const out=resolve('output/m8/regression'),art=resolve('output/m8');
 fs.mkdirSync(out,{recursive:true});
 const log=[],report=(...args)=>{log.push(args);console.log(...args)};
 const shown=(p,i)=>p.waitForSelector('#showCurrent[data-index="'+(i-1)+'"] .sheet',{timeout:6000});
@@ -28,16 +28,19 @@ async function draw(p,b,hold=false){
 }
 async function inspectDot(p,file){
   await p.waitForSelector('#laser');
+  // A freshly navigated sheet is laid out before the compositor submits it.
+  // Wait for the frame and sample against the dot's capture-time coordinates.
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  const bounds=await p.locator('#laser').boundingBox();
   const image=await p.screenshot({path:file,scale:'css',timeout:20000});
-  const color=await p.evaluate(async data=>{
+  const color=await p.evaluate(async ({data,r})=>{
     const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
     const canvas=document.createElement('canvas');
     canvas.width=24;canvas.height=24;
     const ctx=canvas.getContext('2d');
-    const r=$('laser').getBoundingClientRect();
-    ctx.drawImage(img,12-r.left-r.width/2,12-r.top-r.height/2);
+    ctx.drawImage(img,12-r.x-r.width/2,12-r.y-r.height/2);
     return Array.from(ctx.getImageData(12,12,1,1).data);
-  },image.toString('base64'));
+  },{r:bounds,data:image.toString('base64')});
   assert(color[0]>244&&color[1]<65&&color[2]<55,'laser center '+color);
   return color;
 }
@@ -75,7 +78,7 @@ async function tools(p,ea){
     return Math.abs((parseFloat(el.style.left)-r.x)/r.width-.653)<.002&&Math.abs((parseFloat(el.style.top)-r.y)/r.height-.49)<.002;
   });
   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
-  const color=await inspectDot(p,ea?resolve('artifacts/m7/hold_ink.png'):undefined);
+  const color=await inspectDot(p,ea?resolve('output/m8/hold_ink.png'):undefined);
   await p.mouse.click(17,80);await p.waitForSelector('#showZoom',{state:'hidden'});
   await shown(p,17);
   const page=await p.locator('#showCurrent .sheet').boundingBox();
@@ -118,15 +121,15 @@ async function backups(p){
   assert.equal(await p.textContent('#showCount'),'B2');
   await p.mouse.move(45,(await p.evaluate(()=>innerHeight))-50);
   await p.waitForSelector('.hot #showCapsule');
-  await p.selectOption('#showJump','return');await shown(p,17);
-  await p.selectOption('#showJump','0');await shown(p,1);
+  await p.click('#showJump > button');await p.click('#showJump [value="return"]');await shown(p,17);
+  await p.click('#showJump > button');await p.click('#showJump [value="0"]');await shown(p,1);
   await p.keyboard.press('Escape');await idle(p);
   await p.keyboard.press('Shift+F5');await shown(p,1);
   await p.keyboard.press('Escape');await idle(p);
   await p.evaluate(()=>go(1));
   await p.click('#showMenu');await p.click('[data-show=presenter]');await shown(p,2);
   assert.equal(await p.locator('#showNext .sheet').getAttribute('data-index'),'3');
-  await p.selectOption('#presentJump','17');await shown(p,18);
+  await p.click('#presentJump > button');await p.click('#presentJump [value="17"]');await shown(p,18);
   assert.equal(await p.textContent('#presentCount'),'B3');
   await p.keyboard.press('Escape');await idle(p);
   report('F5 skips leading/interleaved/trailing backup, end warning, N+B jump, presenter and player selection, Shift+F5 respects current backup');
@@ -154,7 +157,7 @@ async function exercise(p,ea){
   await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(220);
   await p.mouse.move(x+9,y);assert.equal(await paths.count(),0);
   await p.mouse.move(x+10,y);await paths.waitFor({state:'attached'});
-  const first=(await paths.getAttribute('d')).split(' ').slice(1,3).map(Number);
+  const first=(await paths.getAttribute('data-origin')).split(' ').map(Number);
   assert(Math.abs(first[0]-(x-page.x)/page.width*960)<.01);
   assert(Math.abs(first[1]-(y-page.y)/page.height*540)<.01);
   for(let i=1;i<=40;i++)await p.mouse.move(x+120-110*Math.cos(i*.16),y+66*Math.sin(i*.16));
@@ -322,5 +325,5 @@ async function web(channel){
   if(!process.argv.includes('--desktop'))for(const channel of ['chrome','msedge'])await web(channel);
   report('errors',errors,'external',external);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  fs.writeFileSync(resolve(out,'present.json'),JSON.stringify(log,null,2));
+  fs.writeFileSync(resolve(out,process.argv.includes('--web')?'present-web.json':'present.json'),JSON.stringify(log,null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});

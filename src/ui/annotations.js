@@ -145,7 +145,7 @@ function drawAnnotation(e){
 }
 function bindAnnotations(){
   const btn=button($('startCrop').parentElement,'annotate','标注图片','标注',()=>startAnnotations(selected));
-  $('startCrop').after(btn);
+  $('startCrop').before(btn);
   const bar=element(document.body,'div','editOnly');
   bar.id='annoTools';bar.hidden=true;
   for(const [tool,name] of [['rect','圆角框'],['arrow','箭头'],['label','标签']]){

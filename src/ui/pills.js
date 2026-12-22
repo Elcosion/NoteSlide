@@ -80,6 +80,7 @@ function projectPills(page,candidate,positions,gap,byId,pills){
 }
 function drawPills(page,gaps){
   const s=page.doc.slides[+page.dataset.index];
+  Reveal.badges(s);
   for(const c of Object.values(s.cards)){
     if(!c.syncGroupId)continue;
     const link=button(nodeEl(c),'','取消此便签同步','',()=>{
@@ -95,11 +96,11 @@ function drawPills(page,gaps){
     movePill(el,gap);
     if(gap.banner){
       const stripe=nodeEl(s.cards[gap.cardId].accent);
-      el.hidden=!stripe;
+      el.classList.toggle('ghostGrip',!stripe);
       el.onpointerenter=()=>stripe?.classList.add('seamHot');
       el.onpointerleave=()=>{if(!el.classList.contains('held'))stripe?.classList.remove('seamHot')};
     }
-    el.title=gap.header?'拖动调整页眉高度 · 双击复位':gap.banner?'拖动彩线调整标签宽度 · 双击复位':
+    el.title=gap.header?'拖动调整页眉高度 · 双击复位':gap.banner?'拖动调整标签宽度 · 双击复位':
       gap.inner?'拖动锁定比例 · 按 Alt 仅调整这张便签 · 双击恢复自动排版':'拖动调整比例 · 按 Alt 独立调整 · 双击均分';
     el.onpointerdown=e=>{
       if(e.button!==0||preview||cropping)return;
@@ -107,14 +108,14 @@ function drawPills(page,gaps){
       const now=performance.now();
       if(now-(el.lastTap??-Infinity)<400){
         e.preventDefault();e.stopPropagation();
-        record('',gap.inner?'恢复自动排版':gap.header?'复位页眉高度':'均分便签');Seams.adjust(s,Seams.capture(s,i),null,e.altKey);
+        record('',gap.inner?'恢复自动排版':gap.header?'复位页眉高度':'均分便签');Seams.adjust(s,Seams.capture(s,i,page.doc.theme),null,e.altKey);
         Bento.enableFonts(s);paint(current);
         if(gap.inner){AutoFit.flush(page);message('已恢复自动排版')}
         return;
       }
       el.lastTap=now;
       clearEditing();activeElement().blur();
-      const candidate=structuredClone(s),model=Seams.capture(candidate,i);
+      const candidate=structuredClone(s),model=Seams.capture(candidate,i,page.doc.theme);
       const byId=new Map(allCards(s).map(n=>[n.id,nodeEl(n)]));
       const pills=page.querySelectorAll(':scope > .seamHandle');
       let delta,tip,guide,alt;
@@ -143,7 +144,7 @@ function drawPills(page,gaps){
         if(commit){
           const dimension=gap.direction==='row'?'宽度':'高度';
           record('',gap.header?'调整页眉高度':gap.banner?'调整结论标签宽度':'调整'+(gap.inner?'内容块':'便签')+dimension);
-          Seams.adjust(s,Seams.capture(s,i),delta,alt);
+          Seams.adjust(s,Seams.capture(s,i,page.doc.theme),delta,alt);
           Bento.enableFonts(s);
           if(alt&&gap.inner&&s.cards[gap.cardId].syncGroupId)message('仅锁定当前便签的比例，双击拖条可恢复整组同步');
         }

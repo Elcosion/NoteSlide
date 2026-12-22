@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/ai-deck.schema.json",
+  "meta": {
+    "title": "幅度校正与时间测量",
+    "meetingAndDate": "探测器读出 · 方法演示"
+  },
+  "slides": [
+    {
+      "layout": "cover-minimal",
+      "eyebrow": "PULSE LAB    /    METHOD NOTE    01",
+      "title": "幅度校正与时间测量",
+      "authors": "从信号幅度到到达时间残差",
+      "affiliation": "模拟数据 · 仅用于展示分析流程",
+      "notes": "说明两个曲线使用示意性模拟数据。"
+    },
+    {
+      "layout": "two-figure-compare",
+      "title": "校正后，低幅信号的系统偏移减小",
+      "subtitle": "同一时间基准下比较残差。浅绿色区域表示零点附近的参考区间。",
+      "revealEnabled": true,
+      "notes": "先指出左图的低幅拖尾，再比较右图的平坦区域。",
+      "cards": [
+        {
+          "title": "校正前  /  低幅端延迟",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 324\" width=\"1080\" height=\"648\"><style>@keyframes trace{0%{stroke-dashoffset:540}60%,100%{stroke-dashoffset:0}}.fit{stroke-dasharray:540;animation:trace 4s ease-in-out infinite}</style><rect width=\"540\" height=\"324\" fill=\"white\"/><g fill=\"#4D6076\" font-family=\"Arial\" font-size=\"14\"><path d=\"M56 51h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"56\">100</text><text x=\"56\" y=\"270\">0</text><path d=\"M56 99h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"104\">50</text><text x=\"162\" y=\"270\">25</text><path d=\"M56 147h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"152\">0</text><text x=\"268\" y=\"270\">50</text><path d=\"M56 195h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"200\">-50</text><text x=\"374\" y=\"270\">75</text><path d=\"M56 243h426\" stroke=\"#E1EAF4\"/><text x=\"44\" text-anchor=\"end\" y=\"248\">-100</text><text x=\"480\" y=\"270\">100</text><text x=\"57\" y=\"31\">Residual (ps)</text><text x=\"340\" y=\"294\">Amplitude (mV)</text></g><rect x=\"56\" y=\"126\" width=\"426\" height=\"42\" fill=\"#E2F3F0\"/><path stroke=\"#52677D\" fill=\"none\" d=\"M56 49V247H484\"/><circle cx=\"64\" cy=\"208\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"76\" cy=\"187\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"88\" cy=\"186\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"100\" cy=\"193\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"112\" cy=\"169\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"124\" cy=\"159\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"136\" cy=\"155\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"148\" cy=\"171\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"160\" cy=\"145\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"172\" cy=\"141\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"184\" cy=\"137\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"196\" cy=\"157\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"208\" cy=\"132\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"220\" cy=\"130\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"232\" cy=\"127\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"244\" cy=\"147\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"256\" cy=\"125\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"268\" cy=\"121\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"280\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"292\" cy=\"139\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"304\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"316\" cy=\"114\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"328\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"340\" cy=\"132\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"352\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"364\" cy=\"108\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"376\" cy=\"122\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"388\" cy=\"127\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"400\" cy=\"126\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"412\" cy=\"104\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"424\" cy=\"123\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"436\" cy=\"124\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"448\" cy=\"126\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"460\" cy=\"102\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><circle cx=\"472\" cy=\"123\" r=\"4.2\" fill=\"#086BC2\" opacity=\".66\"/><path class=\"fit\" d=\"M60 209Q100 126 220 121T478 117\" stroke=\"#086BC2\" fill=\"none\" stroke-width=\"3.5\"/></svg>",
+          "step": 1,
+          "autoTrim": true,
+          "caption": "小信号较晚越过固定阈值。",
+          "annotations": [
+            {
+              "type": "rect",
+              "x": 0.108,
+              "y": 0.43,
+              "w": 0.2,
+              "h": 0.29,
+              "color": "#D86324"
+            },
+            {
+              "type": "label",
+              "text": "低幅区",
+              "x": 0.22,
+              "y": 0.32,
+              "color": "#BA4E16"
+            }
+          ]
+        },
+        {
+          "title": "校正后  /  残差趋平",
+          "image": "residual.svg",
+          "step": 2,
+          "autoTrim": true,
+          "body": "逐事件扣除拟合偏移 $t_c=t-f(A)$。"
+        }
+      ],
+      "footerNote": {
+        "label": "读图要点",
+        "body": "校正消除了主要的幅度依赖。剩余离散程度还需通过**独立样本**评估。",
+        "step": 3
+      }
+    },
+    {
+      "layout": "single-figure-conclusion",
+      "title": "示例工作点下的时间分辨率",
+      "subtitle": "模拟数据，误差为示例统计不确定度。",
+      "cards": [
+        {
+          "title": "不同工作点的对照",
+          "table": [
+            [
+              "工作点",
+              "阈值 (mV)",
+              "效率 (%)",
+              "时间分辨率 (ps)"
+            ],
+            [
+              "A",
+              "10",
+              "98.2",
+              "$78.4 \\pm 1.5$"
+            ],
+            [
+              "B",
+              "15",
+              "98.5",
+              "$73.6 \\pm 1.2$"
+            ],
+            [
+              "C",
+              "20",
+              "96.8",
+              "$75.7 \\pm 1.4$"
+            ]
+          ]
+        }
+      ],
+      "footerNote": {
+        "label": "下一步",
+        "body": "工作点 B 的示例分辨率最小。更换背景条件后复测稳定性。"
+      }
+    },
+    {
+      "layout": "summary-split",
+      "thanks": "验证清单",
+      "title": "如何检验校正是否可靠",
+      "cards": [
+        {
+          "title": "拟合与验证",
+          "body": "1. 分开拟合样本和验证样本。\n2. 按幅度分箱，比较平均残差。\n3. 分别报告核心宽度和尾部比例。"
+        },
+        {
+          "title": "报告指标",
+          "body": "- 标明**触发阈值**和有效样本数。\n- 记录参考探测器的分辨率。\n- 独立误差按方差扣除。\n$$\\sigma_t=\\sqrt{\\sigma_{obs}^2-\\sigma_{ref}^2}$$"
+        }
+      ]
+    },
+    {
+      "layout": "thank-you-minimal",
+      "title": "谢谢大家！",
+      "subtitle": "欢迎讨论测量方法与系统误差"
+    },
+    {
+      "layout": "section-divider",
+      "title": "备用资料",
+      "subtitle": "补充拟合区间、参考通道与误差传播。",
+      "isBackup": true
+    }
+  ]
+}

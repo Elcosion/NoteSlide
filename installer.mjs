@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFile,execFileSync} from 'node:child_process';
+import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
 import zip from './src/vendor/fflate.js';
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const pkg='resources/packaging';
-const out=path.resolve('output/m7/package');
-const source=path.resolve('release/NoteSlide-win32-x64');
+const out=path.resolve('output/v3.1/package');
+const source=path.resolve('release/NoteSlide-win32-x64-3.1.0');
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
 if(process.platform!=='win32')throw Error('Run the Windows installer build on Windows.');
 const tool=fs.readFileSync(pkg+'/nsis-3.11.zip');
@@ -20,8 +21,9 @@ for(const [name,data] of Object.entries(nsis)){
   fs.mkdirSync(path.dirname(file),{recursive:true});
   fs.writeFileSync(file,data);
 }
+const run=promisify(execFile);
 const compiler=path.join(out,'nsis-3.11/Bin/makensis.exe');
-const dirs=new Set(),files=[],remove=[],manifest={};
+const dirs=new Set(),files=[],remove=[],check=[],manifest={};
 let bytes=0;
 // Explicit allow-list of release paths, no directory-wide uninstall wildcards.
 function enumerate(dir=''){
@@ -32,7 +34,9 @@ function enumerate(dir=''){
     const relative=path.join(dir,entry.name);
     if(!/^[\w\-\.]+$/.test(entry.name)||entry.isSymbolicLink())throw Error('Unexpected package entry: '+relative);
     if(entry.isDirectory())continue;
-    if(!entry.isFile()||!/\.(bin|css|dat|dll|exe|html|ico|jpe?g|js|json|pak|png|txt|woff2)$|^(LICENSE|version)$/i.test(relative))throw Error(relative);
+    if(!entry.isFile()||!/\.(bin|svg|css|dat|dll|exe|html|ico|jpe?g|js|json|pak|png|txt|woff2)$|^(LICENSE|version)$/i.test(relative))throw Error(relative);
+    if(/\.test\.|\.spec\.|^locales\\(?!zh-CN\.pak$|en-US\.pak$)/i.test(relative))throw Error('Unexpected release file: '+relative);
+    check.push('  IfFileExists "$INSTDIR\\'+relative+'" 0 unpack');
     const bin=fs.readFileSync(path.join(source,relative));
     bytes+=bin.length;
     manifest[relative]=hash(bin);
@@ -44,36 +48,42 @@ function enumerate(dir=''){
 }
 enumerate();
 const icon=path.join('resources/app/assets/app.ico');
-const required=['NoteSlide.exe',icon,'resources/app/assets/doc.ico','resources/app/main.js','resources/app/index.html','resources/app/preload.js',
+const required=['NoteSlide.exe',icon,'resources/app/assets/doc.ico','resources/app/assets/tpl.ico',
+  'resources/app/cli.js','resources/app/ai-deck.schema.json','resources/app/main.js','resources/app/index.html','resources/app/preload.js',
   'resources/app/clipboard.js','resources/app/app.css','resources/app/app.js','resources/app/package.json'];
 if(required.some(file=>!manifest[path.normalize(file)])||Object.keys(manifest).length<100)throw Error('Build the complete desktop release first.');
 for(const dir of [...dirs].filter(Boolean).sort((a,b)=>b.length-a.length))remove.push('  RMDir "$INSTDIR\\'+dir+'"');
-const test=process.argv.includes('--test');
-const id=randomUUID();
-const dir=path.join(out,'test-'+id);
-const key='Software\\NoteSlide.InstallTest.'+id;
-const names=test?{HOME:path.join(dir,'测试 安装'),DESK:path.join(dir,'Desktop'),MENU:path.join(dir,'Start Menu'),REG:key}:
-  {HOME:'$LOCALAPPDATA\\Programs\\NoteSlide',DESK:'$DESKTOP',MENU:'$SMPROGRAMS',REG:'Software'};
-const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-Setup-3.0.0-x64.exe');
-const args={...names,OUT:dest,FILES:files.join('\n'),REMOVE:remove.join('\n'),APPICON:path.join(source,icon),KIB:Math.ceil(bytes/1024)};
-const template=fs.readFileSync(pkg+'/installer.nsi','utf8');
-const script=template.replace(/@([A-Z]+)@/g,(_,name)=>args[name]??'');
-const target=path.join(out,test?'isolated.nsi':'release.nsi');
-fs.writeFileSync(target,script);
-const options={windowsHide:true,stdio:'inherit'};
-execFileSync(compiler,['/INPUTCHARSET','UTF8','/V2','/WX',...(test?['/DISOLATED']:[]),target],options);
-const blue=Number(execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
-  "$ErrorActionPreference='Stop'; Add-Type -Path (Resolve-Path tools/IconResources.cs) -ReferencedAssemblies System.Drawing; "+
-  "[IconResources]::BlueFraction($env:SETUP_EXE,256).ToString([Globalization.CultureInfo]::InvariantCulture)"],
-  {encoding:'utf8',windowsHide:true,env:{...process.env,SETUP_EXE:dest}}));
-if(!(blue>.40))throw Error('Wrong setup icon');
-for(const [file,digest] of Object.entries(manifest)){
-  if(hash(fs.readFileSync(path.join(source,file)))!==digest)throw Error('Payload changed during compilation: '+file);
+const stamp=hash(JSON.stringify(manifest)).slice(0,20);
+async function compile(kind){
+  const test=kind==='isolated',portable=kind==='portable';
+  const id=randomUUID();
+  const dir=path.join(out,'test-'+id);
+  const key='Software\\NoteSlide.InstallTest.'+id;
+  const names=test?{HOME:path.join(dir,'默认安装'),CUSTOM:path.join(dir,'测试 安装'),DESK:path.join(dir,'Desktop'),MENU:path.join(dir,'Start Menu'),REG:key}:
+    {HOME:'$LOCALAPPDATA\\Programs\\NoteSlide',DESK:'$DESKTOP',MENU:'$SMPROGRAMS',REG:'Software'};
+  const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-'+(portable?'Portable':'Setup')+'-3.1.0-x64.exe');
+  const args={...names,OUT:dest,MB:Math.ceil(bytes/1e6),STAMP:stamp,CHECK:check.join('\n'),FILES:files.join('\n'),REMOVE:remove.join('\n'),APPICON:path.join(source,icon),KIB:Math.ceil(bytes/1024)};
+  const template=fs.readFileSync(pkg+(portable?'/portable.nsi':'/installer.nsi'),'utf8');
+  const script=template.replace(/@([A-Z]+)@/g,(_,name)=>args[name]??'');
+  const target=path.join(out,kind+'.nsi');
+  fs.writeFileSync(target,script);
+  const options={windowsHide:true,stdio:'inherit'};
+  await run(compiler,['/INPUTCHARSET','UTF8','/V2','/WX',...(test?['/DISOLATED']:[]),target],{windowsHide:true}).catch(e=>{throw Error(e.stdout+e.stderr)});
+  const blue=Number(execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+    "$ErrorActionPreference='Stop'; Add-Type -Path (Resolve-Path tools/IconResources.cs) -ReferencedAssemblies System.Drawing; "+
+    "[IconResources]::BlueFraction($env:SETUP_EXE,256).ToString([Globalization.CultureInfo]::InvariantCulture)"],
+    {encoding:'utf8',windowsHide:true,env:{...process.env,SETUP_EXE:dest}}));
+  if(!(blue>.40))throw Error('Wrong setup icon');
+  for(const [file,digest] of Object.entries(manifest)){
+    if(hash(fs.readFileSync(path.join(source,file)))!==digest)throw Error('Payload changed during compilation: '+file);
+  }
+  const info={uncompressedBytes:bytes,stamp,blue,file:dest,hash:hash(fs.readFileSync(dest)),bytes:fs.statSync(dest).size,manifest};
+  const report=path.join(out,kind+'.json');
+  fs.writeFileSync(report,JSON.stringify(info,null,2));
+  console.log(dest,info.hash,info.bytes,Object.keys(manifest).length,'files');
+  if(test){
+    execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-File',path.resolve(pkg,'verify.ps1'),id],options);
+  }
 }
-const info={blue,file:dest,hash:hash(fs.readFileSync(dest)),bytes:fs.statSync(dest).size,manifest};
-const report=path.join(out,test?'isolated.json':'release.json');
-fs.writeFileSync(report,JSON.stringify(info,null,2));
-console.log(dest,info.hash,info.bytes,Object.keys(manifest).length,'files');
-if(test){
-  execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-File',path.resolve(pkg,'verify.ps1'),id],options);
-}
+const jobs=process.argv.includes('--test')?['isolated']:process.argv.includes('--verify')?['isolated','portable','release']:['portable','release'];
+await Promise.all(jobs.map(compile));

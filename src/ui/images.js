@@ -39,15 +39,20 @@ function slot(el,card,rect){
     if(!asset&&selected===card)chooseFile(card);
   };
   area.onpointerdown=e=>{
-    if(!spaceDown||isLocked(card)||cropping||eventElement(e).closest('button') || !area.classList.contains('enlarged') || e.button!==0) return;
+    if(e.button!==0||e.ctrlKey||e.metaKey||preview||cropping||annotating||isLocked(card)||
+       eventElement(e).closest('.photoBar,.addCaption')||!area.classList.contains('enlarged'))return;
+    $('stage').focus({preventScroll:true});
     select(card);
-    const t=card.imageTransform, [,,w,h]=rect, ox=t.offsetX,oy=t.offsetY;
+    const t=card.imageTransform,{w,h}=card.rect,ox=t.offsetX,oy=t.offsetY;
     const max=(t.zoom-1)*50;
     gesture(e,(dx,dy)=>{
       t.offsetX=clamp(ox+100*dx/w,-max,max);
       t.offsetY=clamp(oy+100*dy/h,-max,max);
       positionImage(area,card);
     });
+    // Keep clicks on the slot for double-click cropping. Drag events still
+    // bubble to the deck's shared gesture handlers.
+    area.setPointerCapture(e.pointerId);
   };
   return area;
 }
@@ -63,6 +68,7 @@ function clearImage(c){
 function setZoom(card,amount,key=''){
   if(isLocked(card)||!card?.imageAssetId) return;
   const zoom=clamp(Math.round(amount*100)/100,.7,1.6);
+  if(zoom===(card.imageTransform?.zoom??1))return;
   record(key,'缩放实验图');
   const t=card.imageTransform||original(), max=Math.max(0,(zoom-1)*50);
   card.imageTransform={zoom,offsetX:clamp(t.offsetX,-max,max),offsetY:clamp(t.offsetY,-max,max)};
@@ -75,14 +81,13 @@ function syncMedia(){
   $('images').hidden=card?.type!=='image'||isLocked(card);
   if($('images').hidden) return;
   const asset=project.assets[card.imageAssetId];
-  $('annotate').disabled=$('startCrop').disabled=!asset;
-  $('resetCrop').disabled=!asset||!card.imageCrop;
+  $('annotate').disabled=$('startCrop').disabled=$('autoTrim').disabled=!asset;
+  $('resetCrop').hidden=!asset||!Object.values(card.imageCrop||{}).some(Boolean);
   $('ratio').textContent=asset?asset.width+' × '+asset.height:'空图槽';
   $('ratio').title=asset?.filename||'';
   const zoom=card.imageTransform?.zoom||1;
   $('zoom').value=String(Math.round(zoom*100));
   $('percent').textContent=$('zoom').value+'%';
-  $('crop').hidden=zoom<=1;
   $('zoom').disabled=$('resetZoom').disabled=$('clear').disabled=!asset;
 }
 async function replaceImage(card,file,source='已替换图片'){
@@ -97,7 +102,7 @@ async function replaceImage(card,file,source='已替换图片'){
   const id=uid();
   pending.set(card,id);
   try{
-    const src=await asDataURL(file.type?file:new Blob([file],{type}));
+    const src=sanitizeSvgSource(await asDataURL(file.type?file:new Blob([file],{type})));
     const img=new Image();
     img.src=src;
     await img.decode();
@@ -128,7 +133,7 @@ function bindMedia(){
   $('clear').onclick=()=>clearImage(selected);
   $('zoom').oninput=e=>setZoom(selected,Number(eventInput(e).value)/100,'zoom-'+selected.id);
   $('zoom').onchange=()=>{group=''};
-  $('resetZoom').onclick=$('crop').onclick=()=>setZoom(selected,1);
+  $('resetZoom').onclick=$('zoom').ondblclick=()=>setZoom(selected,1);
   document.addEventListener('dragover',e=>{
     e.preventDefault();
     if(!preview && dragPage==null) eventElement(e).closest('#deck .slot')?.classList.add('drag');

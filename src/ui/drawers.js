@@ -1,7 +1,6 @@
 'use strict';
 function bindDrawers(){
   const workspace=$('workspace'),mode=$('sideMode');
-  queueMicrotask(()=>$('tabBar')?.append(mode));
   const key='noteslide.drawer.pins';
   const pins={Left:true,Right:true};
   try{

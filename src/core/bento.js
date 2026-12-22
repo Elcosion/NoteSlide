@@ -367,8 +367,24 @@ const Bento=(()=>{
     views(c);
     return c;
   }
-  function inside(c,gaps){
-    const {w,h}=c.rect,[left,top,right,bottom]=c.padding;
+  // Visibility is a projection. Never rewrite a card's own color, header
+  // insets or stored padding when a slide or the whole deck hides stripes.
+  function accentShown(s,a,theme){
+    return !!a?.visible&&!s?.hideAccents&&!theme?.hideAllAccents;
+  }
+  function contentPadding(c,s,theme){
+    if(c.variant==='banner'||c.step||c.title||accentShown(s,c.accent,theme))return c.padding;
+    const [left,top,right,bottom]=c.padding;
+    // An overlaid stripe (CEE wide figure) reserves no separate row.
+    return [left,Math.min(20,top),right,bottom];
+  }
+  // Empty captions remain in the serialized split tree with their original
+  // weights. Project their whole span, including the seam, onto the figure.
+  const editingCaption=new WeakSet();
+  const isCaption=b=>b?.type==='text'&&(b.kind==='caption'||b.label==='图注');
+  function openCaption(b,open){if(open)editingCaption.add(b);else editingCaption.delete(b)}
+  function inside(c,gaps,s,theme){
+    const {w,h}=c.rect,[left,top,right,bottom]=contentPadding(c,s,theme);
     const banner=c.variant==='banner';
     const [x,y,width,length]=c.stripe;
     const scale=Math.min(1,h/Math.max(1,top+bottom+10));
@@ -379,7 +395,7 @@ const Bento=(()=>{
     for(const b of headers(c)){
       const [x,y,r,height]=b.insets;
       const hs=Math.min(scale,h/Math.max(1,height+y));
-      const start=clamp(x,0,w-1);
+      const start=clamp(accentShown(s,c.accent,theme)?x:20,0,w-1);
       b.rect={x:start,y:y*hs,w:clamp(w-start-r,1,w-start),h:height*hs};
     }
     const padScale=Math.min(1,w/Math.max(1,left+right+12));
@@ -395,15 +411,25 @@ const Bento=(()=>{
         tree.weights[0]=sum(tree.weights.slice(1))*ratio/(1-ratio);
       }
     }
+    const start=gaps.length;
     place(c.contentTree,rect,c,gaps,(n,r)=>{n.block.rect=r});
+    if(c.title&&!banner)for(let i=gaps.length-1;i>=start;i--){
+      const gap=gaps[i];
+      if(gap.direction!=='col')continue;
+      const image=gap.node.children[gap.i].block,b=gap.node.children[gap.i+1].block;
+      if(image?.type!=='image'||!isCaption(b)||editingCaption.has(b)||plain(b.doc).trim())continue;
+      image.rect.h=b.rect.y+b.rect.h-image.rect.y;
+      b.rect.y=image.rect.y+image.rect.h;b.rect.h=0;
+      gaps.splice(i,1);
+    }
   }
-  function layout(s){
+  function layout(s,theme){
     prune(s);
     const gaps=[],r=bounds(s),cfg=header(s);
     const left={root:cfg.placement==='left'?leftRoot(s):null,width:r.w};
     place(s.bento,r,null,gaps,(n,r)=>{
       const card=s.cards[n.cardId];
-      card.rect=r;inside(card,gaps);
+      card.rect=r;inside(card,gaps,s,theme);
     },left);
     placeHeader(s,cfg,left.width,gaps,r);
     return gaps;
@@ -510,7 +536,7 @@ const Bento=(()=>{
     const banner=c.variant==='banner';
     c.contentTree=tree;
     if(!banner){
-      const top=Math.max(c.accent.visible?c.stripe[1]+c.stripe[3]+8:12,...headers(c).map(b=>b.insets[1]+b.insets[3]+8));
+      const top=Math.max(c.stripe[1]+c.stripe[3]+8,...headers(c).map(b=>b.insets[1]+b.insets[3]+8));
       c.padding=[14,top,14,12];
     }else{
       c.padding=[14,5,14,5];
@@ -774,6 +800,6 @@ const Bento=(()=>{
       field('contact','联系方式 / 单位',plain(contact?.doc),60,352,840,36,14,weak)
     ]},false,true);
   }
-  return {createSlide,tookDetach,bounds,layout,resize,enableAuto,enableFont,enableFonts,sizes,sync,unsync,canSync,header,setHeader,dock,insert,remove,addBlock,removeBlock,reorder,toggle,
+  return {isCaption,openCaption,createSlide,tookDetach,bounds,layout,accentShown,contentPadding,resize,enableAuto,enableFont,enableFonts,sizes,sync,unsync,canSync,header,setHeader,dock,insert,remove,addBlock,removeBlock,reorder,toggle,
     recover,restore,rekey,reid:rekey,copy,compact,revive,upgrade,thanks};
 })();

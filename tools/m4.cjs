@@ -69,8 +69,8 @@ async function create(p,ea){
   await page('section-divider','前向径迹的联合重建');
   await type(deck.locator('.field').nth(2),'从探测器布局到击中点分配，检查三站 MWDC 如何补充 TPC 的测量。');
   await p.click('#progressSettings summary');await p.check('#progressEnabled');
-  await p.selectOption('#progressPosition','top');
-  await p.selectOption('#progressPosition','bottom');
+  await p.click('#progressPosition ~ button[value=top]');
+  await p.click('#progressPosition ~ button[value=bottom]');
   await shot(p,'chapter');
   await key('Control+k');await p.fill('#commands input','导出');await shot(p,'commands');await key('Escape');
   await p.click('#progressSettings summary');
@@ -85,7 +85,7 @@ async function create(p,ea){
   await drag(deck.locator('.pill.row:not(.inner)').first(),22,0,'seams');
   await page('two-figure-compare','联合寻迹的两个步骤');
   await fill([['先外推径迹','cee-7-1','将 TPC 径迹外推至三站漂移室。'],['再分配击中点','cee-7-2','已分配的击中点从候选集中移除，其余击中点用于独立寻迹。'],['联合拟合','把匹配到的 MWDC 击中点与 TPC 测量点放在一起，重新拟合径迹。']]);
-  await p.selectOption('#headerPlacement','left');
+  await p.click('#headerPlacement ~ button[value=left]');
   await drag(deck.locator('.headerPill'),0,12);
   await drag(deck.locator('.bannerGrip'),32,0,'header');
   await page('blank','三站 MWDC 的测量范围');

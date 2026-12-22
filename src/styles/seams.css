@@ -16,7 +16,16 @@
 #deck .syncLink:hover {color:white;background:#007aff}
 .cropping .bannerGrip,.cropping .syncLink {display:none}
 @media screen {
+  #deck .ghostGrip::after {
+    content:"";position:absolute;left:50%;top:50%;border-radius:4px;pointer-events:none;
+    width:3.5px;height:24px;transform:translate(-50%,-50%) scaleY(var(--inverse,1));
+    background:#c7c7cc;opacity:0;transition:opacity .12s;
+  }
+  #deck .ghostGrip:is(:hover,.held)::after {opacity:1}
+  #deck .ghostGrip.held::after {background:#007aff}
   body:not(.preview) #deck .stripe.seamHot {
     transform:scaleX(1.38);box-shadow:0 0 6pt color-mix(in srgb,var(--accent) 38%,transparent);
   }
 }
+
+@media print {#deck .card > .field {transform:none!important}}
