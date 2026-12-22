@@ -1,0 +1,19 @@
+@media screen{
+#viewport{grid-template: minmax(0,1fr)/minmax(0,1fr);overflow:clip;overflow-clip-margin:6px}
+#viewport.grab,#viewport.grab *{cursor:grab!important}
+#viewport.panning,#viewport.panning *{cursor:grabbing!important}
+#zoomButton{color:var(--muted);font-variant-numeric:tabular-nums;min-width:55px}
+#zoomButton:after{content:" ▾"}
+.viewMenu,#smartMenu{position:fixed;inset:auto;margin:0;padding:6px;min-width:128px;border:var(--panel-edge);background:white;border-radius:var(--island-radius);box-shadow:var(--overlay-shadow)}
+.viewMenu button,#smartMenu>button{display:block;text-align:left;width:100%;height:32px;padding:0 11px}
+#smartMenu{min-width:225px}
+#smartMenu .themeSlots{margin:8px 11px}
+#historyToast{position:absolute;z-index:150;bottom:64px;left:50%;transform:translateX(-50%);background:#262628ed;color:#fff;font-size:13px;padding:9px 16px;border-radius:var(--pill-radius);pointer-events:none}
+#shortcuts[open]{display:grid;grid-template-columns:1fr 1fr;width:min(680px,90vw);gap:20px 32px;padding:24px 28px}
+.helpTitle,.helpList>div{display:flex;align-items:center;justify-content:space-between}
+.helpTitle{grid-column:span 2;font-weight:650;font-size:20px}
+.helpTitle button{font-size:19px;background:#f1f1f3;width:30px;border-radius:50%}
+.helpList>div{font-size:13px;margin:10px 0}
+.helpList strong{color:#0069d9}
+.helpList kbd{border-radius:7px;background:var(--bg,#f5f5f7);padding:5px 8px;color:#494950;font:500 12px system-ui}
+}

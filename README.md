@@ -1,0 +1,148 @@
+# NoteSlide 3.0.0 · M7
+
+在 Windows 上编辑科研汇报，保存可携带的 `.noteslide` 工程并放映或导出 16∶9 矢量 PDF、高清 PNG。首次启动加载 CEE 9 页示例，默认定位到第 2 页，便于直接试用图文编辑。
+
+## 直接使用
+
+- **安装版**　关闭已打开的 NoteSlide，运行 `release/NoteSlide-Setup-3.0.0-x64.exe`。按当前用户安装，创建桌面与开始菜单快捷方式并注册 `.noteslide`。若 Windows 已指定其他默认应用，可在“打开方式”中选择 NoteSlide。可从 Windows“已安装的应用”卸载，个人文稿与设置保留。此包未签名。
+- **便携版**　双击项目根目录的 `start.cmd`，或打开 `release/NoteSlide-win32-x64/NoteSlide.exe`。复制到其他 Windows x64 电脑时，请带上整个 `NoteSlide-win32-x64` 文件夹。已打包版本无需安装 Node.js 或字体。
+- **网页版**　用 Chrome 或 Edge 双击打开 `dist/index.html`，单文件即可离线运行。浏览器会尝试恢复最近暂存，使用「文件 → 重新载入 CEE 完整示例」可回到示例。
+- **打开工程**　按 Ctrl+O 选择 `.noteslide` 或旧版工程 JSON。也可以把工程拖到 NoteSlide.exe 图标上，或在 Windows「打开方式」里选此程序。直接运行便携版不会注册关联。
+
+```powershell
+.\release\NoteSlide-win32-x64\NoteSlide.exe ".\artifacts\m7\m7_v3_showcase.noteslide"
+```
+
+## 从示例试用
+
+打开 [三页综合示例](artifacts/m7/m7_v3_showcase.noteslide)。第 1 页是从剪贴板生成的实验图、表格与行间公式，第 2 页可试同步组字号，第 3 页可调整彩线下方标题的高度。对照 [正文](artifacts/m7/m7_v3_showcase.pdf) 和 [带备注的 A4 讲义](artifacts/m7/m7_v3_handout.pdf)。另附 [CEE 九页工程](artifacts/cee_demo.noteslide) 和 [兼容性 PDF](artifacts/m7/cee_v4_compat.pdf)。
+
+**兼容性提醒**　v1–v3 工程打开时迁移至 v4。Ctrl+S 会以 v4 写回，需要保留旧稿时请先 Ctrl+Shift+S。程序不读写 PPTX。
+
+## 工作区与排版
+
+- 左栏顶行负责文件、保存与撤销，右栏顶行负责放映和导出。画布上方的「＋ 便签」和「字体」与文字控件共用一行。大画布按钮收起两侧栏，两侧图钉独立固定或自动隐藏。鼠标移至最左或最右 12 px 打开抽屉，适应窗口时画布同步缩小并居中。回画布约 280 ms 后收回。非输入状态按 `\` 切换专注模式，按 `?` 显示快捷键。
+- Ctrl+滚轮或底部百分比控件在 50%–250% 间缩放，放大后按住空格拖动平移，Ctrl+0 回正。
+- 右侧「全稿字体」选择中英搭配。格式栏「字体」可更改选区或当前段落，支持恢复默认。
+- 新模板自动测量文字与公式高度，纯文字块均分余量，图文混排优先留给图片或表格。同组按各槽位最大需求分配。手动拖药丸锁定比例，Alt 只改一张，双击恢复自动。旧稿打开时保留原几何。
+- 自动字号按 0.5 pt 逐级寻找合适大小，正文下限 11 pt。同步组按同一位置最小的可用字号排版。删除文字或放大空间后会回弹。直接指定字号会锁定，用字号旁的 ↺ 恢复自动。
+- 右下角可切换总览、翻页、缩放和展开备注。蓝点表示此页有备注，Ctrl+Shift+N 切换编辑区。
+- 「文件 → 将当前外观设为新建默认」保存全稿配色、字体、Logo、页脚与进度条。Ctrl+T 试用，新建文稿不复制原稿内容。「恢复出厂默认」只影响之后新建的文稿。
+- 行首 `- `、`* `、`1. ` 转列表，输入 `**重点**` 加粗，`$\chi^2$` 后加空格插入公式。Ctrl+Z 恢复原字符，底部提示撤销或重做动作。
+- 拖入 .noteslide 新开标签，拖图片到左栏新建单图页。右键便签可改色、管理同步、复制 2× PNG。右键图片可导出未裁切原图。浏览器剪贴板可能需要许可。
+
+## 管理多份文稿
+
+- Ctrl+T 新建空白标签，Ctrl+O 打开工程，Ctrl+Tab 和 Ctrl+Shift+Tab 顺序切换，Ctrl+W 或中键关闭。蓝点表示尚未保存。左右拖动可排序。
+- 桌面版有至少两个标签时，下拉超过 36 px 并松手可拆出窗口，也可右键移至新窗口。拖到另一窗口标签栏松手可并回，右键可合并所有窗口。再次打开同一文件会聚焦已打开的标签。窗口空白标题区可拖动窗口。
+- 左栏「导入页」可多选外部工程的页面，选择沿用源彩线或适配本稿主题。也可在缩略图上按 Ctrl+C，切换标签或桌面窗口后选中目标缩略图按 Ctrl+V。复制页使用目标工程的全稿页脚与 Logo，图像按内容去重。桌面端的整页剪贴板在本机用户数据目录中暂存，30 分钟内有效。网页版可在同一工作区的工程标签间复制。
+- 最近 100 步操作可按 Ctrl+Z 撤销，Ctrl+Y 或 Ctrl+Shift+Z 重做。各标签的历史独立。桌面拆分保留历史，关闭再从工程文件打开会重建历史。
+
+## 编辑一页
+
+1. 新建页有 13 套版式。可从「空白满铺页」开始，点击页眉改标题，用「＋ 便签」选 11 种预设之一。封面、章节与致谢页使用固定字段。右侧可切换版式，未放入的内容可在空间充足时用「恢复暂存元素」找回。
+2. 从便签顶边、彩线或留白拖动。对准另一张卡的边缘切分，对准中央互换，移到整页内容区的最外侧可形成跨行或跨列的通栏。拖动缝隙中的小药丸调比例，双击复位，Esc 取消。放不下最小尺寸的排列会被拒绝。
+3. 单击文字即可输入。用格式栏改字号、段落、列表、行距或上下标。点 A 可给选区或当前段落改色，包括跟随便签彩线和自定义 HEX。右侧管理单卡彩线及全稿主题。整套主题会清除独立彩线覆盖。
+4. 在卡片快捷条上追加文本、图片和表格，拖动块左上角的点阵手柄重排。单击空图槽、拖入文件或 Ctrl+V 贴图，支持 PNG、JPEG、WebP、SVG。选中图片时粘贴会替换它，在便签内编辑文字时粘贴纯图片会替换本卡图片或补入图片块。可用 `src/assets/wave.svg` 试 5∶1 异形图。缩放范围 70%–160%，放大后按空格并拖动对焦。
+5. 双击图像或点「裁切」，拖动四角或四边，Enter 确认，Esc 取消。「重置裁切」恢复全图。工程包含原始文件，裁切不能用于工程脱敏。
+6. 在文字内按 Alt+=、Ctrl+M 或点 ƒx，在行内和行间模式间切换。单击公式再次编辑。输入 `r_i/\sigma_i`、`x^(n+1)`、`\sg`、`\fr` 后按空格可展开，Ctrl+Z 撤回展开，Ctrl+Enter 确认。保留 `\in`、`\inf` 本义请用 `\in{}`、`\inf{}`。Ω 支持搜索和最近 10 项。
+7. 右侧展开「全稿 Logo」，上传 PNG、SVG 或 WebP。拖动定位，四角等比缩放，按页类或本页控制显示。示例里的 `src/assets/tracks.svg` 是演示图标。第 9 页右上已有致谢语，演示了单页隐藏。
+8. 点击画布页脚改全稿文字。右侧可同步封面会议日期、设置左中右位置、页码和单页隐藏。右对齐自动为页码留空。下方可添加演讲者备注。预览和正文 PDF 不显示备注。
+
+| 当前焦点 | Delete 或 Backspace |
+| --- | --- |
+| 左侧缩略图 | 删选中页，至少留一页 |
+| 便签顶边或空白处 | 删整张卡，同页其余卡自动回填 |
+| 图片或文本块的点阵手柄 | 只删块，卡内其余内容回填 |
+| 正在输入文字或公式 | 编辑文字或公式。Esc 退出卡内文字编辑并选中整张卡 |
+| 暗色裁切 | 不删除图片，Enter 完成或 Esc 取消 |
+
+## 快速编辑与整理
+
+- 右侧点击六个色点可切换主题槽位。上下拖动「彩线配色」滚轮实时预览，松手吸附，Ctrl+Z 一步还原。也可悬停滚动或点击上下相邻方案。应用整套会清除单独覆写色。
+- 新建页或切换版式会自动同步结构相同的便签。按住 Alt 拖动卡内小药丸可临时单独调节。已有工程保留原分组。
+- 选中文字或整张便签，单击格式刷后点目标，双击锁定连续刷，Esc 退出。也可用 Ctrl+Shift+C 和 Ctrl+Shift+V 复制和粘贴样式。
+- Ctrl+F 查找，Ctrl+H 替换。Enter 和 Shift+Enter 跳转，支持区分大小写和搜索备注。公式节点受保护，全部替换可一步撤销。
+- Ctrl+G 打开看片台，滑块调整每行 3–6 张。用 Ctrl 点选、Shift 连选或从空白处框选，跨行拖排、复制、删除或切换备用页。双击页面返回编辑。
+- 右键左栏缩略图、右侧开关或 Ctrl+K 均可设置备用页。正文编号跳过备用页，备用页用 B1、B2 标识。含备用页时进度按正文页数计算，封面与致谢页可以隐藏进度条。
+
+## 多选、表格与标注
+
+- Ctrl 或 Cmd 单击卡片多选。可批量改彩线、删除或设为同步。只有卡片类型、标题结构、分栏层次及内容块类型和角色一致时才可同步。初始比例取首张选中卡，增删块后该卡退出组。点击链环取消同步，Ctrl+Z 可还原。
+- 先按 Esc 退出文字编辑并取消图片选择，在内容页按 Ctrl+V。单张或多张图片、HTML 表格、CSV、TSV、Markdown 表格、独立 LaTeX 公式、列表与普通文本会自动建卡。整批只占一步撤销。网页版可读取的图像和文件格式由浏览器决定。
+- 在便签上点「＋ 表格」，也可直接选「数据表格卡」。从 Excel 复制多行，或粘贴 TSV、CSV、Markdown 管道表。点到表内会从当前格填入。Tab、Shift+Tab 和方向键移动，Alt+= 插行内公式。悬停表格操作行列，拖列间药丸调列宽。单次粘贴区域上限 10,000 格，实际显示仍受版面空间限制。
+- 标注模式下拖出框、箭头或单击放置短标签。可选颜色、线宽、底色，拖端点微调。选中标注后按 Delete 只删标注，完成后保存。替换原图会清除旧标注及裁切，可撤销。
+
+## 放映与快捷操作
+
+- Ctrl+K 或顶栏搜索，输入标题、页码、中文、英文或拼音首字母。例如「zjgd」新建章节页、「table」插入表格卡。用 ↑ ↓、Enter、Esc 选择、执行、关闭。先在文字中放置光标，再搜索 sigma 等符号。
+- F5 从首张正文放映，Shift+F5 从当前页开始。方向键、空格或 PageUp/PageDown 翻页，Home/End 跳首尾，页码加 Enter 直跳。正常翻页跳过备用页，末页停驻。用左下角控制条或演讲者视图进入备用页。
+- 右键在普通指针和激光笔之间切换。两种模式下，左键按住至少 200 ms 且移动达到 10 px 就开始画临时红笔，松手即停，原地长按不会翻页。L 切换激光笔，P 可手动切换红笔，E 清除本页笔迹，B/W 黑白屏。笔迹按页临时保留，退出即清除。
+- 普通指针单击、激光笔双击可放大实验图。再点或 Esc 缩回，继续按 Esc 退出放映。
+- 点放映旁的下拉箭头，选排练视图查看当前页、下一页、备注、时钟与正倒计时。Windows 扩展显示器接通后可选双屏放映并互换主副屏。网页版在单屏排练，浏览器拒绝全屏时会在窗口内放映。
+- 右栏顶行的 2× 和 3× 直接导出当前页 PNG。也可右键缩略图导出指定页。右键便签可单独复制高清卡片。
+
+## 存盘与 PDF
+
+Ctrl+S 在桌面端原子保存。异常恢复副本放在 Electron 用户数据目录的 `recovery`，通常是 `%APPDATA%\NoteSlide\recovery`。正常启动可选择恢复，再另存。正常保存或关闭时释放快照。启动时异步清理超过七天且进程已退出的快照与符合专用命名的过期临时文件。带文件参数启动时优先打开该文件。网页版通过下载保存工程，IndexedDB 尝试自动恢复多标签工作区。清除浏览器数据、移动 HTML 或隐私模式可能导致暂存失效，请保留正式工程副本。
+
+点击「放映」检查分页。若提示文字超界，请先拖条分配空间或精简内容。Ctrl+P 或「导出 PDF」默认输出正文。有备用页时点亮「+备用」可导出全部，关闭后只导出正文。桌面端只需选位置。网页版选择另存为 PDF、缩放 100%、无边距，关闭页眉页脚并启用背景图形。
+
+「文件 → 导出讲义 PDF（含备注）…」按文稿顺序包含备用页，A4 竖排，每张纸最多两页幻灯片，长备注可续页。分享前请检查备注内容。若需要从讲义中精确复制中文，建议使用桌面版，浏览器系统字体可能将个别汉字映射为外形相同的部首字符。
+
+## 离线重建
+
+使用 Windows x64 与 Node.js 22。应用、PE 资源编辑和 NSIS 安装器的离线依赖已在项目中。执行类型检查需本地 TypeScript、Electron 声明与 Node 类型，首次准备开发环境可用 `npm ci --ignore-scripts`。
+
+```powershell
+node build.mjs
+node package.mjs
+node tools/pe-check.mjs
+node installer.mjs
+.\start.cmd
+```
+
+- `build.mjs` 生成单文件离线网页，内嵌脚本、样式、示例与 KaTeX 字体。只需网页时运行第一条命令。
+- `package.mjs` 自动执行构建，校验 `resources/runtime/electron.zip` 的 SHA-256 后装配应用。`resources/app/` 内有独立的 `index.html`、`app.css`、`app.js`、`fonts/` 与 `assets/`，请勿单独移动入口文件。关闭桌面应用再用 `node package.mjs --refresh` 可重新展开所有运行库文件。
+- 打包直接更新 PE 图标组和版本资源。`tools/pe-check.mjs` 对最终 EXE 提取图标并核对像素。离线工具来源、许可与 `node installer.mjs --test` 的隔离安装范围见 [分发说明](resources/packaging/README.md)。
+- 可选运行 `python tools/extract.py` 从 `docs/references/` 重新生成九页 `src/cee.json` 和 12 张原图。保留的 `src/project.json` 用于验证 v1 迁移。
+- 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会重写 `artifacts/m7` 和 `output/m7` 内的同名测试产物。请另存个人修改。
+
+先构建正式版，再从测试模型和共用原图重建输入。测试会临时使用实体显示器。**下方 --system-clipboard 会覆盖系统剪贴板**，用原生图片、文件列表和文字验证粘贴并重建示例及三份 PDF。仅测网页可运行 `node tools/m7.cjs`。
+
+```powershell
+node tools/fixtures.cjs
+npx tsc --noEmit
+node tools/audit.mjs
+node --test --experimental-test-coverage --test-coverage-include="src/**/*.js" tests/*.test.cjs
+node tools/m7.cjs --system-clipboard
+node tools/focus.cjs
+node tools/leak.cjs
+node tools/maintenance.cjs
+node tools/interactions.cjs
+node tools/type.cjs
+node tools/fontFit.cjs
+node tools/island.cjs
+node tools/bento.cjs --web
+node tools/seams.cjs --web --desktop
+node tools/commands.cjs
+node tools/m3_editor.cjs
+node tools/tabs.cjs
+node tools/logo.cjs
+node tools/science.cjs
+node tools/overview.cjs
+node tools/efficiency.cjs
+node tools/present.cjs
+python tools/check_m7.py
+node tools/performance.cjs
+node tools/delivery.mjs
+```
+
+见 [M7 交付与自检报告](docs/M7_交付与自检报告.md)。
+
+## 依赖与许可
+
+- Electron 45.8.2 Windows x64，随便携目录提供 `LICENSE` 与 `LICENSES.chromium.html`。
+- 桌面版使用 Noto Sans SC 400/700（@fontsource/noto-sans-sc 5.3.2），并为普通希腊字母补充 Noto Sans 400/700（@fontsource/noto-sans 5.3.1）。M2a 补充 Noto Sans Math（@fontsource/noto-sans-math 5.3.1）和 Noto Sans 上标负号子集。WOFF2 按 SIL OFL 1.1 分发，见 `resources/fonts/OFL.txt`、`resources/fonts/Greek-OFL.txt`、`resources/fonts/Math-OFL.txt` 与便携目录的三份 OFL。网页使用本机中文无衬线字体。
+- 桌面新增 @fontsource/noto-serif-sc 5.3.2、noto-serif 5.3.1、inter 5.3.2、jetbrains-mono 5.3.1，均附 400/700 WOFF2 和 SIL OFL 许可。见 `resources/fonts/` 和便携目录的 `NotoSerifSC-OFL.txt`、`NotoSerif-OFL.txt`、`Inter-OFL.txt`、`JetBrainsMono-OFL.txt`。楷体、仿宋、圆体、Calibri、Georgia 优先使用本机字体，缺失时按字体栈回退。网页使用本机中英文字体。
+- KaTeX 0.19.1 和 fflate 0.8.4 使用 MIT 许可，详见 `src/vendor/LICENSE` 与 `src/vendor/fflate-LICENSE.txt`。两端均随附 20 个 KaTeX 字体，无 CDN 依赖。

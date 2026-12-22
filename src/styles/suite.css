@@ -1,0 +1,30 @@
+#layoutOptions,#progressSettings,#paperTools {font-size:13px}
+#layoutOptions select,#progressSettings select {font:inherit;padding:4px 8px;border-radius:7px;border:1px solid #dedee5;background:white;color:inherit}
+#visibility {display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:12px 0}
+#visibility label {flex-direction:column;gap:6px;cursor:pointer}
+#progressSettings summary {font-size:14px;font-weight:600;cursor:pointer}
+#progressSettings label {margin-top:12px}
+#progressColor {border:0;padding:0;width:26px;height:24px}
+.slideProgress {background:#ebebed;pointer-events:none;z-index:15}
+.slideProgress>div {height:100%}
+#multi,#syncActions {display:flex;align-items:center;gap:5px;justify-content:center}
+#multi {position:absolute;left:50%;transform:translate(-50%,-100%);top:-4px;border-radius:12px;box-shadow:0 4px 24px #1b324825,0 1px 3px #1b324822;background:white;padding:5px 9px;z-index:90}
+#multi b {font-size:12px;white-space:nowrap;color:#48484a;margin-right:4px}
+#multi button,#syncActions button {padding:6px 8px;color:#0067cb;font-size:12px;background:#f2f7ff}
+#multi button:hover:enabled,#syncActions button:hover:enabled {background:#e1edff}
+#multi #deleteMany {color:#c32727;background:#fff2f1}
+#multi button:disabled,#syncActions button:disabled {color:#86868b;background:#f5f5f7}
+#syncActions {justify-content:start}
+#cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+#commands {padding:0;border:1px solid #ffffffda;background:#fffffff7;backdrop-filter:blur(24px);border-radius:20px;box-shadow:0 20px 90px #17203630;width:min(590px,94vw);margin:12vh auto auto;overflow:hidden}
+#commands::backdrop {background:#0e1a302f}
+#commands input {display:block;width:100%;border:0;border-bottom:1px solid #e5e5ea;font-size:19px;padding:19px 24px;outline:0;background:transparent}
+#commands [role=listbox]{overflow:auto;max-height:min(53vh,440px);padding:9px}
+#commands button {width:100%;padding:10px 14px;justify-content:space-between;gap:16px;text-align:left}
+#commands button span {overflow:hidden;text-overflow:ellipsis}
+#commands button small,#commands footer {color:#717175;font-size:12px}
+#commands [aria-selected=true]{background:#007aff;color:white}
+#commands [aria-selected=true] small {color:white}
+#commands footer {padding:11px 20px;background:#f5f5f7;border-top:1px solid #e5e5ea}
+#commands p {padding:14px;text-align:center;color:#75757c}
+@media print {#commands{display:none!important}}

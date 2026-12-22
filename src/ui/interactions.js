@@ -1,0 +1,196 @@
+'use strict';
+// Zoom is relative to best fit. Only the viewport moves, never the slide model.
+const canvasView=(()=>{
+  let x=0,y=0,zoom=1,pan,grab=false,frame,target=1;
+  function position(){
+    const s=$('stage'),v=$('viewport');
+    const dx=Math.max(0,(s.offsetWidth-v.clientWidth)/2),dy=Math.max(0,(s.offsetHeight-v.clientHeight)/2);
+    x=clamp(x,-dx,dx);y=clamp(y,-dy,dy);
+    s.style.translate=preview?'':x+'px '+y+'px';
+    $('zoomControl').firstElementChild?.replaceChildren(Math.round(zoom*100)+'%');
+  }
+  function reset(){
+    cancelAnimationFrame(frame);frame=null;
+    x=y=0;zoom=target=1;fit();
+  }
+  function set(value,px=0,py=0){
+    target=clamp(value,.5,2.5);
+    cancelAnimationFrame(frame);
+    function tick(){
+      const next=Math.abs(target-zoom)<.001?target:zoom+(target-zoom)*.42;
+      x=px-(px-x)*next/zoom;y=py-(py-y)*next/zoom;
+      zoom=next;fit();
+      if(zoom!==target)frame=requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  function bind(){
+    const v=$('viewport'),bar=$('zoomControl');
+    const trigger=button(bar,'zoomButton','缩放画布 · Ctrl+滚轮','100%',()=>{});
+    const menu=element(bar,'div','viewMenu');menu.popover='auto';trigger.popoverTargetElement=menu;
+    trigger.onclick=()=>{
+      const b=trigger.getBoundingClientRect();
+      menu.style.right=innerWidth-b.right+'px';menu.style.bottom=(innerHeight-b.top+6)+'px';
+    };
+    for(const k of [2.5,2,1.5,1.25,1,.75,.5,0]){
+      const label=k?k*100+'%':'最佳适配';
+      button(menu,'',label,label,()=>{menu.hidePopover();if(k)set(k);else reset()});
+    }
+    $('workspace').addEventListener('wheel',e=>{
+      if(!(e.ctrlKey||e.metaKey)||preview||isPresenting())return;
+      e.preventDefault();
+      if(dragging||cropping)return;
+      const b=v.getBoundingClientRect();
+      set(target*Math.exp(clamp(-e.deltaY*.0018,-.4,.4)),e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2);
+    },{passive:false});
+    const release=()=>{grab=false;pan=null;v.classList.remove('grab','panning')};
+    window.addEventListener('keydown',e=>{
+      if(e.isComposing||preview||isPresenting()||cropping||document.querySelector('dialog[open],#overview:popover-open'))return;
+      if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();reset();return}
+      if(eventElement(e).isContentEditable||eventElement(e).matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.key==='?'){e.preventDefault();showShortcuts()}
+      if(e.code==='Space'&&zoom>1&&!dragging){
+        e.preventDefault();e.stopImmediatePropagation();grab=true;v.classList.add('grab');
+      }
+    },true);
+    window.addEventListener('keyup',e=>{if(e.code==='Space')release()});
+    window.addEventListener('blur',release);
+    v.addEventListener('pointerdown',e=>{
+      if(!grab||e.button!==0)return;
+      e.stopImmediatePropagation();e.preventDefault();
+      v.setPointerCapture(e.pointerId);v.classList.add('panning');
+      pan={x:e.clientX-x,y:e.clientY-y};
+    },true);
+    v.addEventListener('pointermove',e=>{if(pan){x=e.clientX-pan.x;y=e.clientY-pan.y;position()}});
+    v.addEventListener('lostpointercapture',()=>{pan=null;v.classList.remove('panning')});
+  }
+  return {get zoom(){return zoom},position,reset,bind};
+})();
+function historyToast(text){
+  const el=$('historyToast');
+  el.textContent=text;el.hidden=false;
+  clearTimeout(el.timeout);el.timeout=setTimeout(()=>el.hidden=true,1000);
+}
+function showShortcuts(){
+  let help=$('shortcuts');
+  if(!help){
+    help=element(document.body,'dialog','editOnly');help.id='shortcuts';
+    const header=element(help,'div','helpTitle','键盘快捷键');
+    button(header,'','关闭','×',()=>help.close());
+    for(const [group,entries] of [
+      ['编辑',[['撤销 / 重做','Ctrl Z / Y'],['拷贝 / 粘贴样式','Ctrl Shift C / V'],['查找 / 替换','Ctrl F / H'],['插入公式','Alt =']]],
+      ['画布',[['缩放','Ctrl 滚轮'],['平移放大画布','空格 + 拖动'],['最佳适配','Ctrl 0'],['专注模式','\\']]],
+      ['文稿',[['指令面板','Ctrl K'],['看片台','Ctrl G'],['新建 / 关闭标签','Ctrl T / W'],['保存 / 导出 PDF','Ctrl S / P']]],
+      ['放映',[['从头 / 从当前页','F5 / Shift F5'],['激光 / 红笔 / 擦除','L / P / E'],['黑屏 / 白屏','B / W'],['退出放大或放映','Esc']]]
+    ]){
+      const list=element(help,'div','helpList');
+      element(list,'strong','',String(group));
+      for(const [name,key] of entries)element(element(list,'div','',name),'kbd','',key);
+    }
+    help.onclick=e=>{if(e.target===help)help.close()};
+  }
+  help.showModal();
+}
+function bindInteractions(){
+  const tip=element($('workspace'),'div','editOnly');tip.id='historyToast';tip.hidden=true;tip.setAttribute('role','status');
+  canvasView.bind();
+  bindSmartMenu();
+}
+async function exportOriginal(card){
+  const a=project.assets[card.imageAssetId];
+  await host.run(async()=>{
+    await host.hydrate();
+    const src=host.source(a);
+    if(host.desktop){
+      const bytes=Uint8Array.fromBase64(src.slice(src.indexOf(',')+1));
+      if(!await host.saveImage(bytes,a.mimeType,a.filename))return;
+    }else{
+      const link=document.createElement('a');link.download=a.filename;link.href=src;link.click();
+    }
+    message('已导出未裁切的原始图片。');
+  });
+}
+async function dropFigure(file,index){
+  // Decode first. Failure or a tab switch must not leave an empty slide.
+  const target=project;
+  await host.run(async()=>{
+    const src=await asDataURL(file);
+    const img=new Image();img.src=src;await img.decode();
+    if(target!==project||!img.naturalWidth||!img.naturalHeight)return;
+    const s=createSlide('single-figure-conclusion'),id=uid();
+    const card=allCards(s).find(b=>b.type==='image');
+    card.imageAssetId=id;card.imageTransform=original();
+    s.elements.find(n=>n.role==='page-title').doc=rich(file.name.replace(/\.[^.]+$/,''));
+    mutate(()=>{
+      project.assets[id]={id,src,filename:file.name,mimeType:file.type,width:img.naturalWidth,height:img.naturalHeight};
+      project.slides.splice(index,0,s);current=index;
+    },'拖入图片新建页面');
+  });
+}
+function bindSmartMenu(){
+  const menu=element(document.body,'div','editOnly');menu.id='smartMenu';menu.popover='auto';
+    menu.addEventListener('toggle',()=>{if(!menu.matches(':popover-open'))menu.replaceChildren()});
+  const item=(id,label,fn,disabled=false)=>{
+    const deck=project,page=slide();
+    const b=button(menu,id,label,label,()=>{
+      if(!menu.matches(':popover-open'))return;
+      menu.hidePopover();
+      if(deck===project&&page===slide()&&host.idle())fn();
+    });
+    b.disabled=disabled;
+  };
+  window.addEventListener('keydown',e=>{
+    if(menu.matches(':popover-open')&&(e.ctrlKey||e.metaKey||!menu.contains(e.target)))menu.hidePopover();
+  },true);
+  $('deck').addEventListener('contextmenu',e=>{
+    const card=eventElement(e).closest('.card')?.nodeModel;
+    if(!card||!host.idle()||preview||cropping||annotating)return;
+    if(eventElement(e).closest('[contenteditable=true]')&&editing&&!requireValue(getSelection()).isCollapsed)return;
+    e.preventDefault();
+    const img=eventElement(e).closest('.slot')?.nodeModel;
+    menu.replaceChildren();
+    if(img){
+      select(img);
+      const blank=!project.assets[img.imageAssetId??''];
+      item('menuPaste','粘贴替换',()=>host.clipboard(img));
+      item('menuUpload','上传本地图片…',()=>chooseFile(img));
+      item('menuCrop','裁切',()=>startCrop(img),blank);
+      item('menuAnnotate','标注',()=>startAnnotations(img),blank);
+      item('menuOriginal','导出原始图片…',()=>exportOriginal(img),blank);
+      item('menuClear','清空图片',()=>clearImage(img),blank);
+    }else{
+      if(!picked.includes(card)||owner)select(card);
+      const cards=cardTargets();
+      item('menuCopy','复制便签',()=>{select(card);addBlock('copy')});
+      item('copyCardPNG','复制此便签为高清 PNG（剪贴板）',()=>PNGExport.copy(card));
+      const dots=element(menu,'div');
+      ThemeSlotDots(dots,i=>{menu.hidePopover();(/** @type {HTMLElement} */($('themeSlot').children[i])).click()});
+      dots.update(card.accent?.customColor?-1:card.accent?.slot);
+      item('menuSync','设为同步',()=>groupAction(true),!Bento.canSync(cards));
+      item('menuUnlink','取消同步',()=>groupAction(false),!cards.some(c=>c.syncGroupId));
+      item('menuDelete',cards.length>1?'删除所选便签':'删除便签',()=>removePicked(true));
+    }
+    menu.showPopover();
+    menu.style.left=clamp(e.clientX,6,innerWidth-menu.offsetWidth-6)+'px';
+    menu.style.top=clamp(e.clientY,6,innerHeight-menu.offsetHeight-6)+'px';
+  });
+  document.addEventListener('drop',async e=>{
+    const files=Array.from(e.dataTransfer?.files||[]);
+    if(!files.length)return;
+    const decks=files.filter(f=>/\.noteslide$/i.test(f.name));
+    const sidebar=eventElement(e).closest('nav');
+    if(!decks.length&&!sidebar)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    document.querySelectorAll('.slot.drag').forEach(s=>s.classList.remove('drag'));
+    if(!host.idle()||preview||cropping)return;
+    if(decks.length){
+      for(const f of decks)await host.drop(f);
+    }else{
+      const tile=eventElement(e).closest('.thumb');
+      let index=tile?thumbs.findIndex(t=>tile.contains(t))+(e.clientY>tile.getBoundingClientRect().top+tile.offsetHeight/2?1:0):pages.length;
+      for(const f of files)if(['image/png','image/jpeg','image/webp','image/svg+xml'].includes(f.type)){
+        const count=pages.length;await dropFigure(f,index);if(pages.length>count)index++;
+      }
+    }
+  },true);
+}

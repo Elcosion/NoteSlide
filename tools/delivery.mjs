@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const out='output/m7/',art='artifacts/m7/',release='release/NoteSlide-win32-x64/';
+const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'');
+const json=f=>JSON.parse(read(out+f+'.json'));
+const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const actual=json('package/release'),isolated=json('package/isolated'),tested=json('package/tested');
+assert.equal(hash(actual.file),actual.hash);
+assert.equal(tested.setupHash,isolated.hash);
+assert.equal(hash(isolated.file),tested.setupHash);
+assert(!fs.existsSync(tested.folder));
+assert.deepEqual(actual.manifest,isolated.manifest);
+assert.equal(tested.files,Object.keys(actual.manifest).length);
+for(const [file,expected] of Object.entries(actual.manifest))assert.equal(hash(release+file),expected,file);
+assert.equal(hash(release+'NoteSlide.exe'),json('pe').sha256);
+assert.equal(hash(art+'exe_icon_extracted.png'),hash('dist/NoteSlide.png'));
+const paths=['dist/index.html',release+'NoteSlide.exe','release/NoteSlide-Setup-3.0.0-x64.exe',...fs.readdirSync(art).map(f=>art+f)];
+const files=Object.fromEntries(paths.map(f=>[f,{size:fs.statSync(f).size,sha256:hash(f)}]));
+const trace=json('m7-perf').data.flatMap(x=>x.switchFrames).sort((a,b)=>a-b);
+const p95=trace[Math.ceil(trace.length*.95)-1];
+assert.equal(trace.length,144);assert(p95<7);
+const evidence=json('m7');
+assert(evidence.evidence.reopened);
+assert.deepEqual([...evidence.errors,...evidence.external],[]);
+for(const records of Object.values(json('leak'))){
+  assert.equal(records.at(-1).n,20);
+  for(const sample of records)assert(!sample.live&&!sample.urls);
+}
+const pdf=json('pdf');
+assert.deepEqual([pdf.cee.length,pdf.m5.length,pdf.showcase.length,pdf.handout.length],[9,19,3,2]);
+const report={files,packageFiles:tested.files,p95,observations:trace.length,slow:trace.filter(x=>x>=7).length};
+fs.writeFileSync(out+'delivery.json',JSON.stringify(report,null,2));
+console.log(paths.slice(0,3).map(f=>files[f]),report.packageFiles,'payloads verified, P95',p95);

@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "CEE 径迹与顶点重建",
+    "meetingAndDate": "CEE 合作组会议     ·     2026 年 12 月",
+    "updatedAt": "2026-12-20T00:00:00.000Z"
+  },
+  "theme": {
+    "presetId": "bright",
+    "palette": [
+      "#007AFF",
+      "#00B785",
+      "#FF8A00",
+      "#9252F5",
+      "#FF375F",
+      "#009FCB"
+    ]
+  },
+  "assets": {
+    "cee-6-1": {
+      "id": "cee-6-1",
+      "filename": "image6.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image6.png"
+    },
+    "cee-6-2": {
+      "id": "cee-6-2",
+      "filename": "image7.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image7.png"
+    },
+    "cee-6-3": {
+      "id": "cee-6-3",
+      "filename": "image8.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image8.png"
+    },
+    "cee-7-1": {
+      "id": "cee-7-1",
+      "filename": "image2.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 619,
+      "height": 453,
+      "src": "assets/image2.jpeg"
+    },
+    "cee-7-2": {
+      "id": "cee-7-2",
+      "filename": "image3.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 1289,
+      "height": 474,
+      "src": "assets/image3.jpeg"
+    }
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover-minimal",
+      "cards": [],
+      "header": {
+        "title": [
+          {
+            "text": "CEE 径迹与顶点重建"
+          }
+        ],
+        "showSubtitle": false
+      },
+      "coverFields": {
+        "eyebrow": [
+          {
+            "text": "CEE COLLABORATION MEETING     ·     DECEMBER 2026"
+          }
+        ],
+        "title": [
+          {
+            "text": "CEE 径迹与顶点重建"
+          }
+        ],
+        "authors": [
+          {
+            "text": "Hao Qiu, Zhi Qin, Zhaolin Chen, Ze Song, Yaping Wang, Zequn Sun, Aiqiang Guo"
+          }
+        ],
+        "affiliation": [
+          {
+            "text": "IMP, THU & CCNU"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cee-6",
+      "layout": "three-column-cards",
+      "header": {
+        "title": [
+          {
+            "text": "MWDC 宇宙线刻度"
+          }
+        ],
+        "showSubtitle": true,
+        "subtitle": [
+          {
+            "text": "利用约 11 万条宇宙线径迹，分别校准丝的位置和漂移时间，再检查异常击中点对拟合的影响。"
+          }
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-cee-6-1",
+          "slot": 0,
+          "imageAssetId": "cee-6-1",
+          "stepLabel": [
+            {
+              "text": "01    几何对齐"
+            }
+          ],
+          "title": [
+            {
+              "text": "逐根校准信号丝"
+            }
+          ],
+          "body": [
+            {
+              "text": "利用穿过三站漂移室的宇宙线径迹，调整每根信号丝的位置。"
+            }
+          ]
+        },
+        {
+          "id": "card-cee-6-2",
+          "slot": 1,
+          "imageAssetId": "cee-6-2",
+          "stepLabel": [
+            {
+              "text": "02    时间刻度"
+            }
+          ],
+          "title": [
+            {
+              "text": "提取漂移时间"
+            }
+          ],
+          "body": [
+            {
+              "text": "从波形中提取漂移时间，按入射角修正漂移距离与时间的关系。"
+            }
+          ]
+        },
+        {
+          "id": "card-cee-6-3",
+          "slot": 2,
+          "imageAssetId": "cee-6-3",
+          "stepLabel": [
+            {
+              "text": "03    稳健拟合"
+            }
+          ],
+          "title": [
+            {
+              "text": "剔除异常点后再拟合"
+            }
+          ],
+          "body": [
+            {
+              "text": "去掉残差较大的击中点，再调整其余点的权重，减小分布尾部的影响。"
+            }
+          ]
+        }
+      ],
+      "footerNote": {
+        "id": "note-6",
+        "visible": true,
+        "slot": 3,
+        "metric": [
+          {
+            "text": "> 95%"
+          }
+        ],
+        "body": [
+          {
+            "text": "剔除异常点后，击中点和径迹的保留率都超过了 95%。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cee-7",
+      "layout": "two-figure-compare",
+      "header": {
+        "title": [
+          {
+            "text": "TPC 与 MWDC 联合寻迹"
+          }
+        ],
+        "showSubtitle": false,
+        "subtitle": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-cee-7-1",
+          "slot": 0,
+          "imageAssetId": "cee-7-1",
+          "title": [
+            {
+              "text": "探测器几何布局"
+            }
+          ],
+          "caption": [
+            {
+              "text": "将 TPC 径迹外推到三站 MWDC。"
+            }
+          ]
+        },
+        {
+          "id": "card-cee-7-2",
+          "slot": 2,
+          "imageAssetId": "cee-7-2",
+          "title": [
+            {
+              "text": "击中点的分配"
+            }
+          ],
+          "caption": [
+            {
+              "text": "剩余的击中点用于 MWDC 独立寻迹。"
+            }
+          ]
+        }
+      ],
+      "footerNote": {
+        "id": "note-7",
+        "visible": true,
+        "slot": 3,
+        "metric": [
+          {
+            "text": "联合拟合"
+          }
+        ],
+        "body": [
+          {
+            "text": "将选中的 TPC 和 MWDC 测量点放在一起重新拟合，得到最终径迹参数。"
+          }
+        ]
+      }
+    }
+  ]
+}

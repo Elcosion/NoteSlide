@@ -1,0 +1,17 @@
+.tableGrid {display:grid;position:relative;border-block:.8pt solid #d2d2d7}
+.tableGrid .cell {min-width:0;position:relative;padding:0 6pt;line-height:1.22;letter-spacing:normal;text-indent:0}
+.tableGrid .cell:not(.tableLast) {border-bottom:.5pt solid #e5e5ea}
+.tableHead {background:#f5f5f7}
+@media screen {
+ #deck .tableGrid .cell:focus {outline-offset:0;z-index:1}
+ #deck .tableGrid .cell.blank::before {text-align:inherit;padding-inline:6pt}
+ .tableGrip,.tableActions {position:absolute;transform:translate(-50%,-50%) scale(var(--inverse,1));z-index:8;touch-action:none}
+ .tableGrip {width:16px;height:35px;cursor:col-resize;top:50%;display:grid;place-items:center}
+ .tableGrip::after {content:'';border-radius:10px;width:3.5px;height:26px;background:#c7c7cc;opacity:.7}
+ .tableGrip:hover::after {background:#007aff;opacity:1}
+ .tableActions {display:none;left:50%;background:white;padding:3px;box-shadow:0 3px 18px #16346122,0 0 0 1px #1a458616;border-radius:10px;transform-origin:center top;top:100%;transform:translateX(-50%) scale(var(--inverse,1))}
+ .tableActions button {font-size:11px;padding:5px;color:#165997}
+ .tableActions [aria-pressed=true] {background:#eaf3ff;color:#007aff}
+ #deck .dataTable:is(:hover,:focus-within) .tableActions {display:flex}
+ #deck.moving .tableActions {display:none!important}
+}

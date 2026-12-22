@@ -1,0 +1,13 @@
+:root {
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  --blue:#086bdc;--muted:#707078;--ink-ui:#1d1d1f;
+  --rule:#e5e5ea;--soft:#f5f5f7;--hover:#efeff4;--selected:#eaf3ff;
+  --side:248px;--inspector:292px;
+  --panel-radius:18px;--island-radius:16px;--item-radius:14px;--button-radius:10px;--pill-radius:999px;
+  --panel-edge:1px solid rgba(0,0,0,.06);
+  --float-shadow:0 1px 3px #171c2906,0 5px 18px #181c2906;
+  --overlay-shadow:0 2px 6px #17254208,0 14px 48px #14223e20;
+  --edge:8px;--tabs:38px;--island:40px;
+  --z-edge:200;--drawer-ease:180ms cubic-bezier(.2,.8,.2,1);
+  color:var(--ink-ui);font:14px/1.55 var(--font-ui)
+}

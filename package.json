@@ -1,0 +1,16 @@
+{
+  "name": "noteslide",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "tsc --noEmit",
+    "build": "node package.mjs",
+    "installer": "node installer.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "electron": "^45.8.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,39 @@
+#tabBar {
+  height:var(--tabs);background:var(--soft);display:flex;align-items:center;gap:6px;
+  padding:0 42px 0 14px;position:relative;user-select:none
+}
+#tabBar.native {padding-right:196px;-webkit-app-region:drag}
+#tabBar .logo {flex:none;width:20px;height:20px;border-radius:6px;margin:0 7px 0 1px}
+#tabBar .logo i {width:12px;height:10px;border-radius:2px;box-shadow:-2px 2px #fff7}
+#tabBar .logo i:before {width:6px;height:2px;margin:2px}
+#tabBar :is(.tabList,.docTab,.windowButtons,button),button,input,select,textarea,[popover] {-webkit-app-region:no-drag}
+.tabList {display:flex;align-items:center;height:100%;min-width:0;overflow:auto hidden;scrollbar-width:none}
+.docTab {
+  width:clamp(145px,14vw,207px);min-width:115px;cursor:default;position:relative;
+  display:flex;align-items:center;gap:6px;height:32px;padding:0 7px 0 14px;border-radius:var(--button-radius);
+  font-size:13px;color:#626266;touch-action:none;outline-offset:-3px
+}
+.docTab+.docTab:not([aria-selected=true])::before {
+  content:"";width:1px;height:15px;background:#d4d4db;position:absolute;left:0
+}
+.docTab:hover {background:#e8e8ef}
+.docTab[aria-selected=true] {background:white;color:var(--ink-ui);box-shadow:var(--float-shadow);font-weight:600}
+.docTab.tabDrop {box-shadow:inset 3px 0 #007aff;background:#e3efff}
+.tabTitle {flex:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docTab.unsaved .tabTitle::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#007aff;margin:0 6px 2px 0}
+.docTab button {width:20px;height:20px;border-radius:50%;font:16px/1 Arial;padding:0;opacity:0;flex:none}
+.docTab:hover button,.docTab:focus-within button,.docTab[aria-selected=true] button {opacity:1}
+.docTab button:hover:not(:disabled),#newTab:hover {background:#dcdce4}
+#newTab {width:26px;height:26px;font:18px/1 Arial;color:#48484a;flex:none}
+.windowButtons {position:absolute;right:0;top:0;display:flex}
+.windowButtons button {color:#48484a;border-radius:0;height:38px;width:46px;font:17px/1 "Segoe UI",Arial;padding:0;transition:background .12s}
+.windowButtons button:hover:not(:disabled) {background:#dfdfe4}
+#closeWindow {font-size:21px}
+#closeWindow:hover:not(:disabled) {color:white;background:#e81123}
+#tabMenu {inset:auto;margin:0;background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 40px #18214b22;padding:6px}
+#tabMenu button {display:flex;width:100%;justify-content:flex-start}
+.tabHint {position:fixed;pointer-events:none;z-index:999;background:#242428ec;color:white;padding:6px 12px;font-size:12px;border-radius:14px}
+@media screen {
+  #filePanel {inset:78px auto auto 12px}
+}
+@media print {#tabBar,#tabMenu,.tabHint {display:none!important}}

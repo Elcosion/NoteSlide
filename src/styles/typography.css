@@ -1,0 +1,20 @@
+#typeSettings label {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin:8px 0}
+#typeSettings select {min-width:0;flex:1;max-width:78%;background:var(--soft);color:var(--ink-ui);border:0;border-radius:var(--button-radius);padding:6px 9px}
+#tools #fontChoice {width:52px;white-space:nowrap;padding-inline:4px;font:500 13px var(--font-ui)}
+#fontMenu {position:fixed;inset:auto;margin:0;width:304px;padding:14px;max-height:calc(100vh - 112px);border:var(--panel-edge);border-radius:var(--island-radius);box-shadow:var(--overlay-shadow);color:var(--ink-ui)}
+#fontMenu>.fontHeader {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#fontMenu button {border:0;background:transparent;border-radius:var(--button-radius);padding:6px 10px;text-align:left}
+#fontMenu button:hover {background:var(--hover)}
+#fontMenu #fontReset {font-size:12px;color:var(--blue)}
+.fontColumns {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fontColumns h3 {margin:0 0 6px;padding-left:10px;font:500 12px var(--font-ui);color:var(--muted)}
+.fontColumns button {display:block;width:100%;font-size:16px;line-height:24px}
+#fontMenu .fontColumns button[aria-pressed=true] {color:var(--blue);background:var(--selected)}
+/* Per-paragraph list overrides coexist with the legacy field-wide style. */
+.field>.para:is([data-list=bullet],[data-list=number]) {padding-left:1.4em;text-indent:-1.4em;counter-increment:line}
+.field>.para:is([data-list=bullet],[data-list=number]):before {display:inline-block;width:1.4em;text-indent:0;text-align:left;content:"•"}
+.field>.para[data-list=number]:before {content:counter(line) "."}
+.field>.para[data-list=none] {padding-left:0;text-indent:0;counter-increment:none}
+.field>.para[data-list=none]:before {content:none}
+.field.blank:focus>.para:is([data-list=bullet],[data-list=number]):before {display:inline-block!important}
+

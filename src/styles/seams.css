@@ -1,0 +1,22 @@
+.bannerGrip {
+  position:absolute;z-index:7;width:16px;cursor:col-resize;touch-action:none;
+  transform:translate(-50%,-50%) scaleX(var(--inverse,1));user-select:none;
+}
+.seamGuide {
+  position:absolute;pointer-events:none;background:#007aff;z-index:5;
+  width:calc(1px * var(--inverse,1));height:calc(1px * var(--inverse,1));transform:translate(-50%,-50%);
+}
+.syncLink {
+  display:grid;place-items:center;padding:0;position:absolute;z-index:5;top:3pt;right:5pt;
+  width:22px;height:22px;transform-origin:right top;transform:scale(var(--inverse,1));
+  color:#007aff;background:#edf6ff;border-radius:50%;opacity:0;pointer-events:none;
+}
+.syncLink svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:2}
+#deck .card:is(:hover,.selected) .syncLink {opacity:1;pointer-events:auto}
+#deck .syncLink:hover {color:white;background:#007aff}
+.cropping .bannerGrip,.cropping .syncLink {display:none}
+@media screen {
+  body:not(.preview) #deck .stripe.seamHot {
+    transform:scaleX(1.38);box-shadow:0 0 6pt color-mix(in srgb,var(--accent) 38%,transparent);
+  }
+}

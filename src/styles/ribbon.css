@@ -1,0 +1,154 @@
+@media screen {
+  body {background:var(--soft);overflow:hidden}
+  main {position:relative;height:calc(100dvh - var(--tabs));grid-template-rows:var(--island) minmax(0,1fr);
+    grid-template-columns:auto minmax(0,1fr) auto;row-gap:var(--edge);padding:var(--edge)}
+  #workspace {grid-area:2 / 2;padding:0 var(--edge);container-type:inline-size}
+  .preview main {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+  .preview #workspace {grid-area:1 / 1}
+  /* Shrink only the outer rails. Their contents keep their intrinsic layout. */
+  .rail {display:flex;min-height:0;overflow:clip;width:var(--rail);transition:width var(--drawer-ease);
+    border-radius:var(--panel-radius);box-shadow:var(--float-shadow)}
+  .railLeft {grid-area:1/1/3/2;--rail:var(--side);justify-content:flex-end}
+  .railRight {grid-area:1/3/3/4;--rail:var(--inspector)}
+  nav,aside {flex:0 0 var(--rail);width:var(--rail);border:var(--panel-edge);border-radius:var(--panel-radius);background:white;
+    transition:visibility var(--drawer-ease)}
+  .rail.closed {width:0;box-shadow:none}
+  .rail.closed :is(nav,aside) {visibility:hidden}
+  .preview :is(.rail,.drawerEdge) {display:none}
+  .drawerEdge {position:absolute;width:12px;top:var(--edge);bottom:0;
+    display:grid;place-items:center;z-index:var(--z-edge)}
+  #edgeLeft {left:0}#edgeRight {right:0}
+  .drawerEdge::before {content:'';width:4px;height:48px;border-radius:var(--pill-radius);background:#aeb6c6;
+    animation:edgePulse 3s ease-in-out infinite alternate}
+  @keyframes edgePulse {from{opacity:.36}to{opacity:.78}}
+  .pin {width:24px;height:26px;padding:0;color:#727581;flex:none;border-radius:var(--pill-radius)}
+  .pin svg {width:16px;height:16px}
+  .pin[aria-pressed=false] svg {transform:rotate(42deg)}
+  .pin:hover,#sideMode[aria-pressed=true] {background:var(--selected);color:var(--blue)}
+  #layout {margin-left:auto;max-width:58%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #ribbon {display:flex;grid-area:1 / 2;justify-content:center;align-items:center;
+    height:var(--island);font-size:13px;white-space:nowrap;min-width:0;padding-inline:var(--edge)}
+  #ribbon #tools {padding:4px 6px;border:var(--panel-edge);height:var(--island);
+    border-radius:var(--island-radius);box-shadow:var(--float-shadow);background:white}
+  #sideMode {margin-left:auto;padding:0;width:27px;height:28px;border-radius:var(--pill-radius);flex:none}
+  #sideMode svg {width:18px;height:18px}
+  .preview #ribbon {display:none}
+  .leading,.leading .files,.leading .history,#pngGroup,.exports {display:flex;align-items:center;gap:3px}
+  .leading {padding-bottom:8px;border-bottom:1px solid var(--rule);font-size:13px;margin-bottom:9px}
+  .leading .history {padding-left:6px;border-left:1px solid var(--rule)}
+  .leading :is(.files,.history) button {padding:0 9px;height:30px}
+  .leading .history button {font:20px/1 Arial;min-width:29px;padding:0 5px}
+  .leading .pin,.actions .pin {margin-left:auto}
+  #ribbon #insert {background:none;padding:0}
+  #ribbon #insert #addCard {background:#edf5ff;box-shadow:none;font-weight:600;padding-inline:9px}
+  #ribbon #insert #addCard:hover:not(:disabled) {background:var(--blue);color:white}
+  #ribbon #insert #addCard:disabled {background:var(--soft);color:#96969c}
+  aside {scroll-padding-top:94px}
+  aside .actions {flex-wrap:wrap;gap:6px;position:sticky;z-index:12;top:0;background:white;border-bottom:1px solid var(--rule);padding:9px 13px}
+  .exports {width:100%;justify-content:space-between}
+  .actions button {height:30px;font-size:13px;padding:0 9px;gap:4px}
+  .actions .pin {padding:0}
+  .actions #search {width:30px;padding:0}
+  .actions .splitControl>button:first-child {padding-right:8px}
+  .actions .splitControl>button:last-child {width:24px;padding:0}
+  #pdfGroup {display:flex;align-items:center;gap:3px}
+  #pdfBackup {font-size:12px;color:#64656d;background:var(--soft)}
+  #pdfBackup[aria-pressed=true] {background:#e0eeff;color:#0066d2}
+  #export {border-radius:var(--pill-radius);padding:0 11px}
+  #pngGroup {background:#f3f4f7;border:1px solid #e6e7eb;border-radius:10px;gap:0}
+  #pngGroup button {font:600 13px Arial;height:28px;min-width:31px;padding:0 6px;color:#353943;border-radius:9px}
+  #pngGroup button:hover {background:#dfebff;color:#005ecb}
+  #pngGroup::before {order:1;content:'';width:1px;height:14px;background:#d9dbe1}
+  #png3 {order:2}
+  #ribbon #tools {width:max-content;max-width:none;flex-wrap:nowrap;gap:1px}
+  #ribbon #tools button {height:28px;min-width:25px;padding:0 4px;font-size:13px;gap:3px}
+  #ribbon #tools i {margin:0 2px;height:16px}
+  #ribbon #tools svg {width:16px;height:16px}
+  #ribbon #size {width:39px;font-size:13px}
+  #ribbon #spacing {font-size:12px;padding:1px;width:49px}
+  #ribbon #fontChoice {min-width:52px}
+  #ribbon #moreFormat {font-weight:700}
+  #morePanel {inset:auto;margin:0;padding:6px;border:1px solid var(--rule);border-radius:var(--island-radius);background:white;
+    box-shadow:0 10px 32px #17274724;max-width:min(390px,95vw)}
+  #morePanel:popover-open {display:flex;flex-wrap:wrap;align-items:center;gap:3px;animation:reveal .12s ease}
+  @keyframes reveal {from{opacity:.3;transform:translateY(-3px)}}
+  #ribbon.compact #tools {gap:0;padding-inline:3px}
+  #ribbon.compact #tools button {padding-inline:3px;min-width:23px}
+  #ribbon.compact #tools i {margin-inline:1px}
+  #ribbon.compact #tools #formula span {display:none}
+  nav h2 {gap:3px;font-size:13px;white-space:nowrap}
+  nav small {background:none;padding:0 1px}
+  #newPage {font-size:12px;width:auto;padding:5px}
+  #overviewTop,#overviewBottom {padding:4px;color:#52565d}
+  #overviewTop:hover,#overviewBottom:hover {color:#007aff}
+  #overviewTop svg,#overviewBottom svg {width:16px;height:16px}
+  nav h2 span {margin-right:auto}
+  #importQuick {padding-inline:5px}
+  #pages {padding:6px 5px 16px;scroll-padding-block:8px}
+  .thumb:focus-visible {border-radius:var(--item-radius)}
+  .pageActions button {border-radius:var(--button-radius)}
+  #layoutOptions select,#progressSettings select {border-radius:var(--button-radius)}
+  #visibility label {margin:0}
+  aside details summary {cursor:pointer;font:600 14px/1.55 var(--font-ui);list-style:none;display:flex;align-items:center;gap:10px}
+  aside details summary::before {content:'';width:6px;height:6px;margin-left:3px;transform:rotate(45deg);
+    border-top:1.6px solid #7f8189;border-right:1.6px solid #7f8189;transition:transform .14s}
+  aside details[open] summary::before {transform:rotate(135deg)}
+  aside section:has(details):hover summary {color:var(--blue)}
+  #themeRows {position:relative}
+  #ribbon #tools [data-list] {white-space:nowrap;letter-spacing:-.4px}
+  #ribbon #tools #spacing {width:53px}
+  .drawerEdge.open::before {opacity:0;animation:none}
+  #pages .thumb.backup {opacity:.72}
+  .backup .thumbHead b {font-weight:600;letter-spacing:.1px;background:#eeeef1;color:#555561}
+  .backupRow {margin-top:10px}
+  #paperTools,#progressSettings,#layoutOptions,.positionRow {font-size:13px}
+  aside section {padding:13px 16px}
+  aside section h2 {margin-bottom:10px}
+  .positionRow,#footerAlign,.themeSlots,.progressDots {display:flex;align-items:center}
+  .positionRow {justify-content:space-between;margin:11px 0}
+  #footerAlign {padding:2px;background:#f1f2f5;border-radius:9px}
+  #footerAlign button {padding:3px 14px;border-radius:7px;font-size:12px}
+  #footerAlign button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002;font-weight:600}
+  .themeSlots,.progressDots {gap:8px}
+  #themeSlot,.progressDots {margin:13px 0 4px 3px}
+  .themeSlots button,#progressColor {padding:0;width:21px;height:21px;border-radius:50%;border:1px solid #0001;outline-offset:2px;transition:transform .14s}
+  .themeSlots button:hover,.themeSlots [aria-pressed=true],#progressColor.chosen {transform:scale(1.04);outline:2px solid #393a42}
+  #progressColor {background:conic-gradient(#f54,#fb4,#2c7,#2bc,#65f,#f39,#f54);padding:3px;cursor:pointer}
+  #progressColor::-webkit-color-swatch-wrapper {padding:0}
+  #progressColor::-webkit-color-swatch {border:1px solid white;border-radius:50%}
+  #themeWheel {height:102px;background:var(--soft);border-radius:var(--item-radius);position:relative;
+    isolation:isolate;overflow:hidden;cursor:ns-resize;touch-action:none;user-select:none}
+  #themeWheel::before {content:'';position:absolute;inset:33px 4px;height:36px;border-radius:var(--button-radius);
+    background:white;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  #themeRows {height:100%;mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 18%,#000 36%,#000 64%,rgba(0,0,0,.35) 82%,transparent 100%)}
+  .themeRow {position:absolute;inset:34px 0 auto;height:34px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .themeRow .dots {gap:6px}
+  .themeRow .dots i {width:15px;height:15px;border:1px solid #0001}
+  #themeWheel.spinning .themeRow {will-change:transform}
+  .themeRow[data-center] {cursor:ns-resize}
+  #swatches {margin:11px 4px}
+  #scope {margin-top:10px}
+  #colorHint {margin:6px 0 0;line-height:1.55}
+  @media(max-width:875px){
+    :root{--side:204px;--inspector:249px}
+    nav h2 span {font-size:0}
+    nav h2 small {font-size:12px}
+    .leading :is(.files,.history) button {padding-inline:5px}
+    .actions #export svg {display:none}
+    .themeRow .dots i {width:13px;height:13px}
+    #swatches button {width:20px;height:20px}
+  }
+  :is(:where([popover]:not(#overview)),dialog) {border-radius:var(--island-radius)!important;box-shadow:var(--overlay-shadow)}
+  :is([popover],dialog) button:not([role=switch]) {border-radius:var(--button-radius)}
+  @media(prefers-reduced-motion:no-preference){
+    :is(:where([popover]:not(#overview)),dialog) {transition:opacity .14s,scale .14s,overlay .14s allow-discrete,display .14s allow-discrete;opacity:0;scale:.98;pointer-events:none}
+    :is([popover]:popover-open,dialog[open]) {opacity:1;scale:1;pointer-events:auto}
+    @starting-style {:is([popover]:popover-open,dialog[open]) {opacity:0;scale:.98}}
+  }
+  @media(prefers-reduced-motion:reduce){.drawerEdge::before{animation:none}.rail,.rail :is(nav,aside),#noteArea {transition:none!important}}
+}
+@media print {
+  .omitFromPrint {display:none!important}
+  .rail,#overview,#morePanel {display:none!important}
+}

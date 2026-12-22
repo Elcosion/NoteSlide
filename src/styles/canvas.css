@@ -1,0 +1,71 @@
+#insert {display:flex;align-items:center;gap:3px;border-radius:11px;background:#f1f5fb;padding:3px;flex-shrink:0}
+#insert button {padding:6px 10px;font-weight:600;color:#155aab}
+#insert button:hover,#insert #addCard {background:white;box-shadow:0 1px 4px #2342;color:#0071e7}
+#insert #addCard:hover {background:#007aff;color:white}
+#pages {flex:1;align-content:start}
+#pages .multi .mini {outline:2px solid #007aff;outline-offset:2px}
+#stage {outline:none}
+#paperTools label {display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:13px}
+#arrange input[type=number]{max-width:58px}
+#arrange select,#arrange input[type=number]{border:1px solid var(--rule);background:#fafafa;font:inherit;font-size:12px;border-radius:6px;padding:4px;color:inherit}
+#library {width:min(860px,92vw)}
+#cards {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#cards button {display:block;border:1px solid var(--rule);border-radius:12px;padding:8px;text-align:left;font-size:13px}
+#cards svg {width:100%;height:auto;stroke:none;display:block;background:#f0f3f8;border-radius:7px;margin-bottom:6px}
+#cards button:hover {background:#ebf4ff;border-color:#007aff;color:#007aff}
+#quick {position:absolute;display:flex;align-items:center;gap:1px;background:white;padding:4px;box-shadow:0 3px 18px #16346122,0 0 0 1px #1a458616;border-radius:11px;z-index:90;max-width:100%;overflow:auto}
+#quick button {font-size:12px;padding:5px 6px;color:#165997}
+#quick button:nth-child(7){border-left:1px solid #eee;border-radius:0}
+#quick button:last-child {color:#bd4646}
+#quick button:hover {background:#eaf4ff}
+.cropping #quick {visibility:hidden}
+#stage .sheet [data-node] {user-select:none}
+#stage .sheet [data-node]:focus {user-select:text}
+#stage .sheet [data-node] {touch-action:none}
+#deck .slot .photoBar {display:none}
+#deck .slot.focusImage:hover .photoBar {display:flex}
+#deck .slot.cutting .photoBar {display:none}
+#deck .slot.cutting,.cropParent{z-index:9999!important}
+#deck .cropHandle {background:none;border:0;width:var(--crop-hit,18pt);height:var(--crop-hit,18pt);box-shadow:none;filter:drop-shadow(0 0 1pt #0b1428)}
+#deck .cropHandle:before {content:"";position:absolute;inset:0;background:#fff;pointer-events:none}
+#deck .cropHandle:is([data-dir=w],[data-dir=e]):before {inset:0 33%}
+#deck .cropHandle:is([data-dir=n],[data-dir=s]):before {inset:33% 0}
+#deck .cropHandle[data-dir*="n"]:not([data-dir=n]):before,#deck .cropHandle[data-dir*="s"]:not([data-dir=s]):before {clip-path:polygon(0 0,100% 0,100% 32%,32% 32%,32% 100%,0 100%)}
+.cropHandle[data-dir=ne] {transform:translate(-50%,-50%) rotate(90deg)}
+.cropHandle[data-dir=sw] {transform:translate(-50%,-50%) rotate(-90deg)}
+.cropHandle[data-dir=se] {transform:translate(-50%,-50%) rotate(180deg)}
+.emptyPaper {text-align:center;align-content:center;height:100%;color:#a2a9b7;font-size:12pt;pointer-events:none}
+@media screen {
+ body:not(.preview) #deck .overflow {border-bottom:1pt solid #fe9a38}
+ body:not(.preview) #deck .stripe:before {content:"";position:absolute;inset:-4pt}
+}
+#name,#local {display:none}
+#stage .sheet .field[contenteditable] {user-select:text;touch-action:auto}
+#deck .emptyImage {overflow:hidden}
+#deck .card {touch-action:none}
+body:not(.preview) #deck .card {cursor:grab}
+#stage .sheet .slot:focus {outline:none}
+#quick {gap:3px;padding:4px 7px}
+#quick button {padding:5px 7px;font-weight:500}
+#quick [data-add=copy] {border-left:1px solid #eee;border-radius:0}
+.pill,.blockGrip,.ratioTip {position:absolute;z-index:6;transform:translate(-50%,-50%) scale(var(--inverse,1));touch-action:none;user-select:none}
+.pill {display:grid;place-items:center;width:44px;height:16px;cursor:row-resize;--len:36px;--thick:4.5px}
+.pill.inner {--len:26px;--thick:3.5px;width:32px}
+.pill.row {height:44px;width:16px;cursor:col-resize}
+.pill.inner.row {height:32px}
+.pill:after {content:"";background:#c7c7cc;opacity:.7;width:var(--len);height:var(--thick);border-radius:10px;transition:transform .12s,background .12s,opacity .12s}
+.pill.row:after {width:var(--thick);height:var(--len)}
+.pill:is(:hover,.held):after {background:#007aff;opacity:1;transform:scale(1.14)}
+.blockGrip {width:13px;height:19px;cursor:grab;transform:translate(-100%,-50%) scale(var(--inverse,1));transform-origin:right center;border-radius:5px;background:#eff5ff;color:#2678d5;opacity:0;display:grid;place-content:center;line-height:1}
+.blockGrip:before {content:"⠿";font:13px Arial}
+.card:hover .blockGrip,.card.selected .blockGrip {opacity:.85}
+.card .blockGrip:hover {background:#007aff;color:white;opacity:1}
+#deck.moving .blockGrip,#deck.moving .photoBar,.cropping .pill,.cropping .blockGrip,#deck.moving + #quick {display:none}
+.dockPreview {z-index:15;background:#007aff20;box-shadow:inset 0 0 0 2pt #007aff;border-radius:12pt;display:grid;place-content:center;color:#0054b8;font:600 13pt "Microsoft YaHei";pointer-events:none}
+.ratioTip {transform:scale(var(--inverse,1)) translate(14px,-120%);transform-origin:left top;pointer-events:none;padding:6px 9px;background:#1d1d1fcc;color:white;font:12px Arial;border-radius:8px;white-space:nowrap}
+@media screen {
+ body:not(.preview) #deck .blockSelected:not(:focus) {outline:1.3pt solid #6aafff;outline-offset:1pt}
+ #deck .card .field {overflow-wrap:anywhere}
+}
+@media screen and (max-width:925px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print {.sheet{overflow:hidden}}

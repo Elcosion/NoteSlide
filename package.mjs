@@ -1,0 +1,38 @@
+import {brand} from './tools/pe.mjs';
+import {desktop} from './build.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+const {unzipSync}=createRequire(import.meta.url)('./src/vendor/fflate.js');
+const dest='release/NoteSlide-win32-x64/';
+const app=dest+'resources/app/';
+const raw=fs.readFileSync('resources/runtime/electron.zip');
+const sha='995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
+if(createHash('sha256').update(raw).digest('hex')!==sha) throw Error('Unexpected Electron 45.8.2 binary');
+const target=name=>dest+(name==='electron.exe'?'NoteSlide.exe':name);
+const files=unzipSync(raw,{filter:f=>!f.name.endsWith('/')&&f.name!=='resources/default_app.asar'&&
+  (f.name==='electron.exe'||!fs.existsSync(target(f.name))||fs.statSync(target(f.name)).size!==f.originalSize||process.argv.includes('--refresh'))});
+for(const [name,data] of Object.entries(files)){
+  fs.mkdirSync(path.dirname(target(name)),{recursive:true});
+  if(name!=='electron.exe')fs.writeFileSync(target(name),data);
+}
+fs.mkdirSync(app,{recursive:true});
+for(const name of fs.readdirSync('electron').filter(name=>name.endsWith('.js')||name==='package.json')) fs.copyFileSync('electron/'+name,app+name);
+desktop(app);
+for(const ext of ['png','ico'])fs.copyFileSync('dist/NoteSlide.'+ext,app+'NoteSlide.'+ext);
+fs.copyFileSync('dist/NoteSlide.ico',app+'assets/app.ico');
+fs.copyFileSync('dist/doc.ico',app+'assets/doc.ico');
+brand(dest+'NoteSlide.exe',files['electron.exe'],app+'assets/app.ico');
+fs.copyFileSync('resources/fonts/Math-OFL.txt',dest+'NotoSansMath-OFL.txt');
+fs.copyFileSync('resources/fonts/OFL.txt',dest+'NotoSansSC-OFL.txt');
+fs.copyFileSync('resources/fonts/Greek-OFL.txt',dest+'NotoSans-Greek-OFL.txt');
+for(const font of ['NotoSerifSC','NotoSerif','Inter','JetBrainsMono']){
+  const license=font+'-OFL.txt';
+  fs.copyFileSync('resources/fonts/'+license,dest+license);
+}
+for(const where of [dest,'dist/']){
+  fs.copyFileSync('src/vendor/LICENSE',where+'KaTeX-LICENSE.txt');
+  fs.copyFileSync('src/vendor/fflate-LICENSE.txt',where+'fflate-LICENSE.txt');
+}
+console.log(dest+'NoteSlide.exe');

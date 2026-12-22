@@ -1,0 +1,207 @@
+'use strict';
+function createArchive(currentProject,flush){
+  const types={'image/png':'png','image/jpeg':'jpg','image/svg+xml':'svg','image/webp':'webp'};
+  const limit=256*1024*1024, entries=4096;
+  const idOK=x=>typeof x==='string'&&/^[\w-]{1,128}$/.test(x)&&!(x in Object.prototype);
+  const hex=x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x);
+  function check(ok,msg='工程结构或数据无效'){if(!ok) throw Error(msg)}
+  function bytes(src){return Uint8Array.fromBase64(src.slice(src.indexOf(',')+1))}
+  function state(source=currentProject()){
+    const {assets,...rest}=source;
+    const result={...structuredClone(rest),assets:{}}, files=/** @type {Record<string,Uint8Array>} */ ({}), seen=new Map();
+    let total=0;
+    const refs=result.slides.flatMap(allCards);
+    const logo={imageAssetId:result.logo?.assetId};
+    if(logo.imageAssetId)refs.push(logo);
+    for(const card of refs){
+        const a=assets[card.imageAssetId];
+        if(!a) continue;
+        const src=storage.source(a);
+        const key=src.slice(src.indexOf(',')+1);
+        if(seen.has(key)){card.imageAssetId=seen.get(key);continue}
+        seen.set(key,a.id);
+        const path='assets/'+a.id+'.'+types[a.mimeType];
+        result.assets[a.id]={...a,src:path};
+        files[path]=bytes(src);
+        total+=files[path].length;
+    }
+    if(logo.imageAssetId)result.logo.assetId=logo.imageAssetId;
+    check(total<limit,'工程图片超过 256 MiB，请拆分文稿。');
+    return {doc:result,files};
+  }
+  function pack(source){
+    if(!source||source===currentProject())flush();
+    const {doc,files}=state(source);
+    const meta={formatVersion:1,appVersion:'3.0.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
+    files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
+    validate(doc);
+    for(const s of doc.slides)Bento.compact(s);
+    files['project.json']=fflate.strToU8(JSON.stringify(doc));
+    check(Object.keys(files).length<=entries,'工程包最多支持 4094 张不同图片');
+    check(Object.values(files).reduce((s,f)=>s+f.length,0)+Object.keys(files).length*400+22<=limit,'工程包超过 256 MiB');
+    return fflate.zipSync(files,{level:0});
+  }
+  // Only the three documented entry forms are accepted. Files never reach a disk path.
+  const table=Array.from({length:256},(_,n)=>{
+    for(let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n;
+  });
+  function crc32(data){
+    let n=-1;
+    for(const b of data) n=table[(n^b)&255]^(n>>>8);
+    return (~n)>>>0;
+  }
+  function unzip(raw){
+    let total=0;
+    const names=new Set();
+    const files=fflate.unzipSync(raw,{filter(f){
+      check(/^(manifest\.json|project\.json|assets\/(?:[\w-]{1,128}\.(?:png|jpe?g|webp|svg))?)$/.test(f.name)&&!names.has(f.name),'工程包目录异常');
+      names.add(f.name);
+      total+=f.originalSize;
+      check(names.size<=entries&&total<=limit,'工程包过大');
+      return true;
+    }});
+    const view=new DataView(raw.buffer,raw.byteOffset,raw.length);
+    let end=raw.length-22;
+    while(end>=0 && view.getUint32(end,true)!==0x06054b50) end--;
+    check(end>=0 && view.getUint16(end+10,true)===names.size,'ZIP 目录损坏');
+    let pos=view.getUint32(end+16,true);
+    for(const name of names){
+      const f=files[name];
+      check(view.getUint32(pos,true)===0x02014b50 && f.length===view.getUint32(pos+24,true)&&crc32(f)===view.getUint32(pos+16,true),'工程包校验失败');
+      pos+=46+view.getUint16(pos+28,true)+view.getUint16(pos+30,true)+view.getUint16(pos+32,true);
+    }
+    check(files['manifest.json']&&files['project.json'],'工程缺少清单或文稿');
+    return files;
+  }
+  function validBox(r){
+    check(r&&[r.x,r.y,r.w,r.h].every(n=>Number.isFinite(n)&&Math.abs(n)<1e6)&&r.w>0&&r.h>0,'无效画框');
+  }
+  function validFormula(n){
+    check(typeof n.latex==='string');
+    renderMath(document.createElement('span'),n.latex,n.displayMode);
+  }
+  function validText(d){
+    check(d&&Array.isArray(d.blocks)&&d.blocks.length && (d.autoFontSize==null||typeof d.autoFontSize==='boolean') && (d.fontSizePt==null||Number.isFinite(d.fontSizePt)&&d.fontSizePt>0&&d.fontSizePt<=1000));
+    for(const b of d.blocks){
+      check(Array.isArray(b.runs));
+      for(const r of b.runs){
+        if(r.type==='math') validFormula(r);
+        else check(r.type==='text'&&typeof r.text==='string');
+      }
+    }
+  }
+  function validImage(c){
+    check(!c.imageAssetId||idOK(c.imageAssetId));
+    if(c.annotations)check(validAnnotations(c.annotations),'图片标注数据无效');
+    if(c.imageCrop){
+      const {left,right,top,bottom}=c.imageCrop;
+      check([left,right,top,bottom].every(v=>Number.isFinite(v)&&v>=0&&v<=.9)&&
+        left+right<=.900000001&&top+bottom<=.900000001,'裁切区域无效');
+    }
+    const t=c.imageTransform;
+    if(t) check([t.zoom,t.offsetX,t.offsetY].every(Number.isFinite)&&t.zoom>=.7&&t.zoom<=1.6);
+  }
+  function validAccent(c){
+    check(Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&(!c.customColor||hex(c.customColor)));
+  }
+  function validateNode(n,top,unique){
+    unique(n.id);
+    validBox(n.rect);
+    if(top) check(Number.isFinite(n.zIndex));
+    if(n.locked!=null) check(typeof n.locked==='boolean');
+    if(n.type==='image') return validImage(n);
+    if(n.type==='table')return check(!top&&validTable(n,validText),'表格数据无效');
+    if(n.type==='math') return validFormula(n);
+    if(n.type==='text'){
+      check(!n.cls||['eyebrow','headline','top'].includes(n.cls));
+      check(Number.isFinite(n.defaultFontSizePt)&&n.defaultFontSizePt>0&&n.defaultFontSizePt<=1000);
+      return validText(n.doc);
+    }
+    check(top&&n.type==='card'&&Array.isArray(n.blocks));
+    check(!n.cls||['summary','wideNote','conclusion'].includes(n.cls));
+    const style=n.style;
+    check(style&&hex(style.fill)&&hex(style.borderColor)&&[style.borderWidthPt,style.radiusPt].every(Number.isFinite));
+    if(n.accent){
+      validAccent(n.accent);
+      validBox(n.accent.rect);
+      check(['h','v'].includes(n.accent.orientation));
+    }
+    for(const b of n.blocks) validateNode(b,false,unique);
+  }
+  function validate(doc){
+    const ids=new Set();
+    function unique(id){check(idOK(id)&&!ids.has(id));ids.add(id)}
+    check([2,3,4].includes(doc.schemaVersion)&&typeof doc.meta.title==='string'&&typeof doc.meta.meetingAndDate==='string');
+    check(Array.isArray(doc.theme.palette)&&doc.theme.palette.length===6&&doc.theme.palette.every(hex));
+    check(Array.isArray(doc.slides)&&doc.slides.length&&doc.assets&&typeof doc.assets==='object'&&!Array.isArray(doc.assets));
+    if(doc.typography){
+      check(['sans','serif','kai','fangsong','round'].includes(doc.typography.cjkFont));
+      check(['sans','serif','mono','calibri','georgia'].includes(doc.typography.latinFont));
+    }
+    if(doc.progressBar){
+      validAccent(doc.progressBar);
+      check(['top','bottom'].includes(doc.progressBar.position)&&typeof doc.progressBar.enabled==='boolean');
+    }
+    if(doc.logo){
+      const l=doc.logo;
+      check(!l.assetId||idOK(l.assetId));
+      validBox(l.rect);
+      check(Number.isFinite(l.opacity)&&l.opacity>=.2&&l.opacity<=1);
+    }
+    const f=doc.footer;
+    check(f.align==null||['left','center','right'].includes(f.align));
+    check(typeof f.text==='string'&&['number','number-total'].includes(f.pageNumberFormat)&&
+      [f.showFooterText,f.showPageNumber,f.hideOnCover].every(x=>typeof x==='boolean'));
+    for(const s of doc.slides){
+      unique(s.id);
+      check(s.isBackup==null||typeof s.isBackup==='boolean');
+      check((s.notes==null||typeof s.notes==='string')&&(s.hideFooter==null||typeof s.hideFooter==='boolean'));
+      if(doc.schemaVersion>=3){
+        if(s.thankAccent)validAccent(s.thankAccent);
+        if(s.sectionAccent)validAccent(s.sectionAccent);
+        if(s.headerConfig?.heightPt!=null)check(Number.isFinite(s.headerConfig.heightPt));
+        check(Array.isArray(s.elements)&&(!s.stash||Array.isArray(s.stash)));
+        check(s.sourceTemplate==null||typeof s.sourceTemplate==='string');
+        check(s.backgroundColor==null||hex(s.backgroundColor));
+        for(const node of allElements(s)) validateNode(node,true,unique);
+        continue;
+      }
+      validateLegacySlide(s,{check,unique,validAccent,validImage,validText});
+    }
+  }
+  async function restore(data,files){
+    const doc=migrate(data,validate);
+    validate(doc);
+    await Promise.all(Object.entries(doc.assets).map(async([id,a])=>{
+      check(idOK(id)&&a.id===id&&Object.hasOwn(types,a.mimeType)&&typeof a.src==='string');
+      let src;
+      if(files){
+        check(/^assets\/[\w-]+\.(?:png|jpe?g|webp|svg)$/.test(a.src));
+        const f=files[a.src];
+        if(f) src=f instanceof Uint8Array?'data:'+a.mimeType+';base64,'+f.toBase64():await asDataURL(new Blob([f],{type:a.mimeType}));
+      }else if(a.src.startsWith('data:'+a.mimeType+';base64,')) src=a.src;
+      else if(sample.assets[id]?.filename===a.filename && a.src==='assets/'+a.filename) src=sample.assets[id].src;
+      if(!src){delete doc.assets[id];return}
+      // Read intrinsic dimensions on load. Defer full pixel decoding until display.
+      const img=new Image();
+      const ok=await new Promise(resolve=>{
+        img.onload=()=>resolve(true);
+        img.onerror=()=>resolve(false);
+        img.src=src;
+      });
+      if(!ok){delete doc.assets[id];return}
+      Object.assign(a,{src,width:img.naturalWidth,height:img.naturalHeight});
+    }));
+    return {doc};
+  }
+  async function open(raw){
+    check(raw.length<=limit,'工程超过 256 MiB');
+    const parse=data=>JSON.parse(new TextDecoder().decode(data));
+    if(raw[0]!==80) return restore(parse(raw));
+    const files=unzip(raw), meta=parse(files['manifest.json']), doc=parse(files['project.json']);
+    check(meta.formatVersion===1&&meta.schemaVersion===doc.schemaVersion&&meta.slideCount===doc.slides.length,'清单与工程不符');
+    return restore(doc,files);
+  }
+  return {pack,open,state,restore,validate};
+}

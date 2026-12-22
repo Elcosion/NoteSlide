@@ -1,0 +1,80 @@
+.sheet {position:relative;width:960pt;height:540pt;background:white;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#1d1d1f;line-height:1.3}
+.sheet [data-box] {position:absolute}
+.card {background:white;border-radius:17pt;box-shadow:inset 0 0 0 .5pt #ebebed,0 2.7pt 9.8pt rgba(32,32,32,.095)}
+.conclusion {border-radius:13pt}
+.stripe {border-radius:999pt}
+.slot {border-radius:5pt}
+.slot img {width:100%;height:100%;display:block;object-fit:contain;object-position:center;pointer-events:none}
+.field {white-space:pre-wrap;overflow-wrap:anywhere;align-content:safe center;outline:none;outline-offset:2pt}
+.field.top {align-content:start;line-height:1.36}
+.field.headline {line-height:1.13}
+.eyebrow {letter-spacing:.55pt}
+.field :is(sup,sub) {font-size:max(.72em,11pt);line-height:0}
+.badge {display:none}
+@media screen {
+  #deck>.sheet:nth-child(-n+16){will-change:opacity}
+  /* Inert already excludes inactive pages from hit testing and focus. */
+  #deck>.sheet:not(.active){opacity:0}
+  body:not(.preview) #deck .card {cursor:pointer}
+  body:not(.preview) #deck .card:hover {outline:1pt solid #99caff}
+  body:not(.preview) #deck .card.selected {outline:1.5pt solid #2686ed;outline-offset:2pt}
+  body:not(.preview) #deck .field {cursor:text}
+  body:not(.preview) #deck .field:hover {outline:1pt dashed #9dc9fa}
+  body:not(.preview) #deck .field:focus {outline:1pt solid #4097fc}
+  body:not(.preview) #deck .field.blank:not(:focus):before {position:absolute;content:attr(data-placeholder);color:#999;pointer-events:none;font-weight:400}
+  body:not(.preview) #deck .slot:is(:hover,:focus,.drag) {outline:1.5pt dashed var(--blue);background:#eaf3ff}
+
+  body:not(.preview) #deck .overflow {overflow:auto;scrollbar-width:thin;box-shadow:0 0 0 1pt #ffaf4d}
+  body:not(.preview) #deck .badge {display:block;position:absolute;z-index:1;right:-4pt;top:-6pt;background:#a85206;color:white;font:bold 13pt Arial;padding:0;border-radius:50%;width:20pt;height:20pt;box-shadow:0 0 0 2pt white}
+  body:not(.preview) #deck .sheet>.badge {right:7pt;top:7pt}
+}
+@page {size:960pt 540pt;margin:0}
+@media print {
+  html,body,main,#workspace,#viewport,#stage,#deck {
+    display:block!important;position:static;width:960pt!important;height:auto!important;
+    margin:0;padding:0;transform:none!important;translate:none!important;background:white;box-shadow:none;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact
+  }
+  body>svg,header,nav,aside,#tools,#bottom,.badge,.editOnly,dialog,#symbols {display:none!important}
+  .sheet {break-inside:avoid;break-after:page}
+  .sheet:last-child {break-after:auto}
+  .sheet * {outline:none!important;caret-color:transparent}
+}
+
+
+.field .accent {color:var(--accent)}
+.field {counter-reset:line}
+.field[data-list=bullet]>.para,.field[data-list=number]>.para {padding-left:1.4em;text-indent:-1.4em;counter-increment:line}
+.field[data-list=bullet]>.para:before,.field[data-list=number]>.para:before {display:inline-block;width:1.4em;text-indent:0;text-align:left;content:"•"}
+.field[data-list=number]>.para:before {content:counter(line) "."}
+.field .math {white-space:nowrap;display:inline-block;cursor:pointer;text-indent:0}
+.field .math[data-display=true] {display:inline-block;width:100%;vertical-align:middle;text-align:center}
+.field.blank>.para:before {display:none!important}
+.field .math .katex-display {margin:.12em 0}
+.field .math .katex {font-size:1.06em}
+.field .math * {pointer-events:none}
+.picture {height:100%;width:100%;overflow:hidden}
+.preview .editOnly {display:none!important}
+@media screen {
+  #deck .slot {cursor:pointer}
+  #deck .slot.enlarged {cursor:grab}
+  #deck .slot.enlarged:active {cursor:grabbing}
+  body:not(.preview) #deck .math:hover {border-radius:4pt;background:#eaf3ff;outline:1pt solid #9ecaff}
+  .emptyImage {border:1.4pt dashed #c9d2e2;background:#f7faff;color:#6b7b92;text-align:center;
+    align-content:center;padding:7pt;font-size:12pt;border-radius:6pt;width:100%;height:100%}
+  .photoBar {display:none;position:absolute;z-index:3;bottom:5pt;left:50%;transform:translateX(-50%);align-items:center;
+    padding:3pt;color:white;background:#16181ee0;border-radius:9pt;font-size:10pt;white-space:nowrap;box-shadow:0 2pt 12pt #0002}
+  .photoBar span {padding:0 6pt}
+  .photoBar button {font-size:10pt;padding:4pt}
+  .photoBar button:hover:not(:disabled) {background:#ffffff30}
+  .slot:hover .photoBar,.slot:focus-within .photoBar {display:flex}
+  #deck .field.blank:before {pointer-events:none;inset:0;white-space:nowrap;align-content:center;
+    overflow:hidden;text-overflow:ellipsis;font-size:min(1em,14pt)}
+  #deck .field.top.blank:before {align-content:start}
+}
+
+
+.summary [data-list=bullet]>.para:before {color:#77777a}
+.summary .para+.para {margin-top:.7em}
+.wideNote {border-radius:13pt}
+@media print {#filePanel {display:none!important}}

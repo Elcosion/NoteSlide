@@ -1,0 +1,12 @@
+node_modules/
+output/
+release/
+resources/runtime/
+resources/packaging/*.zip
+dist/*
+!dist/index.html
+*.tmp
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

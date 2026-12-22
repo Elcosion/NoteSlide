@@ -1,0 +1,44 @@
+#tools #textColor span {font-weight:700;border-bottom:3px solid var(--ink,#1d1d1f)}
+#textPalette {inset:auto;padding:16px;width:280px;margin:0;max-height:90vh;border:1px solid #1d1d1f14;border-radius:16px;box-shadow:0 10px 38px #16243a25,0 2px 7px #16243a0a;color:inherit}
+#textPalette h2 {margin:0;font-size:14px}
+#textPalette h3 {margin:10px 0 6px;font-size:12px;color:#676771;font-weight:500}
+.textSwatches {display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.textSwatches button {aspect-ratio:1;border-radius:9px;box-shadow:inset 0 0 0 1px #0001}
+.textSwatches :is([aria-pressed=true],button:hover) {outline:2px solid #1d1d1f;outline-offset:2px}
+#textReset,#textApply,#resetLogo {font-weight:500;color:var(--blue);padding:4px 6px;font-size:12px}
+#textFollow {margin-top:7px;padding:5px 8px;background:#f4f5f8;font-size:12px}
+#textFollow:hover,#textFollow[aria-pressed=true] {color:var(--blue);background:#e8f2ff}
+#textFollow:before {content:'';background:var(--link);width:20px;height:5px;border-radius:9px;box-shadow:inset 0 0 0 1px #0001}
+#textPalette .pick {margin-top:15px}
+#textPicker {padding:0;border:none;width:28px;height:28px;cursor:pointer;background:white}
+#textPicker::-webkit-color-swatch-wrapper {padding:0}
+#textPicker::-webkit-color-swatch {border-radius:6px;border:1px solid #0001}
+#textHex {font:14px Consolas,monospace;border:none;min-width:0;flex:1;padding:2px}
+#textWarning:empty {display:none}
+#logoPanel summary {font-size:14px;font-weight:600;cursor:pointer}
+#logoPanel .actionsRow {margin-top:12px}
+#logoPanel .upload {flex:1;padding:7px}
+#logoSettings {margin-top:12px}
+#logoOpacity {min-width:0;flex:1;margin:0 8px;accent-color:var(--blue)}
+#logoAmount {min-width:34px;font-size:12px}
+#resetLogo {padding:5px 10px;background:#eef5ff;margin-top:12px}
+.pageLogo {position:absolute;z-index:12;touch-action:none}
+.pageLogo img {width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.logoCorner,.logoGuide {display:none}
+@media screen {
+  body:not(.preview,.cropping) #deck .pageLogo {cursor:grab;user-select:none}
+  body:not(.preview,.cropping) #deck .pageLogo:hover {outline:1pt dashed #97c5ff}
+  body:not(.preview,.cropping) #deck .pageLogo.logoActive {outline:1.15pt solid #007aff}
+  body:not(.preview,.cropping) #deck .pageLogo:active {cursor:grabbing}
+  body:not(.preview,.cropping) #deck .logoActive .logoCorner {display:grid;place-items:center;position:absolute;width:18pt;height:18pt;cursor:nwse-resize;touch-action:none}
+  .logoCorner:after {content:'';display:block;border:1.35pt solid #007aff;border-radius:50%;background:white;width:8pt;height:8pt;box-shadow:0 1pt 3pt #00214033}
+  .logoCorner[data-corner^=n] {top:-9pt}
+  .logoCorner[data-corner^=s] {bottom:-9pt}
+  .logoCorner[data-corner$=w] {left:-9pt}
+  .logoCorner[data-corner$=e] {right:-9pt}
+  body:not(.preview,.cropping) #deck .logoActive .logoCorner:is([data-corner=ne],[data-corner=sw]) {cursor:nesw-resize}
+  .logoGuide {position:absolute;pointer-events:none;background:#007aff99;z-index:11}
+  .guide-x {top:0;bottom:0;width:1pt}
+  .guide-y {left:0;right:0;height:1pt}
+  .cropping .pageLogo {pointer-events:none;opacity:.3}
+}

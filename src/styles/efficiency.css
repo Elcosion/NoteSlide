@@ -1,0 +1,35 @@
+@media screen {
+  #workspace {position:relative}
+  #findBar {position:absolute;z-index:240;right:12px;top:50px;width:min(395px,calc(100% - 24px));border-radius:14px;
+    padding:10px 12px;background:#fffffffa;box-shadow:0 10px 36px #14273f20,0 1px 6px #14273f12;border:1px solid #02132c14;
+    font:13px/1.5 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;animation:showFind .12s ease-out}
+  #findBar.below {top:auto;bottom:65px}
+  @keyframes showFind {from{opacity:0;transform:translateY(-3px)}}
+  .findLine {display:flex;align-items:center;gap:4px}
+  .findLine+.findLine {margin-top:8px}
+  #findBar input[type=text] {border:1px solid #d6d9df;padding:6px 8px;background:#f8f9fb;color:#1d1d1f;min-width:55px;flex:1;border-radius:7px}
+  #findBar input[type=text]:focus {outline:none;box-shadow:0 0 0 2px #007aff29;border-color:#007aff;background:white}
+  #findBar button {padding:4px 6px;font-size:16px;height:27px;min-width:24px;line-height:1}
+  #findBar #toggleReplace {font:20px/1 Arial}
+  #toggleReplace[aria-expanded=true]{transform:rotate(90deg)}
+  #findCount {color:#66676e;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #replaceRow {margin-left:28px;gap:6px}
+  #replaceRow button {font-size:12px}
+  #replaceRow button:enabled {background:#eef5ff;color:#006adc}
+  #replaceRow button:enabled:hover {background:#d4e9ff}
+  #replaceRow #replaceAll:enabled {background:#007aff;color:white}
+  .findOptions {margin-left:28px;gap:12px}
+  .findOptions label {margin:0;gap:5px;justify-content:flex-start;font-size:12px;white-space:nowrap;color:#53545c}
+  .findOptions input {accent-color:#007aff;margin:0}
+  #findScope {font-size:12px;color:#767781;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #findExcerpt {margin:7px 0 0 28px;font-size:12px;color:#53545c;overflow-wrap:anywhere}
+  #findExcerpt mark {background:#ffb754;border-radius:2px}
+  ::highlight(ns-match) {background-color:#ffe16ba6}
+  ::highlight(ns-current) {background-color:#ff9f37e0;color:#301710}
+  #findNotesLayer {position:absolute;pointer-events:none;overflow:hidden;color:transparent;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;z-index:2}
+  #findNotesLayer mark {color:transparent;background:#ffe16b8c}
+  #findNotesLayer .here {background:#ff9f37a6}
+  body.paintStyle #deck,body.paintStyle #deck * {cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 1L2 18L7 13L14 12Z' fill='%231d1d1f' stroke='white'/%3E%3Cpath d='M15 6H26V13H15ZM23 13V17H19V23H16V15H21V13' fill='%23007aff' stroke='white' stroke-width='1'/%3E%3C/svg%3E") 2 1,copy!important}
+  #tools #painter[aria-pressed=true] {color:#007aff;background:#e6f2ff;box-shadow:inset 0 0 0 1px #8ec4ff}
+  .paintStyle #quick,.paintStyle .blockGrip,.paintStyle .photoBar,.paintStyle .pill,.paintStyle .tableActions {visibility:hidden!important}
+}

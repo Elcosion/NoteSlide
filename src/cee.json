@@ -1,0 +1,1455 @@
+{
+  "schemaVersion": 2,
+  "meta": {
+    "title": "CEE 径迹与顶点重建",
+    "meetingAndDate": "CEE 合作组会议     ·     2026 年 12 月",
+    "updatedAt": "2026-12-20T00:00:00.000Z"
+  },
+  "theme": {
+    "presetId": "bright",
+    "palette": [
+      "#007AFF",
+      "#00B785",
+      "#FF8A00",
+      "#9252F5",
+      "#FF375F",
+      "#009FCB"
+    ]
+  },
+  "assets": {
+    "cee-2-1": {
+      "id": "cee-2-1",
+      "filename": "image.png",
+      "mimeType": "image/png",
+      "width": 2122,
+      "height": 1686,
+      "src": "assets/image.png"
+    },
+    "cee-4-1": {
+      "id": "cee-4-1",
+      "filename": "image2.png",
+      "mimeType": "image/png",
+      "width": 712,
+      "height": 460,
+      "src": "assets/image2.png"
+    },
+    "cee-4-2": {
+      "id": "cee-4-2",
+      "filename": "image3.png",
+      "mimeType": "image/png",
+      "width": 712,
+      "height": 460,
+      "src": "assets/image3.png"
+    },
+    "cee-4-3": {
+      "id": "cee-4-3",
+      "filename": "image4.png",
+      "mimeType": "image/png",
+      "width": 712,
+      "height": 460,
+      "src": "assets/image4.png"
+    },
+    "cee-4-4": {
+      "id": "cee-4-4",
+      "filename": "image5.png",
+      "mimeType": "image/png",
+      "width": 712,
+      "height": 460,
+      "src": "assets/image5.png"
+    },
+    "cee-5-1": {
+      "id": "cee-5-1",
+      "filename": "image.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 1536,
+      "height": 1024,
+      "src": "assets/image.jpeg"
+    },
+    "cee-6-1": {
+      "id": "cee-6-1",
+      "filename": "image6.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image6.png"
+    },
+    "cee-6-2": {
+      "id": "cee-6-2",
+      "filename": "image7.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image7.png"
+    },
+    "cee-6-3": {
+      "id": "cee-6-3",
+      "filename": "image8.png",
+      "mimeType": "image/png",
+      "width": 988,
+      "height": 336,
+      "src": "assets/image8.png"
+    },
+    "cee-7-1": {
+      "id": "cee-7-1",
+      "filename": "image2.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 619,
+      "height": 453,
+      "src": "assets/image2.jpeg"
+    },
+    "cee-7-2": {
+      "id": "cee-7-2",
+      "filename": "image3.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 1289,
+      "height": 474,
+      "src": "assets/image3.jpeg"
+    },
+    "cee-8-1": {
+      "id": "cee-8-1",
+      "filename": "image4.jpeg",
+      "mimeType": "image/jpeg",
+      "width": 1718,
+      "height": 704,
+      "src": "assets/image4.jpeg"
+    }
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover-minimal",
+      "cards": [],
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "CEE 径迹与顶点重建"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": false
+      },
+      "coverFields": {
+        "eyebrow": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "CEE COLLABORATION MEETING     ·     DECEMBER 2026"
+                }
+              ]
+            }
+          ]
+        },
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "CEE 径迹与顶点重建"
+                }
+              ]
+            }
+          ]
+        },
+        "authors": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "Hao Qiu, Zhi Qin, Zhaolin Chen, Ze Song, Yaping Wang, Zequn Sun, Aiqiang Guo"
+                }
+              ]
+            }
+          ]
+        },
+        "affiliation": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "IMP, THU & CCNU"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-2",
+      "layout": "side-figure-notes",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "CEE 的径迹探测器"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": true,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "中央区的 TPC 和前向的 MWDC 共同记录带电粒子的径迹。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 3,
+        "mirror": true,
+        "columnWeights": [
+          500,
+          366.5
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-2-0",
+          "slot": 1,
+          "imageAssetId": "cee-2-1",
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "CEE 事例显示"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-2-1",
+          "slot": 0,
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "中央区     TPC + iTOF"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "30° 至 110°，位于二极磁铁内"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "TPC 根据读出垫的位置和电子漂移时间确定三维击中点。带电粒子在磁场中的径迹曲率可用于测量动量。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-2-2",
+          "slot": 2,
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "前向区     MWDC + eTOF"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "5° 至 30°，下游设有三站漂移室"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "每站有 6 层信号丝，三站共 18 层，约有 3,200 个读出通道。不同方向的丝层提供互补的位置测量。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footerNote": {
+        "id": "note-2",
+        "slot": 3,
+        "visible": true,
+        "metric": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "粒子鉴别"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结合能量损失和飞行时间，可以区分不同种类的带电粒子。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-3",
+      "layout": "four-metrics",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "径迹重建的性能目标"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": true,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "以下指标为探测器的设计要求。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 4
+      },
+      "cards": [
+        {
+          "id": "card-3-0",
+          "slot": 0,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "动量分辨率"
+                  }
+                ]
+              }
+            ]
+          },
+          "metric": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "5%"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "由磁场中的径迹曲率测量动量。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-3-1",
+          "slot": 1,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "径迹重建效率"
+                  }
+                ]
+              }
+            ]
+          },
+          "metric": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "> 90%"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "目标是重建出九成以上的径迹。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-3-2",
+          "slot": 2,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "双径迹分辨能力"
+                  }
+                ]
+              }
+            ]
+          },
+          "metric": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "< 3 cm"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "相邻两条径迹的最小可分辨间距。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-3-3",
+          "slot": 3,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "联合重建残差"
+                  }
+                ]
+              }
+            ]
+          },
+          "metric": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "< 300 μm"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "适用于 TPC 与 MWDC 的联合径迹。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cee-4",
+      "layout": "three-column-cards",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "从击中点到完整径迹"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": true,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "元胞自动机（CA）生成种子，卡尔曼滤波器（KF）拟合径迹，组合卡尔曼滤波器（CKF）合并径迹段。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 4,
+        "columnWeights": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-4-0",
+          "slot": 0,
+          "imageAssetId": "cee-4-1",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "01    CA"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "构建元胞"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "配对不同探测层的击中点，保留满足角度差和位置差要求的组合。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-4-1",
+          "slot": 5,
+          "imageAssetId": "cee-4-2",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "02    CA"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "生成径迹种子"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "连接相容的元胞，保留至少包含 5 个击中点的候选路径。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-4-2",
+          "slot": 1,
+          "imageAssetId": "cee-4-3",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "03    KF"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "拟合候选径迹"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "逐点更新径迹参数和协方差，再按 χ² 比较候选径迹。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-4-3",
+          "slot": 2,
+          "imageAssetId": "cee-4-4",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "04    CKF"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "合并径迹段"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "跨过缺少击中点的区域，将相容的径迹段连接起来。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footerNote": {
+        "id": "note-4",
+        "slot": 3,
+        "visible": true,
+        "metric": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "算法要点"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "同一组起始击中点可以产生多条候选径迹，拟合结果用于筛选。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-5",
+      "layout": "side-figure-notes",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "主顶点重建"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": false,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 4
+      },
+      "cards": [
+        {
+          "id": "card-5-0",
+          "slot": 0,
+          "imageAssetId": "cee-5-1",
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "径迹与顶点的位置关系"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-5-1",
+          "slot": 1,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "拟合目标"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "将多条重建径迹拟合到同一主顶点，确定碰撞发生的位置。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-5-2",
+          "slot": 2,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "拟合方法"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "使用卡尔曼滤波器，根据各条径迹的参数及其误差估计顶点位置。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-5-3",
+          "slot": 3,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "多顶点事例"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "当事例中存在多个顶点时，采用自适应顶点重建方法。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footerNote": {
+        "id": "note-5",
+        "slot": 3,
+        "visible": false,
+        "metric": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        },
+        "body": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-6",
+      "layout": "three-column-cards",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "MWDC 宇宙线刻度"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": true,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "利用约 11 万条宇宙线径迹，分别校准丝的位置和漂移时间，再检查异常击中点对拟合的影响。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 3,
+        "columnWeights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-6-0",
+          "slot": 0,
+          "imageAssetId": "cee-6-1",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "01    几何对齐"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "逐根校准信号丝"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "利用穿过三站漂移室的宇宙线径迹，调整每根信号丝的位置。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-6-1",
+          "slot": 1,
+          "imageAssetId": "cee-6-2",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "02    时间刻度"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "提取漂移时间"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "从波形中提取漂移时间，按入射角修正漂移距离与时间的关系。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-6-2",
+          "slot": 2,
+          "imageAssetId": "cee-6-3",
+          "stepLabel": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "03    稳健拟合"
+                  }
+                ]
+              }
+            ]
+          },
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "剔除异常点后再拟合"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "去掉残差较大的击中点，再调整其余点的权重，减小分布尾部的影响。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footerNote": {
+        "id": "note-6",
+        "slot": 3,
+        "visible": true,
+        "metric": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "> 95%"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "剔除异常点后，击中点和径迹的保留率都超过了 95%。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-7",
+      "layout": "two-figure-compare",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "TPC 与 MWDC 联合寻迹"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": false,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 2,
+        "columnWeights": [
+          1,
+          1
+        ]
+      },
+      "cards": [
+        {
+          "id": "card-7-0",
+          "slot": 0,
+          "imageAssetId": "cee-7-1",
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "探测器几何布局"
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "将 TPC 径迹外推到三站 MWDC。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-7-1",
+          "slot": 2,
+          "imageAssetId": "cee-7-2",
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "击中点的分配"
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "剩余的击中点用于 MWDC 独立寻迹。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footerNote": {
+        "id": "note-7",
+        "slot": 3,
+        "visible": true,
+        "metric": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "联合拟合"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "将选中的 TPC 和 MWDC 测量点放在一起重新拟合，得到最终径迹参数。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cee-8",
+      "layout": "wide-figure-two-notes",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "碳碳碰撞模拟事例的径迹重建"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": false,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 3
+      },
+      "cards": [
+        {
+          "id": "card-8-0",
+          "slot": 3,
+          "imageAssetId": "cee-8-1"
+        },
+        {
+          "id": "card-8-1",
+          "slot": 0,
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "X–Z 投影中，紫色联合径迹穿过三站 MWDC。"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "card-8-2",
+          "slot": 2,
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "Y–Z 投影中，同一条联合径迹向下倾斜。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cee-9",
+      "layout": "summary-split",
+      "header": {
+        "title": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "总结与展望"
+                }
+              ]
+            }
+          ]
+        },
+        "showSubtitle": false,
+        "subtitle": {
+          "blocks": [
+            {
+              "runs": []
+            }
+          ]
+        },
+        "thanks": {
+          "blocks": [
+            {
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "谢谢大家！"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "layoutConfig": {
+        "visibleCount": 2,
+        "showThanks": true
+      },
+      "cards": [
+        {
+          "id": "card-9-0",
+          "slot": 1,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "工作进展"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "TPC 径迹重建效率约为 94%，在大部分动量范围内，动量分辨率优于 5%。"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "MWDC 在低多重数事例中使用 CKF，在高多重数事例中使用图神经网络。"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "已完成 TPC 与 MWDC 联合寻迹算法。"
+                  }
+                ]
+              }
+            ],
+            "listType": "bullet"
+          }
+        },
+        {
+          "id": "card-9-1",
+          "slot": 2,
+          "title": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "待解决的问题"
+                  }
+                ]
+              }
+            ]
+          },
+          "body": {
+            "blocks": [
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "联合径迹的空间分辨率仍受探测器对齐偏差和多重散射影响。"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "利用激光数据改进 TPC 电场畸变校正。"
+                  }
+                ]
+              },
+              {
+                "runs": [
+                  {
+                    "type": "text",
+                    "text": "提高高多重数事例的重建效率和处理速度。"
+                  }
+                ]
+              }
+            ],
+            "listType": "bullet"
+          }
+        }
+      ]
+    }
+  ]
+}

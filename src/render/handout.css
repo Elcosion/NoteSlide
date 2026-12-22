@@ -1,0 +1,18 @@
+.handout{position:absolute;left:-20000px;top:0;background:white;color:#202126;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+.handout .paperA4 {width:595pt;min-height:841pt;box-sizing:border-box;padding:23pt 30pt 17pt;break-after:page}
+.handout .paperA4:last-child{break-after:auto}
+.handout .paperA4>article{height:400pt;box-sizing:border-box;break-inside:avoid}
+.handout .paperA4>article>.caption{font-size:10.5pt;font-weight:700;line-height:19pt;margin-bottom:4pt;color:#44464c}
+.handoutFrame{position:relative;width:534pt;height:300.375pt;outline:.6pt solid #d5d6da;overflow:hidden}
+.handoutFrame .sheet{transform-origin:0 0;transform:scale(.55625);break-after:auto!important;break-inside:auto}
+.handoutText{margin-top:8pt;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11pt;line-height:15pt;height:60pt}
+.handout .noNotes{color:#97989d}
+.handout .paperA4>article.longHandout,.handout .longNotes{height:auto;break-inside:auto}
+.handout .flowNotes{min-height:0}
+@media print{
+  body.printingNotes> :not(.handout){display:none!important}
+  html:has(body.printingNotes),body.printingNotes{width:auto!important}
+  .handout{position:static}
+  /* Layout at the final width to avoid Chromium shrinking the entire printed sheet. */
+  .handoutFrame .sheet{zoom:.55625;transform:none!important}
+}
