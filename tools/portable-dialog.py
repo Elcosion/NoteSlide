@@ -4,7 +4,7 @@ from ctypes.wintypes import HWND, LPARAM, DWORD, BOOL
 from pathlib import Path
 import sys, time
 pid, out = int(sys.argv[1]), Path(sys.argv[2]).resolve()
-root = Path('output/v3.1').resolve()
+root = Path('output/v3.2').resolve()
 assert root in out.parents and out.suffix in ('.noteslide', '.nstpl', '.pdf') and not out.exists()
 user = windll.user32
 EnumProc = WINFUNCTYPE(BOOL, HWND, LPARAM)

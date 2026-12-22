@@ -37,7 +37,7 @@ function check(page) {
     const over = !el.classList.contains('blank') &&
       (el.scrollHeight > el.clientHeight+1 || el.scrollWidth > el.clientWidth+1);
     el.classList.toggle('overflow',over);
-    if(el.binding && !el.classList.contains('blank') && parseFloat(el.style.fontSize)<11) warn(el,'字号低于 11 pt，投影时可能不易看清。');
+    if(el.binding && el.dataset.key!=='citation' && !el.classList.contains('blank') && parseFloat(el.style.fontSize)<11) warn(el,'字号低于 11 pt，投影时可能不易看清。');
     if (over) warn(el,el.getAttribute('aria-label')+'超出安全区，请精简文字。');
   }
   for(const el of page.querySelectorAll('[data-node]')){
@@ -110,7 +110,15 @@ function go(index,selectedId){
   }
   const label=(layouts[slide().sourceTemplate]||'满铺页')+' ▾';
   if($('layout').textContent!==label)$('layout').textContent=label;
-  workspaceSync();
+  const switching=last!==index&&pages[last]?.isConnected&&!selectedId&&!picked.length;
+  if(switching){
+    syncNotes();
+    pendingInspector=true;
+    if(pageAccent(slide())||pageAccent(project.slides[last]))pendingAccent=true;
+  }else{
+    pendingInspector=pendingAccent=false;
+    workspaceSync();
+  }
   if(last===index||!pages[last]?.isConnected||project.logo?.enabled||$('logoPanel').querySelector('details')?.open)syncLogo();
   else $('hideLogo').checked=!!slide().hideLogo;
   if($('addCard').disabled!==fixedPage(slide()))$('addCard').disabled=fixedPage(slide());
@@ -123,12 +131,13 @@ function go(index,selectedId){
   clearPageSet();
   const found=selectedId&&allCards(slide()).find(n=>n.id===selectedId);
   if(found&&nodeEl(found))select(found);
-  else if(last===index||picked.length||!pages[last]||pageAccent(slide())||pageAccent(project.slides[last]))choose([]);
+  else if(!switching)choose([]);
   if(!$('issues').hidden)$('issues').hidden=true;
   const shown=pages[index];
   clearTimeout(scrollTimer);
   scrollTimer=setTimeout(()=>{
     if(current!==index||shown!==pages[index]) return;
+    flushInspector();
     if(!preview){
       const b=thumbs[index].closest('.thumb'),list=$('pages');
       const rect=b.getBoundingClientRect(),bounds=list.getBoundingClientRect();
@@ -213,6 +222,7 @@ function init(){
   bindTools();
   bindMath();
   bindColors();
+  bindSurfaces();
   bindMedia();
   bindCanvas();
   bindWorkspace();

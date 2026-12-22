@@ -7,6 +7,7 @@ function cleanSheet(index){
   AutoFit.flush(original);
   const page=original.cloneNode(true);
   page.className='sheet active';
+  page.classList.toggle('priorSurface',!project.theme.surface);
   page.removeAttribute('aria-hidden');
   page.removeAttribute('inert');
   page.style.removeProperty('content-visibility');
@@ -62,8 +63,26 @@ const Present=(()=>{
       show.backup.forEach(i=>item(label(i)+' · '+slideTitle(project.slides[i]),String(i)));
     }
   }
+  function animatePage(outgoing,delta){
+    const mode=project.transition;
+    if(!outgoing||!delta||!['fade','push'].includes(mode)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const stage=$('showCurrent'),incoming=requireValue(stage.firstElementChild);
+    const timing={duration:190,easing:'cubic-bezier(0.22, 1, 0.36, 1)'};
+    // Fade the old opaque sheet above the new one to crossfade without
+    // exposing the black stage. Keep the first child as the input target.
+    outgoing.inert=true;
+    stage.append(outgoing);
+    const fade=outgoing.animate([{opacity:1},{opacity:0}],timing);
+    fade.onfinish=fade.oncancel=()=>outgoing.remove();
+    if(mode==='push'){
+      const offset=24*Math.sign(delta);
+      incoming.animate([{translate:-offset+'px'},{translate:'0px'}],timing);
+    }
+  }
   function render(){
-    $('showCurrent').replaceChildren(cleanSheet(show.index));
+    const stage=$('showCurrent'),outgoing=stage.firstElementChild;
+    const delta=show.index-Number(stage.dataset.index);
+    stage.replaceChildren(cleanSheet(show.index));
     show.reveals=Reveal.steps(project.slides[show.index]);
     updateReveal();
     fitSheet($('showCurrent'));
@@ -80,6 +99,7 @@ const Present=(()=>{
     $('presentBack').disabled=neighbour(-1)==null&&!show.step;
     $('showDigits').textContent='';
     renderZoom();
+    animatePage(outgoing,delta);
   }
   function hint(text,ms=800){
     clearTimeout(hintTimer);
@@ -202,8 +222,8 @@ const Present=(()=>{
     const {d,shape}=InkStroke.render(line.points,show.inkHeight,line.threshold,line.snap);
     path.setAttribute('d',d);
     if(start)path.dataset.origin=[line.points[0][0]*960,line.points[0][1]*show.inkHeight].join(' ');
-    if(!start&&shape!=='free'&&path.dataset.shape!==shape)
-      path.animate([{transform:'scale(.985)',opacity:.82},{transform:'scale(1.012)'},{transform:'none',opacity:1}],{duration:210,easing:'ease-out'});
+    if(!start&&shape!=='free'&&path.dataset.shape!==shape&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      path.animate([{transform:'scale(.985)',opacity:.82},{transform:'scale(1.012)'},{transform:'none',opacity:1}],{duration:190,easing:'ease-out'});
     path.dataset.shape=shape;
   }
   function paintInk(stroke){
@@ -225,7 +245,7 @@ const Present=(()=>{
     if(dual())host.screen('state',{stroke});
   }
   function updateReveal(){
-    Reveal.show($('showCurrent'),show.reveals[show.step-1]||0);
+    Reveal.show($('showCurrent').firstElementChild,show.reveals[show.step-1]||0);
     $('presentBack').disabled=neighbour(-1)==null&&!show.step;
   }
   function slideTo(index,back=false){

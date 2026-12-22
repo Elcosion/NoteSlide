@@ -73,5 +73,13 @@ const HeightFit=(()=>{
     });
     return dirty;
   }
-  return {solve,envelope};
+  // Share the least available space so fields in the same row line up,
+  // even when only one member wraps. Dimensions use logical points.
+  function align(slots,mode='auto'){
+    if(!slots.length||mode==='top')return 0;
+    if(mode==='auto'&&slots.some(s=>s.content>=.72*s.height))return 0;
+    const spare=Math.min(...slots.map(s=>Math.max(0,s.height-s.content)));
+    return spare*(mode==='middle'?.5:mode==='bottom'?1:.45);
+  }
+  return {solve,envelope,align};
 })();

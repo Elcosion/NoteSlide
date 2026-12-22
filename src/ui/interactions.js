@@ -186,6 +186,7 @@ function bindSmartMenu(){
     }else{
       if(!picked.includes(card)||owner)select(card);
       const cards=cardTargets();
+      item('menuTint',card.tinted?'取消微底色强调':'微底色强调',()=>setTint(!card.tinted,cards));
       item('menuCopy','复制便签',()=>{select(card);addBlock('copy')});
       item('copyCardPNG','复制此便签为高清 PNG（剪贴板）',()=>PNGExport.copy(card));
       const dots=element(menu,'div');

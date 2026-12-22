@@ -21,11 +21,13 @@ interface ControlMap {
   'open': HTMLElementTagNameMap['button'];
   'importPages': HTMLElementTagNameMap['button'];
   'saveAs': HTMLElementTagNameMap['button'];
+  'masters': HTMLElementTagNameMap['button'];
   'templateSave': HTMLElementTagNameMap['button'];
   'templateNew': HTMLElementTagNameMap['button'];
   'autoSave': HTMLElementTagNameMap['button'];
   'tutorial': HTMLElementTagNameMap['button'];
   'batchPNG': HTMLElementTagNameMap['button'];
+  'trimDeck': HTMLElementTagNameMap['button'];
   'handout': HTMLElementTagNameMap['button'];
   'styleSave': HTMLElementTagNameMap['button'];
   'styleReset': HTMLElementTagNameMap['button'];
@@ -66,7 +68,12 @@ interface ControlMap {
   'hideAccents': HTMLElementTagNameMap['input'];
   'revealEnabled': HTMLElementTagNameMap['input'];
   'backup': HTMLElementTagNameMap['input'];
+  'citation': HTMLElementTagNameMap['input'];
+  'transition': HTMLElementTagNameMap['input'];
   'stash': HTMLElementTagNameMap['button'];
+  'verticalAlign': HTMLElementTagNameMap['input'];
+  'highlightRow': HTMLElementTagNameMap['button'];
+  'tinted': HTMLElementTagNameMap['input'];
   'syncCards': HTMLElementTagNameMap['button'];
   'unsyncCards': HTMLElementTagNameMap['button'];
   'stripeOn': HTMLElementTagNameMap['input'];
@@ -122,6 +129,7 @@ interface ControlMap {
   'batch2': HTMLElementTagNameMap['button'];
   'batch3': HTMLElementTagNameMap['button'];
   'versionDialog': HTMLElementTagNameMap['dialog'];
+  'official': HTMLElementTagNameMap['dialog'];
   'toggleReplace': HTMLElementTagNameMap['button'];
   'findQuery': HTMLElementTagNameMap['input'];
   'findCount': HTMLElementTagNameMap['output'];

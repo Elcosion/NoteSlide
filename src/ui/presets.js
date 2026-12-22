@@ -10,7 +10,7 @@ function makeBlock(kind,w,h,x=0,y=0){
     label:({step:'步骤',title:'标题',label:'结论',body:'正文',list:'列表',metric:'指标',caption:'图注'})[kind],
     defaultFontSizePt:({step:12,title:18,label:17,metric:43,caption:13})[kind]||15,
     bold,color:bold?ink:bodyInk,align:kind==='caption'?'center':'left',
-    verticalAlign:['body','list'].includes(kind)?'top':'middle'};
+    verticalAlign:'auto'};
 }
 function makePaper(i){
   const [w,h]=[[276,330],[360,280],[350,256],[510,255],[288,212],[264,280],[270,178],[370,210],[640,80],[280,190],[380,220]][i];

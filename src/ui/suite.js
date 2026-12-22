@@ -14,9 +14,10 @@ function drawProgress(page,s,doc){
   const bar=box(page,'slideProgress',[0,cfg.position==='bottom'?537.5:0,960,2.5]);
   const fill=element(bar,'div');
   fill.style.width=100*(counted.indexOf(s)+1)/counted.length+'%';
-  fill.style.background=cfg.customColor||doc.theme.palette[cfg.slot];
+  fill.style.background=surfaceAccent(doc.theme,cfg.customColor||doc.theme.palette[cfg.slot]);
 }
 function updateLayoutPanel(){
+  syncSurfaces();
   const s=slide(),fixed=fixedPage(s);
   $('revealEnabled').checked=!!s.revealEnabled;
   $('revealEnabled').disabled=fixed;

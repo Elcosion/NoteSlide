@@ -36,3 +36,34 @@ function newCard(slot,layout){
 }
 const ink='#1D1D1F', bodyInk='#48484A', weak='#717175', labelInk='#616165';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+const masters={
+  'apple-light':{title:'浅色 Bento',canvasBg:'#FFFFFF',cardBg:'#FFFFFF',cardBorderColor:'#EBEBED',
+    cardBorderWidthPt:.5,cardRadiusPt:17,cardShadow:true,inkPrimary:'#1D1D1F',inkSecondary:'#48484A',
+    inkMuted:'#717175',dividerColor:'#E5E5EA',tableHeaderBg:'#F5F5F7'},
+  'dark-keynote':{title:'暗夜 Keynote',canvasBg:'#111113',cardBg:'#1C1C1E',cardBorderColor:'#2C2C2E',
+    cardBorderWidthPt:.75,cardRadiusPt:16,cardShadow:false,inkPrimary:'#F5F5F7',inkSecondary:'#D1D1D6',
+    inkMuted:'#8E8E93',dividerColor:'#38383A',tableHeaderBg:'#252528'},
+  'swiss-paper':{title:'学术纸感',canvasBg:'#FAF9F6',cardBg:'#FFFFFF',cardBorderColor:'#D8D6D0',
+    cardBorderWidthPt:.75,cardRadiusPt:6,cardShadow:false,inkPrimary:'#161618',inkSecondary:'#3A3A3C',
+    inkMuted:'#6E6E73',dividerColor:'#D8D6D0',tableHeaderBg:'#F2F0EA'}
+};
+function surfacePreset(presetId='apple-light'){
+  if(!Object.hasOwn(masters,presetId))throw Error('未知风格母版');
+  const {title,...tokens}=masters[presetId];
+  return {presetId,...tokens};
+}
+function masterFonts(presetId){
+  const key=presetId==='swiss-paper'?'serif':'sans';
+  return {cjkFont:key,latinFont:key};
+}
+function blendHex(base,accent,alpha){
+  const value=(hex,i)=>parseInt(hex.slice(i,i+2),16);
+  return '#'+[1,3,5].map(i=>Math.round((1-alpha)*value(base,i)+alpha*value(accent,i)).toString(16).padStart(2,'0')).join('');
+}
+// Preserve stored colors. Only adapt the displayed color on a dark surface.
+function nightInk(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return hex;
+  const brightness=.2126*parseInt(hex.slice(1,3),16)+.7152*parseInt(hex.slice(3,5),16)+.0722*parseInt(hex.slice(5),16);
+  return brightness<72?blendHex(hex,'#FFFFFF',.72):brightness<145?blendHex(hex,'#FFFFFF',.42):hex;
+}

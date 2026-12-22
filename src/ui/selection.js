@@ -8,9 +8,13 @@ function render(page,s,index,doc=project){
   const a=pageAccent(s);
   if(Bento.accentShown(s,a,doc.theme)){
     const stripe=box(page,'stripe thankLine',s.sectionAccent?[80,232,48,5]:[462,162,36,4.5]);
-    stripe.style.background=a.customColor||palette[a.slot];
+    stripe.style.background=surfaceAccent(doc.theme,a.customColor||palette[a.slot]);
   }
   drawProgress(page,s,doc);
+  if(plain(s.citation).trim()){
+    const el=field(page,s,'citation','本页文献来源',[39.5,480,881,14],9.5,weak,false,'left','citation');
+    el.onblur=()=>{if(page.doc===project&&!plain(s.citation).trim()&&s===slide())queueMicrotask(()=>{if(s===slide()&&el.isConnected)paint(current)})};
+  }
   renderFooter(page,s,index);
   renderLogo(page,s,doc);
   if(doc===project){drawPills(page,gaps);captionControls(s)}
@@ -113,6 +117,8 @@ function stripeTarget(){return pageAccent(slide())||cardTargets()[0]?.accent}
 function syncArrange(){
   const a=stripeTarget();
   $('arrange').hidden=!a;
+  syncBlockPanel();
+  syncTint();
   if(!a)return;
   $('which').textContent=slide().sectionAccent?'章节装饰':slide().thankAccent?'致谢页装饰':'便签彩线';
   $('stripeOn').checked=a.visible;

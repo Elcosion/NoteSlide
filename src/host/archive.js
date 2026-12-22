@@ -33,7 +33,7 @@ function createArchive(currentProject,flush){
     check(kind==='deck'||kind==='template','未知的文件类型');
     if(!source||source===currentProject())flush();
     const {doc,files}=state(source,defer);
-    const meta={formatVersion:1,kind,appVersion:'3.1.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
+    const meta={formatVersion:1,kind,appVersion:'3.2.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
     files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
     validate(doc);
     for(const s of doc.slides)Bento.compact(s);
@@ -114,6 +114,9 @@ function createArchive(currentProject,flush){
     validBox(n.rect,!top&&n.type==='text'&&(n.kind==='caption'||n.label==='图注'));
     if(top) check(Number.isFinite(n.zIndex));
     if(n.locked!=null) check(typeof n.locked==='boolean');
+    if(n.verticalAlign!=null)check(['top','middle','bottom','auto'].includes(n.verticalAlign));
+    if(n.tinted!=null)check(typeof n.tinted==='boolean');
+    if(n.highlightRows!=null)check(n.type==='table'&&Array.isArray(n.highlightRows)&&n.highlightRows.every(i=>Number.isInteger(i)&&i>=0&&i<n.rows.length));
     if(n.type==='image') return validImage(n);
     if(n.type==='table')return check(!top&&validTable(n,validText),'表格数据无效');
     if(n.type==='math') return validFormula(n);
@@ -138,6 +141,16 @@ function createArchive(currentProject,flush){
     const ids=new Set();
     function unique(id){check(idOK(id)&&!ids.has(id));ids.add(id)}
     check([2,3,4].includes(doc.schemaVersion)&&typeof doc.meta.title==='string'&&typeof doc.meta.meetingAndDate==='string');
+    check(doc.transition==null||['none','fade','push'].includes(doc.transition));
+    if(doc.theme.surface){
+      const t=doc.theme.surface;
+      for(const [key,value] of Object.entries(surfacePreset(t.presetId))){
+        if(key==='presetId')check(t[key]===value);
+        else if(typeof value==='string')check(hex(t[key]));
+        else if(typeof value==='number')check(Number.isFinite(t[key])&&t[key]>=0&&t[key]<=100);
+        else check(typeof t[key]==='boolean');
+      }
+    }
     check(doc.theme.hideAllAccents===undefined||typeof doc.theme.hideAllAccents==='boolean');
     check(Array.isArray(doc.theme.palette)&&doc.theme.palette.length===6&&doc.theme.palette.every(hex));
     check(Array.isArray(doc.slides)&&doc.slides.length&&doc.assets&&typeof doc.assets==='object'&&!Array.isArray(doc.assets));
@@ -160,6 +173,7 @@ function createArchive(currentProject,flush){
     check(typeof f.text==='string'&&['number','number-total'].includes(f.pageNumberFormat)&&
       [f.showFooterText,f.showPageNumber,f.hideOnCover].every(x=>typeof x==='boolean'));
     for(const s of doc.slides){
+      if(s.citation!=null)validText(s.citation);
       check(s.revealEnabled===undefined||typeof s.revealEnabled==='boolean');
       check(s.hideAccents===undefined||typeof s.hideAccents==='boolean');
       unique(s.id);

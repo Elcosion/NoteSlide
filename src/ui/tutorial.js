@@ -54,7 +54,7 @@ function lessonGraphic(index){
 
 function tutorialProject(){
   const doc={schemaVersion:4,meta:{title:'快速上手教程',meetingAndDate:''},
-    theme:{presetId:'custom',palette:['#0879ED','#009A91','#625ACB','#0879ED','#D76428','#485269']},
+    theme:{surface:surfacePreset(),presetId:'custom',palette:['#0879ED','#009A91','#625ACB','#0879ED','#D76428','#485269']},
     footer:{text:'NoteSlide   /   快速上手',showFooterText:true,showPageNumber:true,hideOnCover:true,pageNumberFormat:'number-total'},
     slides:/** @type {any[]} */([]),assets:{}};
   const page=(layout,title,subtitle)=>{

@@ -1,25 +1,42 @@
-# NoteSlide 3.1.0
+# NoteSlide 3.2.0
 
-[官网展示站](https://elcosion.github.io/NoteSlide/) · [免安装在线试用](https://elcosion.github.io/NoteSlide/app/) · [下载 v3.1.0](https://github.com/Elcosion/NoteSlide/releases/tag/v3.1.0)
+[官网展示站](https://elcosion.github.io/NoteSlide/) · [免安装在线试用](https://elcosion.github.io/NoteSlide/app/) · [已发布版本](https://github.com/Elcosion/NoteSlide/releases)
 
 离线编辑科研汇报，保存为可携带的 `.noteslide` 工程，放映或导出 16∶9 矢量 PDF、A4 讲义和高清 PNG。首次无参数启动打开五页「快速上手教程」。
 
 ## 直接使用
 
-- **单文件便携版**　只需复制「release/NoteSlide-Portable-3.1.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\3.1.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
-- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-3.1.0-x64.exe」。选择当前用户可写的安装目录，按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
+- **单文件便携版**　只需复制「release/NoteSlide-Portable-3.2.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\3.2.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
+- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-3.2.0-x64.exe」。选择当前用户可写的安装目录，按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
 - **单文件网页版**　在 Chrome 或 Edge 打开「dist/index.html」，无需联网。浏览器会尝试恢复上次暂存的文稿。网页使用本机字体，备份轮换和打开本地目录仅桌面端提供。
 - **打开工程**　按 Ctrl+O 选择 .noteslide 或历史工程 JSON。也可将 .noteslide 拖到便携版图标上，或通过命令行传入带引号的路径。
 
 ~~~powershell
-.\release\NoteSlide-Portable-3.1.0-x64.exe ".\artifacts\v3.1\ai_generated.noteslide"
+.\release\NoteSlide-Portable-3.2.0-x64.exe ".\artifacts\v3.2\dark_keynote_showcase.noteslide"
 ~~~
+
+## 3.2 的母版与演示工具
+
+「文件 → 从官方母版新建」会打开独立的新稿。也可在右栏「风格母版」切换现有文稿，Ctrl+Z 恢复。切换会使用对应的推荐字体，仍可在「全稿字体」改动。
+
+| 母版 | 使用场景 | 模板 |
+|---|---|---|
+| Apple 浅色 Bento | 白底圆角卡片，通用汇报 | [apple-light](ai/templates/apple-light.nstpl) |
+| 暗夜 Keynote | 暗光报告厅、黑底波形图 | [dark-keynote](ai/templates/dark-keynote.nstpl) |
+| 学术纸感 | 暖白细线框和衬线字体，适合理论推导 | [swiss-paper](ai/templates/swiss-paper.nstpl) |
+
+试用[模拟光谱工程](artifacts/v3.2/dark_keynote_showcase.noteslide)，对照[暗夜 PDF](artifacts/v3.2/dark_keynote_showcase.pdf) 与[纸感 PDF](artifacts/v3.2/swiss_paper_showcase.pdf)。
+
+- **文字和表格**　选中内容块，按需要选择自动、顶、中或底。自动模式让稀疏内容略偏上居中，填充率达到 72% 时顶齐，同步组统一对齐。指针靠近表格列缝即可拖宽，双击恢复均分。
+- **强调与引用**　单击单元格后，在表格浮条或右栏点「高亮此行」。右键便签可切换「微底色强调」。在右栏填写「本页文献来源」，再单击画布上的来源文字设置斜体、上标。清空后收回来源占位。
+- **放映**　右栏「翻页动效」可选无、淡入、轻推。画框或箭头后保持按下约 350 ms，笔迹可矫正为圆角框或对称箭头。画箭头时在笔尖向后斜拉一小段。
+- **批量去白边**　在文件菜单或 Ctrl+K 搜索「全稿图片一键自动去白边」。处理正文和备用页的可编辑未裁切位图，跳过已有裁切、锁定图和 SVG，保留原件，Ctrl+Z 一步还原。
 
 ## 从示例试用
 
 单击「文件 → 快速上手教程」随时打开一份新练习稿。第 2 页可拖动同步分隔条，第 3 页可编辑表格和公式。按 Ctrl+S 另存练习稿。菜单与指令面板均已移除旧科研示例。
 
-- **模板**　「文件 → 另存为模板」写入 .nstpl。「从模板新建」或打开模板会生成独立的未命名稿，保留结构与外观，第一次保存需选择文稿路径。[试用科研模板](artifacts/v3.1/ai_template.nstpl)
+- **模板**　「文件 → 另存为模板」写入 .nstpl。「从模板新建」或打开模板会生成独立的未命名稿，保留结构与外观，第一次保存需选择文稿路径。[官方母版目录](ai/templates/)
 - **逐卡显现**　右侧页面布局开启后，点蓝色角标改步序。0 表示初始显示，相同步序同时出现。放映翻页先展示下一组，向左回退。PDF、讲义和 PNG 输出完整内容。
 - **批量操作**　左栏 Ctrl 或 Cmd 增减选择，Shift 连选。右键批量设备用、复制或删除，拖动任意选中页可整组移动。Ctrl+Z 一步撤销。右下角问号、英文 ?、全角 ？或 Shift+/ 可打开快捷键表。
 - **画笔与图注**　红笔根据速度自动调整粗细，画完保持按住约 350 ms 可将近似圈、线和箭头矫正。图注清空失焦后收起，悬停图底或选中图片再点「＋ 图注」。
@@ -32,7 +49,7 @@ Windows x64 使用 Node.js 22，在项目根目录运行。先执行 node packag
 
 ~~~powershell
 node bin/noteslide-cli.mjs schema
-node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template artifacts/v3.1/ai_template.nstpl -o output/talk.noteslide --pdf output/talk.pdf --handout output/talk-notes.pdf --png-dir output/review --scale 2
+node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template ai/templates/apple-light.nstpl -o output/talk.noteslide --pdf output/talk.pdf --handout output/talk-notes.pdf --png-dir output/review --scale 2
 node bin/noteslide-cli.mjs inspect output/talk.noteslide
 node bin/noteslide-cli.mjs check output/talk.noteslide
 node bin/noteslide-cli.mjs render output/talk.noteslide --slides 2,3 --png-dir output/selected --scale 3
@@ -133,28 +150,39 @@ node tools/pe-check.mjs --all
 - `build.mjs` 生成单文件离线网页，内嵌脚本、样式、示例与 KaTeX 字体。只需网页时运行第一条命令。
 - `package.mjs` 自动执行构建，校验 `resources/runtime/electron.zip` 的 SHA-256 后装配应用。`resources/app/` 内有独立的 `index.html`、`app.css`、`app.js`、`fonts/` 与 `assets/`，请勿单独移动入口文件。关闭桌面应用再用 `node package.mjs --refresh` 可重新展开所有运行库文件。
 - 打包直接更新 PE 图标组和版本资源。`tools/pe-check.mjs` 对最终 EXE 提取图标并核对像素。离线工具来源、许可与 `node installer.mjs --test` 的隔离安装范围见 [分发说明](resources/packaging/README.md)。
-- 可选运行 `python tools/extract.py` 从 `docs/references/` 重新生成九页 `src/cee.json` 和 12 张原图。保留的 `src/project.json` 用于验证 v1 迁移。
-- 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会更新 artifacts/v3.1 和 output 下的同名测试结果。测试使用桌面窗口，请串行运行。便携版测试使用独立配置与空目录，自动化仅操作该测试进程的保存框。运行隔离安装验证前需获准使用项目临时文件和独立的 HKCU 测试子键。
+- 发行包不再内置历史实验图。导入旧文件请优先使用包含原图的 .noteslide 包。只有相对路径的早期 JSON 如缺图，需重新置入。
+- 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会更新 artifacts/v3.2 和 output 下的同名测试结果。测试使用桌面窗口，请串行运行。便携版测试使用独立配置与空目录，自动化仅操作该测试进程的保存框。运行隔离安装验证前需获准使用项目临时文件和独立的 HKCU 测试子键。
 
 ~~~powershell
-node tools/fixtures.cjs
+node tools/controls.mjs
 npx tsc --noEmit
 node tools/audit.mjs
 node --test tests/*.test.cjs
-node tools/files-m8.cjs
-node tools/m8-ui.cjs
-node tools/present.cjs
-node tools/m8-ai.mjs
-node tools/m8-mcp.mjs --open
-python tools/check_m8.py
+node tools/masters.cjs
+node bin/noteslide-cli.mjs build ai/examples/spectrum.json --template ai/templates/dark-keynote.nstpl -o artifacts/v3.2/dark_keynote_showcase.noteslide --pdf artifacts/v3.2/ai_dark_build.pdf --png-dir output/v32/dark --scale 2
+node tools/surfaces32.cjs
+node tools/table32.cjs
+node tools/talk32.cjs --web
+node tools/talk32.cjs --desktop
+node tools/m8-mcp.mjs --surfaces
+node bin/noteslide-cli.mjs build ai/examples/spectrum.json --template ai/templates/swiss-paper.nstpl -o output/v32/swiss.noteslide --png-dir output/v32/swiss --scale 3
+node bin/noteslide-cli.mjs render artifacts/v3.2/dark_keynote_showcase.noteslide --png-dir output/v32/dark3 --scale 3
+node bin/noteslide-cli.mjs render artifacts/v3.1/ai_generated.noteslide --pdf output/v32/previous.pdf
+python tools/check_v32.py
 node tools/performance.cjs
+node tools/performance.cjs --sustained
+# 若本机还保留 release/NoteSlide-win32-x64-3.1.0，可加跑同机基线和交替测试
+# node tools/performance.cjs --baseline
+# node tools/performance.cjs --baseline --sustained
+# node tools/performance.cjs --paired
+node tools/performance.cjs --report
 node installer.mjs --verify
 node tools/pe-check.mjs --all
 node tools/portable.cjs
 node tools/delivery.mjs
 ~~~
 
-另见 [3.1 交付与自检报告](docs/v3.1_交付与自检报告.md)。
+另见 [3.2 交付与自检报告](docs/v3.2_交付与自检报告.md) 和 [发行文件校验值](artifacts/v3.2/SHA256SUMS.txt)。
 
 ## 依赖与许可
 

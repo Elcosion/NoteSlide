@@ -16,10 +16,27 @@ description: 使用本地 NoteSlide 渲染引擎将论文、实验结果、技�
 5. 无 MCP 时使用以下等价命令。在 Windows 安装目录可将 `node bin/noteslide-cli.mjs` 替换为 `NoteSlide.exe --cli`。只使用授权的本地文件。
 
 ~~~powershell
-node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template artifacts/v3.1/ai_template.nstpl -o output/talk.noteslide
+node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template ai/templates/apple-light.nstpl -o output/talk.noteslide
 node bin/noteslide-cli.mjs check output/talk.noteslide
 node bin/noteslide-cli.mjs render output/talk.noteslide --slides 2,3 --png-dir output/review --scale 2
 node bin/noteslide-cli.mjs render output/talk.noteslide --pdf output/talk.pdf --handout output/notes.pdf
+~~~
+
+## 母版与科研细节
+
+先看投影环境和图的底色。明亮会议室或跨团队交流用 [浅色 Bento](../templates/apple-light.nstpl)。黑底波形图和暗光报告厅用 [暗夜 Keynote](../templates/dark-keynote.nstpl)。理论推导、长公式和打印讲义可优先试 [学术纸感](../templates/swiss-paper.nstpl)。透明图若自带黑字，先查看 PNG，必要时给原图加入适合标注的底色。母版不会更改嵌入图片的内部文字。
+
+在 JSON 的 `theme.surfacePreset` 写入 `apple-light`、`dark-keynote` 或 `swiss-paper`。显式指定会覆盖模板母版，指定 `typography` 可接管中英文字体。也可以直接传 `--template` 继承母版。`transition` 取 `none`、`fade` 或 `push`，默认无动效。逐条推导时优先用便签显现，避免每次切页都使用轻推。
+
+- 来源放在 `slides[].citation`，可传一行字符串或含 `blocks[].runs` 的富文本，期刊名用 `italic: true`，脚注序号用 `sup: true`。没有真实来源时留空，不编造引文。若为模拟结果请标明。角标出现后下边界会收回 16 pt，须复检。
+- 表格卡用 `highlightRows: [2]` 突出第三行。行下标从 0 开始，含表头。一次强调一条关键对照，`tinted: true` 可用于相邻解释卡。不要仅以色彩表达结论。
+- `verticalAlign` 默认 `auto`。内容填充率低于 72% 时上方留白为余量的 45%，同组取最大填充率。对照条件需要顶齐时指定 `top`，还可选 `middle` 或 `bottom`。图片去白边可设 `autoTrim: true`。
+
+[光谱示例 JSON](../examples/spectrum.json) 含一张合成黑底图、公式、来源、强调行与解释卡。用本地 Node 调用时在仓库根目录执行以下命令。
+
+~~~powershell
+node bin/noteslide-cli.mjs build ai/examples/spectrum.json --template ai/templates/dark-keynote.nstpl -o output/spectrum.noteslide --pdf output/spectrum.pdf
+node bin/noteslide-cli.mjs check output/spectrum.noteslide
 ~~~
 
 ## 版式速查

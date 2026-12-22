@@ -48,6 +48,7 @@
 <script defer src="ui/transfer.js"></script>
 <link rel="stylesheet" href="styles/canvas.css">
 <link rel="stylesheet" href="styles/logo.css">
+<script defer src="render/surface.js"></script>
 <script defer src="render/canvas.js"></script>
 <script defer src="ui/selection.js"></script>
 <script defer src="ui/presets.js"></script>
@@ -91,6 +92,8 @@
 <script defer src="ui/reveal.js"></script>
 <script defer src="ui/thumbs.js"></script>
 <script defer src="ui/headless.js"></script>
+<link rel="stylesheet" href="styles/surface.css">
+<script defer src="ui/surface.js"></script>
 <script defer src="ui/editor.js"></script>
 <link rel="stylesheet" href="render/handout.css">
 <script defer src="render/handout.js"></script>
@@ -153,10 +156,12 @@
   <div popover id="filePanel">
     <button id="blank">新建空白工程</button><button id="open">打开工程… <small>Ctrl+O</small></button>
     <button id="importPages">导入其他工程页面…</button><button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button>
+    <button id="masters">从官方母版新建…</button>
     <button id="templateSave">另存为模板 (.nstpl)…</button><button id="templateNew">从模板新建…</button>
     <button id="autoSave" hidden role="menuitemcheckbox" aria-checked="true">自动保存 <span>✓</span></button>
     <button id="tutorial">快速上手教程</button>
     <button id="batchPNG">导出全部页为 PNG（2× / 3×）…</button>
+    <button id="trimDeck">全稿图片一键自动去白边</button>
     <button id="handout">导出讲义 PDF（含备注）…</button>
     <button id="styleSave">将当前外观设为新建默认</button>
     <button id="styleReset">恢复出厂默认外观</button>
@@ -212,10 +217,17 @@
       <label class="backupRow">隐藏本页彩线<input type="checkbox" id="hideAccents" role="switch"></label>
       <label class="backupRow">逐卡显现<input type="checkbox" id="revealEnabled" role="switch"></label>
       <label class="backupRow">备用页<input type="checkbox" id="backup" role="switch"></label>
+      <label class="sourceLabel" for="citation">本页文献来源</label>
+      <input id="citation" type="text" placeholder="添加来源，留空隐藏" title="在画布上可设置斜体和上标">
+      <div class="positionRow">翻页动效<div class="segments" role="group" aria-label="翻页动效">
+        <input type="hidden" id="transition" value="none"><button data-transition="none" value="none">无</button><button data-transition="fade" value="fade">淡入</button><button data-transition="push" value="push">轻推</button>
+      </div></div>
       <button hidden id="stash">恢复暂存元素</button>
     </section>
     <section id="arrange" hidden>
       <h2 id="which">便签</h2>
+      <div id="alignBlock" hidden><div class="positionRow">对齐方式<div class="segments" role="group" aria-label="块垂直对齐"><input type="hidden" id="verticalAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div><button id="highlightRow" hidden>高亮此行</button></div>
+      <label class="backupRow" id="tintOption">微底色强调<input id="tinted" type="checkbox" role="switch"></label>
       <div id="syncActions"><button id="syncCards">设为同步</button><button id="unsyncCards">取消同步</button></div>
       <div id="paperTools">
         <label>显示彩线<input id="stripeOn" type="checkbox" role="switch"></label>
@@ -234,6 +246,7 @@
       <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
       <div class="zoomrow"><input id="zoom" type="range" min="70" max="160" aria-label="图片缩放" title="双击滑块复位。放大后直接拖动图片对焦，空格拖动画布"><output id="percent"></output><button id="resetZoom" title="恢复 100% 缩放" aria-label="恢复 100% 缩放"><svg><use href="#reset"/></svg></button></div>
     </section>
+    <section id="mastersPanel"><h2>风格母版</h2><div class="masterGrid" id="surfaces"></div></section>
     <section id="colors">
       <h2>彩线配色 <small id="slotLabel"></small></h2>
       <div id="themeWheel" role="spinbutton" tabindex="0" aria-label="全稿彩线配色" aria-valuemin="1" title="上下拖动、滚动或点选方案，切换整套配色并重置单卡自定色"><div id="themeRows"></div></div>
@@ -296,7 +309,7 @@
 <dialog class="filePopup" id="aboutDialog">
   <form method="dialog"><button aria-label="关闭">×</button></form>
   <img id="aboutIcon" width="80" height="80" alt="NoteSlide">
-  <h2>NoteSlide</h2><small>v3.1.0　·　离线科研演示编辑器</small>
+  <h2>NoteSlide</h2><small>v3.2.0　·　离线科研演示编辑器</small>
   <p>KaTeX、fflate　·　MIT<br>Noto Sans / Serif SC、Noto Serif、Noto Sans Math / Symbols、Inter、JetBrains Mono　·　SIL OFL 1.1</p>
   <div id="maintenanceActions" hidden><button id="folder">打开本地数据与备份目录</button><button id="cache">清理临时缓存</button></div>
   <small id="maintenanceStatus" role="status"></small>
@@ -311,4 +324,5 @@
   <form method="dialog"><button aria-label="关闭">×</button></form>
   <h2>恢复此前保存的版本</h2><small>选择版本在新标签页打开。当前编辑内容会保留。</small><div id="versionList"></div>
 </dialog>
+<dialog id="official"><form method="dialog"><h2>从官方母版新建</h2><button aria-label="关闭">×</button></form><div class="masterGrid" id="masterGrid"></div></dialog>
 </body></html>

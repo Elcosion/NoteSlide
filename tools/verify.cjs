@@ -4,9 +4,9 @@ const {resolve,join}=require('node:path'),fs=require('node:fs'),{pathToFileURL}=
 const assert=require('node:assert/strict');
 const {zipSync,unzipSync}=require('../src/vendor/fflate.js');
 process.chdir(resolve(__dirname,'..'));
-const work=resolve('output/m8/regression'),art=work;
+const work=resolve('output/v3.2/regression'),art=work;
 for(const dir of [work,art]) fs.mkdirSync(dir,{recursive:true});
-const exe=resolve('release/NoteSlide-win32-x64-3.1.0/NoteSlide.exe'),profile=join(work,'profile-'+Date.now());
+const exe=resolve('release/NoteSlide-win32-x64-3.2.0/NoteSlide.exe'),profile=join(work,'profile-'+Date.now());
 const demo=join(art,'cee_demo.noteslide'),edited=join(art,'m1b_edited.noteslide');
 const log=[],errors=[], external=[];
 const active='#deck .active ';

@@ -2,10 +2,54 @@
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 process.chdir(path.resolve(__dirname,'..'));
 const sustained=process.argv.includes('--sustained');
-const name=sustained?'m8-sustained':'m8',out=path.resolve('output/m8');
-const orig=path.resolve('release','NoteSlide-win32-x64-3.1.0');
-const root=out+'/bench-'+name;
-fs.mkdirSync(root,{recursive:true});
+const baseline=process.argv.includes('--baseline');
+const round=process.argv.find(arg=>/^--pair=[123]$/.test(arg));
+const prefix=round?'paired'+round.slice(-1)+'-':'';
+const name=prefix+(baseline?'baseline':'v32')+(sustained?'-sustained':''),out=path.resolve('output/v3.2');
+const p95=values=>values.slice().sort((a,b)=>a-b)[Math.ceil(values.length*.95)-1];
+if(process.argv.includes('--paired')){
+  for(const i of [1,2,3]) for(const prior of (i%2?[true,false]:[false,true])){
+    const args=[__filename,'--pair='+i];
+    if(prior)args.push('--baseline');
+    cp.execFileSync(process.execPath,args,{stdio:'inherit',windowsHide:true});
+  }
+  process.exit(0);
+}
+if(process.argv.includes('--report')){
+  const readRows=file=>JSON.parse(fs.readFileSync(file)).data.map(row=>
+    Object.fromEntries(['switches','switchFrames','idleFrames'].map(k=>[k,row[k].map(t=>Number(t.toFixed(2)))])));
+  const results={};
+  for(const key of ['baseline','v32']){
+    const version=key==='baseline'?'3.1.0':'3.2.0';
+    const raw={},summary={};
+    for(const suffix of ['','-sustained']){
+      const file=path.join(out,key+suffix+'-perf.json');
+      if(key==='baseline'&&!fs.existsSync(file))continue;
+      raw[suffix?'sustained':'standard']=readRows(file);
+    }
+    const paired=[1,2,3].map(i=>path.join(out,'paired'+i+'-'+key+'-perf.json'));
+    if(paired.every(f=>fs.existsSync(f)))raw.paired=paired.flatMap(readRows);
+    if(!Object.keys(raw).length) continue;
+    for(const [group,rows] of Object.entries({...raw,all:Object.values(raw).flat()})){
+      const frames=rows.flatMap(r=>r.switchFrames),idle=rows.flatMap(r=>r.idleFrames);
+      summary[group]={n:frames.length,p95:p95(frames),max:Math.max(...frames),atLeast7:frames.filter(t=>t>=7).length,
+        synchronousP95:p95(rows.flatMap(r=>r.switches)),idleN:idle.length,idleP95:p95(idle)};
+    }
+    results[version]={summary,raw};
+    console.log(version,summary);
+  }
+  fs.mkdirSync('artifacts/v3.2',{recursive:true});
+  const report={unit:'ms',slides:12,results};
+  const previous=path.join(out,'packaged-initial','initial-performance.json');
+  if(fs.existsSync(previous))report.beforeOptimization=JSON.parse(fs.readFileSync(previous)).results;
+  fs.writeFileSync('artifacts/v3.2/performance.json',JSON.stringify(report)+'\n');
+  process.exit(0);
+}
+const orig=path.resolve('release','NoteSlide-win32-x64-'+(baseline?'3.1.0':'3.2.0'));
+fs.mkdirSync(out,{recursive:true});
+const fixture=path.join(out,'benchmark.noteslide');
+require('./bench-deck.cjs')(fixture,orig);
+const root=fs.mkdtempSync(out+'/bench-'+name+'-');
 // Reuse immutable runtime files via hard links. Only the instrumented entry is copied.
 for(const entry of fs.readdirSync(orig,{recursive:true,withFileTypes:true})){
   const from=path.join(entry.parentPath,entry.name),to=path.join(root,path.relative(orig,from));
@@ -42,10 +86,10 @@ async function measure(longRun){
   const el=pages[5].querySelector('.card .top');
   el.focus();
   const sel=getSelection();sel.selectAllChildren(el);
-  for(const c of '记录不同漂移时间对应的信号幅度与拟合结果') await run(()=>{
+  for(const c of '记录不同采样间隔对应的地表温度与日变化趋势') await run(()=>{
     if(!document.execCommand('insertText',false,c)) throw Error('input');
   },typing,typeFrames);
-  if(el.textContent!=='记录不同漂移时间对应的信号幅度与拟合结果') throw Error('input mismatch');
+  if(el.textContent!=='记录不同采样间隔对应的地表温度与日变化趋势') throw Error('input mismatch');
   const paint=performance.getEntriesByName('first-contentful-paint')[0];
   return {paint:paint?performance.timeOrigin+paint.startTime:null,interactive,switches,typing,switchFrames,typeFrames,idleFrames};
 }
@@ -58,13 +102,12 @@ fs.writeFileSync(main,source.replace(/win\.loadURL\(entry\)(?![\s\S]*win\.loadUR
 const data=[];
 for(let i=0;i<3;i++){
   const profile=fs.mkdtempSync(out+'/profile-bench-'),file=profile+'/perf.json';
-  const args=['--user-data-dir='+profile,path.resolve('output/m7/inputs/m1b_edited.noteslide')];
+  const args=['--user-data-dir='+profile,fixture];
   const t0=Date.now();
   const proc=cp.spawnSync(root+'/NoteSlide.exe',args,{env:{...process.env,BENCH:file},timeout:30000,encoding:'utf8'});
   if(proc.status!==0) throw Error(proc.stderr);
   const x=JSON.parse(fs.readFileSync(file));
   x.shown-=t0;x.interactive=Math.max(x.interactive-t0,x.shown);
-  const p95=values=>values.slice().sort((a,b)=>a-b)[Math.ceil(values.length*.95)-1];
   const avg=values=>values.reduce((a,b)=>a+b)/values.length;
   if(x.paint) x.paint=Math.max(x.shown,x.paint-t0);
   const stats=[x.shown,x.interactive,p95(x.switches),avg(x.typing),p95(x.typing),p95(x.switchFrames),avg(x.typeFrames),p95(x.typeFrames),x.paint];

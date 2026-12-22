@@ -45,16 +45,15 @@ function syncColor(){
 }
 function repaintColors(all=true,live=false){
   (all?pages:[pages[current]]).forEach(page=>{
-    page.style.setProperty('--accent',project.theme.palette[0]);
+    page.style.setProperty('--accent',surfaceAccent(project.theme,project.theme.palette[0]));
     for(const el of page.querySelectorAll('.card')){
-      const color=byCard(el).accent?colorOf(byCard(el).accent):project.theme.palette[0];
-      el.style.setProperty('--accent',color);
+      const color=paperSurface(el,byCard(el),project.slides[page.dataset.index],project.theme);
       const stripe=el.querySelector('.stripe');if(stripe)stripe.style.background=color;
     }
     refreshAnnotations(page);
     drawProgress(page,project.slides[page.dataset.index],project);
     const stripe=page.querySelector('.thankLine');
-    if(stripe)stripe.style.background=colorOf(pageAccent(project.slides[page.dataset.index]));
+    if(stripe)stripe.style.background=surfaceAccent(project.theme,colorOf(pageAccent(project.slides[page.dataset.index])));
     if(!live)changed(page);
   });
   syncColor();syncArrange();updateLayoutPanel();

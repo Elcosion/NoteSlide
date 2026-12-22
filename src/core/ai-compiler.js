@@ -35,6 +35,8 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
   if(!Array.isArray(input.slides)||!input.slides.length)throw Error('需要至少一页 slides');
   const meta={title:'未命名',meetingAndDate:'',...input.meta};
   const theme={...template?.theme,...input.theme};
+  if(theme.surfacePreset!=null||!theme.surface)theme.surface=surfacePreset(theme.surfacePreset);
+  delete theme.surfacePreset;
   theme.presetId??='bright';
   if(!theme.palette||input.theme?.presetId&&!input.theme?.palette){
     const chosen=presets.find(p=>p.id===theme.presetId);
@@ -48,6 +50,10 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
     if(template?.[key]||input[key])doc[key]={...(key==='typography'?{cjkFont:'sans',latinFont:'sans'}:
       key==='progressBar'?{enabled:true,position:'bottom',slot:0}:{}),...structuredClone(template?.[key]),...input[key]};
   }
+  doc.transition=input.transition??template?.transition??'none';
+  if(!['none','fade','push'].includes(doc.transition))throw Error('未知翻页动效');
+  if(input.theme?.surfacePreset||!template?.typography)
+    doc.typography={...masterFonts(theme.surface.presetId),...input.typography};
   const logo=doc.logo?.assetId;
   if(logo&&template?.assets[logo])doc.assets[logo]=template.assets[logo];
   for(const {trim,...asset} of media.values())doc.assets[asset.id]=asset;
@@ -55,6 +61,11 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
     if(!Object.hasOwn(layouts,source.layout))throw Error('未知版式 '+source.layout);
     const s=Bento.createSlide(source.layout,!!source.subtitle,doc);
     doc.slides.push(s);
+    if(source.citation!=null){
+      const cite=typeof source.citation==='string'?aiRich(source.citation):structuredClone(source.citation);
+      if(!Array.isArray(cite?.blocks))throw Error('无效的文献来源');
+      if(plain(cite).trim())s.citation=cite;
+    }
     s.notes=source.notes??'';s.isBackup=source.isBackup??false;s.revealEnabled=source.revealEnabled??false;
     const fixed=['cover-minimal','section-divider','thank-you-minimal'].includes(source.layout);
     if(!fixed){
@@ -79,6 +90,11 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
     items=aiCards(s);
     items.forEach((c,i)=>{
       const spec=cards[i]||{};
+      if(spec.tinted!=null){
+        if(typeof spec.tinted!=='boolean')throw Error('微底色参数需为布尔值');
+        c.tinted=spec.tinted;
+      }
+      if(spec.highlightRows!=null&&!spec.table)throw Error('只有表格可以高亮行');
       if(spec.step!=null||s.revealEnabled)c.revealStep=spec.step??i+1;
       if(c.revealStep!=null&&(!Number.isSafeInteger(c.revealStep)||c.revealStep<0))throw Error('显现步序必须是非负整数');
       const find=kind=>c.blocks.find(n=>n.kind===kind||n.type===kind);
@@ -98,13 +114,25 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
         if(!cols||rows.length*cols>10000||!rows.every(row=>Array.isArray(row)&&row.length===cols))throw Error('表格需为等宽二维数组');
         const table=makeTable({id:uid(),rect:{x:0,y:0,w:240,h:90}},rows.length,cols);
         table.rows=rows.map(r=>r.map(aiRich));
+        if(spec.highlightRows!=null){
+          if(!Array.isArray(spec.highlightRows)||spec.highlightRows.some(j=>!Number.isInteger(j)||j<0||j>=rows.length))
+            throw Error('高亮行从 0 起且不能超出表格范围');
+          table.highlightRows=Array.from(new Set(spec.highlightRows));
+        }
         const old=find('table');
         if(old)Object.assign(old,table,{id:old.id,rect:old.rect});
         else Bento.addBlock(c,table,null);
+        if(!spec.body&&!spec.caption)for(const b of [...c.blocks]){
+          if(['body','caption'].includes(b.kind)&&!plain(b.doc).trim())Bento.removeBlock(c,b);
+        }
       }
       const body=spec.body??spec.caption;
       if(body!=null)(find('body')||find('caption')||add(spec.caption!=null?'caption':'body')).doc=aiRich(body);
       if(spec.caption!=null&&spec.body!=null)add('caption').doc=aiRich(spec.caption);
+      if(spec.verticalAlign!=null){
+        if(!['auto','top','middle','bottom'].includes(spec.verticalAlign))throw Error('无效的垂直对齐');
+        for(const b of c.blocks)if(b.type==='table'||(b.type==='text'&&b!==c.title&&b!==c.step))b.verticalAlign=spec.verticalAlign;
+      }
       Bento.enableAuto(c);
     });
     if(source.footerNote){

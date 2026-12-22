@@ -1,0 +1,204 @@
+{
+  "ai_dark_build": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "e4ebc44d92529e65cd077b8960f535d863f6269591d12cf661b7c932e1532cb7",
+      "fonts": [
+        "Inter-Bold",
+        "Inter-Regular",
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "NotoSansSCThin-Bold",
+        "NotoSansSCThin-Regular"
+      ],
+      "chars": 241
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "f680291f407a4f81b70032827ec2d0e7e4f87165acc1900f8d7e64bac26c72f8",
+      "fonts": [
+        "ArialMT",
+        "Inter-Regular",
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "KaTeX_Size1-Regular",
+        "NotoSansSCThin-Bold",
+        "NotoSansSCThin-Regular"
+      ],
+      "chars": 217
+    }
+  ],
+  "dark_keynote_showcase": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "e4ebc44d92529e65cd077b8960f535d863f6269591d12cf661b7c932e1532cb7",
+      "fonts": [
+        "Inter-Bold",
+        "Inter-Regular",
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "NotoSansSCThin-Bold",
+        "NotoSansSCThin-Regular"
+      ],
+      "chars": 241
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "f680291f407a4f81b70032827ec2d0e7e4f87165acc1900f8d7e64bac26c72f8",
+      "fonts": [
+        "ArialMT",
+        "Inter-Regular",
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "KaTeX_Size1-Regular",
+        "NotoSansSCThin-Bold",
+        "NotoSansSCThin-Regular"
+      ],
+      "chars": 217
+    }
+  ],
+  "swiss_paper_showcase": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        250,
+        249,
+        246
+      ],
+      "pixels": "d7f68a598f0372f34d839cf673d1431f8df45168b219bb0fe3f7dc0422413ad3",
+      "fonts": [
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "NotoSerif-Bold",
+        "NotoSerif-Regular",
+        "NotoSerifSCExtraLight-Bold",
+        "NotoSerifSCExtraLight-Regular"
+      ],
+      "chars": 241
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        250,
+        249,
+        246
+      ],
+      "pixels": "2347cd9a777d55acf4d40e23f3d61a27efa9d08511f0ccc1571b96f21fc85a7c",
+      "fonts": [
+        "ArialMT",
+        "KaTeX_Main-Regular",
+        "KaTeX_Math-Italic",
+        "KaTeX_Size1-Regular",
+        "NotoSerif-Regular",
+        "NotoSerifSCExtraLight-Bold",
+        "NotoSerifSCExtraLight-Regular"
+      ],
+      "chars": 217
+    }
+  ],
+  "dark": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "13be176bdc5c50c1f4c163c41998d4f2be259d918157160ca5154bd9a4c5cf82"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "edgePixels": 5996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "c190ba89b90a31483dec5ff2ff7b98abfdb0854903611ca5f40900b6e6a91093"
+    }
+  ],
+  "dark3": [
+    {
+      "width": 2880,
+      "height": 1620,
+      "edgePixels": 8996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "8782bf8be24b38582ea8950a0a7d9a20c3cd8eb8b9cbebd51853a3630531ac42"
+    },
+    {
+      "width": 2880,
+      "height": 1620,
+      "edgePixels": 8996,
+      "color": [
+        17,
+        17,
+        19
+      ],
+      "pixels": "7d02d6d1e45b1140b3c6fa61a70c0b3d372de4554b6c067dcff9f6902642d7f0"
+    }
+  ],
+  "swiss": [
+    {
+      "width": 2880,
+      "height": 1620,
+      "edgePixels": 8996,
+      "color": [
+        250,
+        249,
+        246
+      ],
+      "pixels": "3a1c39eece6b4bf42b829014c4d6577ea8b1792aa5a12ee3bd159d3c1865226c"
+    },
+    {
+      "width": 2880,
+      "height": 1620,
+      "edgePixels": 8996,
+      "color": [
+        250,
+        249,
+        246
+      ],
+      "pixels": "d3280b8433e4cbdab36acd363432108f3049426f0713f2d4458099cdd5bbc14c"
+    }
+  ],
+  "oldPagesIdentical": 5
+}

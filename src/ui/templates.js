@@ -20,6 +20,7 @@ function switchLayout(s,layout){
         (title(t)&&take(n=>n.type==='text'&&!n.role&&content(n)));
       if(from){
         t.id=from.id;
+      if(from.tinted!=null)t.tinted=from.tinted;
         t.doc=from.doc;
         for(const key of ['accentSlot']) if(key in from)t[key]=from[key];
       }
@@ -45,6 +46,8 @@ function switchLayout(s,layout){
       if(old.type==='text'){
         b.id=old.id;
         b.doc=old.doc;
+        b.verticalAlign=old.verticalAlign||b.verticalAlign;
+        if(old.verticalAlign)b.manualAlign=true;
       }else t.blocks[index]={...old,rect:b.rect};
     }
     if(!pending.length) continue;

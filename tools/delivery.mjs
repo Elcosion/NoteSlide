@@ -1,11 +1,21 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const out='output/v3.1/',art='artifacts/v3.1/',root='release/NoteSlide-win32-x64-3.1.0/';
+const out='output/v3.2/',art='artifacts/v3.2/',root='release/NoteSlide-win32-x64-3.2.0/';
 const json=f=>JSON.parse(fs.readFileSync(out+f+'.json','utf8').replace(/^\uFEFF/,''));
 const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const setup=json('package/release'),isolated=json('package/isolated'),tested=json('package/tested');
-const portable=json('package/portable'),pe=json('pe');
+const portable=json('package/portable'),pe=json('pe'),launch=json('portable');
+const version=JSON.parse(fs.readFileSync('package.json')).version;
+assert.equal(version,pe.fields.ProductVersion);
+assert.equal(version,JSON.parse(fs.readFileSync(root+'resources/app/package.json')).version);
+assert.equal(hash('ai/schema/ai-deck.schema.json'),hash(root+'resources/app/ai-deck.schema.json'));
+assert.equal(launch.sha256,portable.hash);
+assert.equal(launch.stamp,portable.stamp);
+assert.deepEqual(launch.errors,[]);
+assert.deepEqual(launch.external,[]);
+const cache=path.join(launch.root,'Local Data','NoteSlide-Portable',version,portable.stamp);
 for(const pkg of [setup,portable]){
   assert.equal(pkg.hash,hash(pkg.file));
   assert.equal(pkg.hash,pe.wrappers.find(x=>x.file.endsWith(pkg.file.split('\\').at(-1))).sha256);
@@ -20,6 +30,7 @@ assert.equal(tested.files,Object.keys(setup.manifest).length);
 let total=0;
 for(const [file,expected] of Object.entries(setup.manifest)){
   assert.equal(hash(root+file),expected,file);
+  assert.equal(hash(path.join(cache,file)),expected,'Portable payload: '+file);
   total+=fs.statSync(root+file).size;
 }
 assert.equal(setup.uncompressedBytes,total);
@@ -44,6 +55,6 @@ for(const [i,row] of lines.entries()){
   assert.equal(name,downloads[i]);
   assert.equal(digest,files[name].sha256);
 }
-const report={files,packageFiles:tested.files,uncompressedBytes:total,stamp:portable.stamp,setupBytes:setup.bytes,portableBytes:portable.bytes};
+const report={files,packageFiles:tested.files,verifiedCacheFiles:Object.keys(portable.manifest).length,uncompressedBytes:total,stamp:portable.stamp,setupBytes:setup.bytes,portableBytes:portable.bytes};
 fs.writeFileSync(out+'delivery.json',JSON.stringify(report,null,2));
 console.log('Verified package files',tested.files,'unpacked',total,'setup',setup.bytes,'portable',portable.bytes,'stamp',portable.stamp);

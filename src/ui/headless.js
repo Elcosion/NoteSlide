@@ -53,13 +53,13 @@ Object.assign(globalThis,{Headless:(()=>{
     }else throw Error('未知编辑操作');
   }
   function inspect(){
-    const text=n=>({role:n.role||n.kind,text:plain(n.doc),formulas:n.doc?.blocks.flatMap(b=>b.runs.filter(r=>r.type==='math'))});
+    const text=n=>({role:n.role||n.kind,verticalAlign:n.verticalAlign,text:plain(n.doc),formulas:n.doc?.blocks.flatMap(b=>b.runs.filter(r=>r.type==='math'))});
     return project.slides.map((s,i)=>({
-      slideIndex:i+1,layout:s.sourceTemplate,title:slideTitle(s),notes:s.notes||'',isBackup:!!s.isBackup,revealEnabled:!!s.revealEnabled,
+      slideIndex:i+1,citation:plain(s.citation),layout:s.sourceTemplate,title:slideTitle(s),notes:s.notes||'',isBackup:!!s.isBackup,revealEnabled:!!s.revealEnabled,
       fields:s.elements.filter(n=>n.type==='text').map(text),
-      cards:s.elements.filter(n=>n.type==='card').map(c=>({cardIndex:aiCards(s).indexOf(c)+1,step:c.revealStep,variant:c.variant,
+      cards:s.elements.filter(n=>n.type==='card').map(c=>({cardIndex:aiCards(s).indexOf(c)+1,step:c.revealStep,tinted:!!c.tinted,variant:c.variant,
         blocks:c.blocks.map(b=>{
-          if(b.type==='table')return {table:b.rows.map(r=>r.map(plain))};
+          if(b.type==='table')return {highlightRows:b.highlightRows||[],verticalAlign:b.verticalAlign,table:b.rows.map(r=>r.map(plain))};
           if(b.type!=='image')return text(b);
           const a=project.assets[b.imageAssetId];
           return {image:a?.filename||null,width:a?.width,height:a?.height,crop:b.imageCrop,annotations:b.annotations};
@@ -101,7 +101,7 @@ Object.assign(globalThis,{Headless:(()=>{
     const slideCount=pages.length,backupSlideCount=doc.slides.filter(s=>s.isBackup).length;
     const issues=diagnostics();
     return {ok:!issues.some(x=>x.code==='OVERFLOW'),slideCount,mainSlideCount:slideCount-backupSlideCount,backupSlideCount,
-      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...(inspectOnly?{meta:doc.meta,slides:inspect()}:{}),
+      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...(inspectOnly?{meta:doc.meta,surfacePreset:doc.theme.surface?.presetId||'apple-light',transition:doc.transition||'none',slides:inspect()}:{}),
       ...(input||edit?{encoded:archive.pack(doc).toBase64()}:{})};
   }
   async function png(index,scale){

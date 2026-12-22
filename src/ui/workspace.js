@@ -54,8 +54,7 @@ function refreshThumb(page){
   if(!ver||mini.revision===ver) return;
   mini.revision=ver;
   Typography.sheet(mini,project);
-  mini.style.setProperty('--accent',project.theme.palette[0]);
-  mini.style.backgroundColor=s.backgroundColor||'white';
+  sheetSurface(mini,s,project);
   const clone=page.cloneNode(true);
   clone.querySelectorAll('.editOnly,.badge,.cropLayer').forEach(el=>el.remove());
   clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
@@ -93,7 +92,7 @@ function renderFooter(page,s,i){
   function part(cls,rect,text){
     const el=box(page,'field '+cls,rect);
     el.textContent=text;
-    Object.assign(el.style,{fontSize:'9.5pt',color:weak,textAlign:cls==='meeting'?(f.align||'left'):'right'});
+    Object.assign(el.style,{fontSize:'9.5pt',color:'var(--ns-muted)',textAlign:cls==='meeting'?(f.align||'left'):'right'});
     return el;
   }
   const numbered=f.showPageNumber&&!s.isBackup;
@@ -127,9 +126,25 @@ function editFooterText(text,origin){
     changed(p);
   }
 }
-function workspaceSync(){
+function syncNotes(){
   if($('notes').value!==(slide().notes||''))$('notes').value=slide().notes||'';
   $('notesToggle').classList.toggle('filled',!!slide().notes);
+}
+// During fast navigation only the final page needs a full inspector update.
+// Flush before interaction as well, so even a rapid click edits the visible page.
+let pendingInspector=false, pendingAccent=false;
+function flushInspector(){
+  if(!pendingInspector)return;
+  pendingInspector=false;
+  syncInspector();
+  if(pendingAccent&&!picked.length){syncColor();syncArrange()}
+  pendingAccent=false;
+}
+function workspaceSync(){
+  syncNotes();
+  syncInspector();
+}
+function syncInspector(){
   const f=project.footer;
   if($('footerText').value!==f.text)$('footerText').value=f.text;
   if($('pageNumberFormat').value!==f.pageNumberFormat)$('pageNumberFormat').value=f.pageNumberFormat;
@@ -146,6 +161,9 @@ function syncFooterAlign(){
   for(const b of bar.children)b.setAttribute('aria-pressed',String(b.getAttribute('data-position')===value));
 }
 function bindWorkspace(){
+  const panel=requireValue(document.querySelector('aside'));
+  for(const event of ['pointerover','pointerdown','focusin','click','wheel'])
+    panel.addEventListener(event,flushInspector,true);
   $('footerAlign').onclick=e=>{
     const value=eventElement(e).dataset.position;
     if(!value||value===(project.footer.align||'left'))return;

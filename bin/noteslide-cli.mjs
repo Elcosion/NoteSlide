@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
-const exe=process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../release/NoteSlide-win32-x64-3.1.0/NoteSlide.exe',import.meta.url));
+const exe=process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../release/NoteSlide-win32-x64-3.2.0/NoteSlide.exe',import.meta.url));
 const proc=spawn(exe,['--cli',...process.argv.slice(2)],{stdio:['inherit','pipe','inherit'],windowsHide:true});
 proc.stdout.pipe(process.stdout);
 // A detached Windows GUI may inherit a pipe handle. The CLI writes exactly

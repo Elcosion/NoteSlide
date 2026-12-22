@@ -51,3 +51,45 @@ test('no reveal data until enabled, explicit 0 stays visible',()=>{
   const list=compile([{layout:'blank',cards:[{title:'a',body:'A'},{title:'b',body:'B',step:0}]}]).slides[0];
   const [a,b]=ctx.aiCards(list);assert.equal(a.revealStep,undefined);assert.equal(b.revealStep,0);
 });
+
+test('3.2 uses explicit surfaces and honors overrides without changing a template',()=>{
+  for(const [id,bg,radius,font] of [['apple-light','#FFFFFF',17,'sans'],['dark-keynote','#111113',16,'sans'],['swiss-paper','#FAF9F6',6,'serif']]){
+    const input=[{layout:'blank'}];
+    const template=compile(input,{theme:{surfacePreset:id},transition:'push'});
+    assert.equal(template.theme.surface.canvasBg,bg);
+    assert.equal(template.theme.surface.cardRadiusPt,radius);
+    assert.equal(template.typography.latinFont,font);
+    const next=compile(input,{}, {template});
+    assert.equal(next.transition,'push');assert.equal(next.theme.surface.presetId,id);
+    const explicit=compile(input,{theme:{surfacePreset:'swiss-paper'},transition:'none'},{template});
+    assert.equal(explicit.transition,'none');assert.equal(explicit.typography.cjkFont,'serif');
+    assert.equal(template.theme.surface.presetId,id);
+  }
+});
+test('3.2 table rows, vertical alignment, tint and citation survive v4 compilation',()=>{
+  const input=require('../ai/examples/spectrum.json');
+  const [p]=compile([input.slides[0]]).slides;
+  const [left,right]=ctx.aiCards(p);
+  const table=left.blocks.find(b=>b.type==='table');
+  assert.equal(table.verticalAlign,'auto');
+  assert.deepEqual([...table.highlightRows],[2]);
+  assert(right.tinted);
+  assert.equal(p.citation.blocks[0].runs[0].sup,true);
+  assert.equal(p.citation.blocks[0].runs[2].italic,true);
+  assert.equal(Math.max(...Object.values(p.cards).map(c=>c.rect.y+c.rect.h)),476);
+  p.citation=ctx.aiRich('  ');
+  vm.runInContext('Bento',ctx).layout(p);
+  assert.equal(Math.max(...Object.values(p.cards).map(c=>c.rect.y+c.rect.h)),492);
+});
+test('3.2 rejects unknown surfaces, unsupported transitions, invalid row indices and alignment',()=>{
+  const card=props=>[{layout:'single-figure-conclusion',cards:[{table:[['A'],['B']],...props}]}];
+  for(const highlightRows of [[-1],[2],[1.1],'1'])assert.throws(()=>compile(card({highlightRows})),/高亮/);
+  assert.throws(()=>compile(card({verticalAlign:'sideways'})),/垂直/);
+  assert.throws(()=>compile(card({}),{transition:'zoom'}),/动效/);
+  assert.throws(()=>compile(card({}),{theme:{surfacePreset:'unregistered'}}),/母版/);
+});
+test('3.2 night rendering lightens black and preserves bright ink',()=>{
+  assert.equal(ctx.nightInk('#000000'),'#b8b8b8');
+  assert.equal(ctx.nightInk('#FFFFFF'),'#FFFFFF');
+  assert.equal(ctx.blendHex('#ffffff','#000000',.05),'#f2f2f2');
+});

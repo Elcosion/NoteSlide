@@ -15,7 +15,7 @@ async function rasterSlide(index,scale,card,{sheet,original,project,host,nodeEl,
     const pad=18;
     w=Math.ceil(card.rect.w+2*pad);h=Math.ceil(card.rect.h+2*pad);
     sheet.replaceChildren(el);
-    Object.assign(sheet.style,{width:w+'pt',height:h+'pt',background:'white'});
+    Object.assign(sheet.style,{width:w+'pt',height:h+'pt'});
     el.style.left=el.style.top=pad+'pt';
   }
   if((card?nodeEl(card):original).querySelector('.overflow,.outside'))throw Error('这一页有内容超出边界，请先调整。');

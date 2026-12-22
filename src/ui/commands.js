@@ -34,6 +34,7 @@ function bindPaletteCommands(){
     add('页面',s.isBackup?'恢复为正文页':'设为备用页','backup skip',()=>setBackup([current],!s.isBackup));
     add('页面','看片台总览','light table overview ctrlg',toggleTableOverview);
     for(const scale of [2,3])add('导出','导出本页高清 PNG · '+scale+'x','export png'+scale,()=>exportPNG(scale,current));
+    add('文件','全稿图片一键自动去白边','trim all images crop margins',trimDeck);
     add('文件','快速上手教程','tutorial',()=>$('tutorial').click());
     add('文件','从模板新建','template nstpl',()=>$('templateNew').click());
     add('文件','另存为模板','save template nstpl',()=>$('templateSave').click());

@@ -63,33 +63,45 @@ function finishCrop(apply){
   }
   paint(current);
 }
-async function autoTrim(card){
-  const asset=project.assets[card?.imageAssetId];
-  if(!asset||isLocked(card)||!host.idle()||cropping||preview)return;
-  const crop=card.imageCrop,rect=cropBox(asset,crop),token=uid();
+// Read the source at native resolution. Scan in bounded tiles and yield
+// between expensive reads, including on very large single-panel figures.
+async function scanMargins(asset,crop=undefined){
+  const rect=cropBox(asset,crop),img=new Image();
+  img.src=host.source(asset);
+  await img.decode();
   const canvas=document.createElement('canvas');
-  pending.set(card,token);
+  const bounds={left:asset.width,top:asset.height,right:0,bottom:0};
+  canvas.width=Math.min(rect.width,2048);
+  canvas.height=Math.min(rect.height,1024);
   try{
-    await host.hydrate();
-    const img=new Image();
-    img.src=host.source(asset);
-    await img.decode();
-    if(selected!==card||pending.get(card)!==token||card.imageCrop!==crop||cropping||
-       isLocked(card)||annotating||preview||dragging||isPresenting())return;
-    const bounds={left:asset.width,top:asset.height,right:0,bottom:0};
-    canvas.width=Math.min(rect.width,2048);
-    canvas.height=Math.min(rect.height,1024);
     const ctx=requireValue(canvas.getContext('2d',{willReadFrequently:true}));
     const right=rect.left+rect.width,bottom=rect.top+rect.height;
+    let start=performance.now();
     for(let y=rect.top;y<bottom;y+=canvas.height){
       for(let x=rect.left;x<right;x+=canvas.width){
         const w=Math.min(canvas.width,right-x),h=Math.min(canvas.height,bottom-y);
         ctx.clearRect(0,0,w,h);
         ctx.drawImage(img,x,y,w,h,0,0,w,h);
         extendInkBounds(bounds,ctx.getImageData(0,0,w,h),x,y);
+        if(performance.now()-start>12){
+          await new Promise(ok=>setTimeout(ok,0));
+          start=performance.now();
+        }
       }
     }
-    const next=trimmedCrop(bounds,rect,asset,crop);
+    return trimmedCrop(bounds,rect,asset,crop);
+  }finally{canvas.width=0}
+}
+async function autoTrim(card){
+  const asset=project.assets[card?.imageAssetId];
+  if(!asset||isLocked(card)||!host.idle()||cropping||preview)return;
+  const crop=card.imageCrop,token=uid();
+  pending.set(card,token);
+  try{
+    await host.hydrate();
+    const next=await scanMargins(asset,crop);
+    if(selected!==card||pending.get(card)!==token||card.imageCrop!==crop||cropping||
+       asset!==project.assets[card.imageAssetId]||isLocked(card)||annotating||preview||dragging||isPresenting())return;
     if(!next)return message('当前图片已无多余白边');
     record('','去除图片白边');
     card.imageCrop=next;
@@ -98,11 +110,53 @@ async function autoTrim(card){
     message('已自动裁除多余白边');
   }catch{message('无法读取原图像素，请尝试手动裁切。')}
   finally{
-    canvas.width=0;
     if(pending.get(card)===token)pending.delete(card);
   }
 }
+function trimDeck(){
+  $('filePanel').hidePopover();
+  if(preview||!host.idle())return message('请退出预览或等待当前操作完成。');
+  endAnnotations();
+  // Lock editing while decoding. Stage results first, then record one snapshot
+  // only if at least one image actually changes. Never edit the asset bytes.
+  return host.run(async()=>{
+    const doc=project;
+    const targets=new Map();
+    for(const page of doc.slides)for(const card of allElements(page)){
+      if(card.type!=='card'||card.locked)continue;
+      for(const block of card.blocks){
+        if(block.type!=='image'||block.locked||block.imageCrop)continue;
+        const asset=doc.assets[block.imageAssetId];
+        if(!asset||asset.mimeType==='image/svg+xml')continue;
+        if(!targets.has(asset))targets.set(asset,[]);
+        targets.get(asset).push(block);
+      }
+    }
+    if(!targets.size)return message('全稿没有需要处理的未裁切位图。');
+    message('正在检查全稿图片…');
+    await host.hydrate(doc);
+    const changes=[];
+    let failed=0;
+    for(const [asset,blocks] of targets){
+      try{
+        const crop=await scanMargins(asset);
+        if(crop)for(const block of blocks)changes.push({block,crop});
+      }catch{failed+=blocks.length}
+    }
+    if(doc!==project)return;
+    const suffix=failed?'，'+failed+' 张无法读取':'';
+    if(!changes.length)return message('未裁切任何图片'+suffix);
+    record('','全稿图片去白边');
+    for(const {block,crop} of changes){
+      block.imageCrop={...crop};
+      block.imageTransform=original();
+    }
+    redraw(selected?.id);
+    message('已为 '+changes.length+' 张图片自动裁除多余白边'+suffix+'（Ctrl+Z 可一键撤回）');
+  });
+}
 function bindCrop(){
+  $('trimDeck').onclick=trimDeck;
   $('startCrop').onclick=()=>startCrop(selected);
   $('autoTrim').onclick=()=>autoTrim(selected);
   $('resetCrop').onclick=()=>{

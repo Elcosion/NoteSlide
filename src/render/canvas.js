@@ -15,20 +15,15 @@ function drawSlide(page,s,index,doc,{field,tableBlock,slot}){
   FontStyles.sheet(page,doc);
   page.replaceChildren();
   page.dataset.index=index;
-  page.style.backgroundColor=s.backgroundColor||'white';
-  const palette=doc.theme.palette;
-  page.style.setProperty('--accent',palette[0]);
+  sheetSurface(page,s,doc);
   function draw(parent,n){
     let el;
     const r=coords(n.rect);
     if(n.type==='card'){
-      const a=n.accent,st=n.style;
+      const a=n.accent;
       el=box(parent,'card '+(n.cls||''),r);
       el.dataset.card=n.id;
-      const color=a?.customColor||palette[a?.slot??0];
-      el.style.setProperty('--accent',color);
-      Object.assign(el.style,{backgroundColor:st.fill,borderRadius:st.radiusPt+'pt',
-        boxShadow:'inset 0 0 0 '+st.borderWidthPt+'pt '+st.borderColor+(st.shadow?',0 2.7pt 9.8pt rgba(32,32,32,.095)':'')});
+      const color=paperSurface(el,n,s,doc.theme);
       if(Bento.accentShown(s,a,doc.theme)){
         const bar=box(el,'stripe',coords(a.rect));
         bar.style.backgroundColor=color;
@@ -47,7 +42,8 @@ function drawSlide(page,s,index,doc,{field,tableBlock,slot}){
       el=field(parent,n,'doc',n.label||'输入文字',r,n.defaultFontSizePt,n.color,n.bold,n.align,n.cls);
       if(n.verticalAlign==='bottom')el.style.alignContent='end';
       if(n.verticalAlign==='top')el.style.alignContent='start';
-      if(n.accentSlot!=null)el.style.setProperty('--accent',palette[n.accentSlot]);
+      if(n.verticalAlign==='middle')el.style.alignContent='safe center';
+      if(n.accentSlot!=null)el.style.setProperty('--accent',surfaceAccent(doc.theme,doc.theme.palette[n.accentSlot]));
 
     }else if(n.type==='table'){
       el=tableBlock(parent,n,r);

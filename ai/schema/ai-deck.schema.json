@@ -48,6 +48,13 @@
         },
         "hideAllAccents": {
           "type": "boolean"
+        },
+        "surfacePreset": {
+          "enum": [
+            "apple-light",
+            "dark-keynote",
+            "swiss-paper"
+          ]
         }
       },
       "required": [],
@@ -189,6 +196,13 @@
         "$ref": "#/$defs/slide"
       },
       "minItems": 1
+    },
+    "transition": {
+      "enum": [
+        "none",
+        "fade",
+        "push"
+      ]
     }
   },
   "required": [
@@ -277,6 +291,60 @@
             "body"
           ],
           "additionalProperties": false
+        },
+        "citation": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "blocks"
+              ],
+              "properties": {
+                "blocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "runs"
+                    ],
+                    "properties": {
+                      "runs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "type",
+                            "text"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "text"
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "italic": {
+                              "type": "boolean"
+                            },
+                            "sup": {
+                              "type": "boolean"
+                            },
+                            "sub": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -332,6 +400,26 @@
             "minItems": 1
           },
           "minItems": 1
+        },
+        "verticalAlign": {
+          "enum": [
+            "auto",
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "tinted": {
+          "type": "boolean"
+        },
+        "highlightRows": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Zero-based row indices including header row 0"
         }
       },
       "required": [],

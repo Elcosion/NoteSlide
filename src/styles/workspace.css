@@ -15,7 +15,7 @@ nav,aside {contain:layout style paint}
 .mini {margin-bottom:2px;color:#1d1d1f;font-weight:400;contain:layout style paint;background:white}
 @media screen {
   #pages .mini {will-change:transform}
-  #deck>.sheet {position:absolute;top:0;left:0;contain:layout style}
+  #deck>.sheet {position:absolute;top:0;left:0;contain:layout style paint;overflow-clip-margin:128px}
   /* Stable stacking order lets the compositor switch cached pages by opacity. */
 
 }

@@ -5,7 +5,7 @@ let editing=null, rangeAt=[0,0];
 const marks=['bold','italic','underline','sup','sub','accent','color','fontPreset'];
 function colorRun(span,color){
   if(color==='accent') span.classList.add('accent');
-  else if(/^#[0-9a-f]{6}$/i.test(color)) span.style.color=color;
+  else if(/^#[0-9a-f]{6}$/i.test(color)) span.style.color=span.closest('.sheet')?.dataset.surface==='dark-keynote'?nightInk(color):color;
   else return;
   span.dataset.color=color;
 }
@@ -44,7 +44,7 @@ function drawField(el){
   const source=el.closest('.sheet')?.doc||project;
   Typography.render(el,doc.fontPreset,source);
   el.replaceChildren();
-  Object.assign(el.style,{fontSize:(doc.fontSizePt??size)+'pt',color,fontWeight:bold?700:400,
+  Object.assign(el.style,{fontSize:(doc.fontSizePt??size)+'pt',color:fieldInk(source,color),fontWeight:bold?700:400,
     textAlign:doc.align||align,lineHeight:doc.lineHeight||''});
   el.dataset.list=doc.listType||'none';
   el.classList.toggle('blank',!plain(doc));
@@ -157,7 +157,8 @@ function restore(pair){
 function storeField(el,doc){
   const {model,key}=el.binding;
   model[key]=doc;
-  AutoFit.touch(slide(),byCard(el));
+  if(key==='citation')$('citation').value=plain(doc);
+  else AutoFit.touch(slide(),byCard(el));
   if(model.role==='cover-eyebrow'){
     const linked=project.footer.text===project.meta.meetingAndDate;
     project.meta.meetingAndDate=plain(doc);
@@ -338,6 +339,7 @@ function bindTools(){
     if(editing!==el){ group=''; rangeAt=[0,0] }
     editing=el;
     if(byCard(el)) select(byCard(el));
+    else if(el.dataset.key==='citation'){choose([]);editing=el}
     syncTools();
   });
   document.addEventListener('selectionchange',()=>{if(editing && document.activeElement===editing){remember();syncTools()}});

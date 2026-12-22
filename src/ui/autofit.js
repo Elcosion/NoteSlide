@@ -102,6 +102,50 @@ const AutoFit=(()=>{
     if(editing&&page.contains(editing))syncFontSize();
     return elements.some((el,i)=>el.style.fontSize!==initial[i]);
   }
+  // Remove the previous inset before measuring, otherwise it feeds back
+  // into both the minimum-height and the font-size probes on every edit.
+  function alignmentSlots(page,s){
+    const groups=new Map();
+    for(const card of Object.values(s.cards)){
+      card.blocks.forEach((b,index)=>{
+        if(b.type!=='text'&&b.type!=='table')return;
+        if(!b.verticalAlign&&!page.doc.theme.surface)return;
+        const el=nodeEl(b);
+        if(!el)return;
+        const table=b.type==='table',mode=b.verticalAlign||'auto';
+        // Older explicit text settings are already rendered by drawSlide.
+        if(!table&&mode!=='auto'&&!page.doc.theme.surface)return;
+        const target=table?el.firstElementChild:el;
+        const key=card.syncGroupId?JSON.stringify([card.syncGroupId,index,mode]):b;
+        if(!groups.has(key))groups.set(key,[]);
+        const prop=table?'top':'paddingTop';
+        groups.get(key).push({el,target,table,prop,mode,block:b,previous:target.style[prop]});
+        if(!table){el.style.alignContent='start';el.style.paddingTop=''}
+      });
+    }
+    return groups;
+  }
+  function alignBlocks(groups){
+    // DOM reads precede all writes. Ratios cancel the current stage zoom.
+    for(const slots of groups.values())for(const item of slots){
+      const {el,target,table,block}=item;
+      const height=item.height=block.rect.h;
+      const slot=el.getBoundingClientRect().height;
+      const actual=table?target.getBoundingClientRect().height:
+        el.firstElementChild?el.lastElementChild.getBoundingClientRect().bottom-
+          el.firstElementChild.getBoundingClientRect().top:0;
+      item.content=slot?height*actual/slot:0;
+    }
+    let dirty=false;
+    for(const slots of groups.values()){
+      const inset=HeightFit.align(slots,slots[0].mode);
+      for(const {target,prop,previous} of slots){
+        target.style[prop]=inset>0?inset+'pt':'';
+        if(previous!==target.style[prop])dirty=true;
+      }
+    }
+    return dirty;
+  }
   function fitPage(page){
     const s=page.doc.slides[+page.dataset.index];
     const groups=new Map();
@@ -111,6 +155,7 @@ const AutoFit=(()=>{
       if(!groups.has(id))groups.set(id,[]);
       groups.get(id).push(c);
     }
+    const alignments=alignmentSlots(page,s);
     const metrics=measure(page,[...groups.values()].flat());
     let dirty=false;
     for(const cards of groups.values()){
@@ -122,7 +167,8 @@ const AutoFit=(()=>{
       if(solve(group))dirty=true;
     }
     if(dirty)projectPills(page,s,Bento.layout(s,page.doc.theme));
-    return sizeText(page,s)||dirty;
+    const resized=sizeText(page,s);
+    return alignBlocks(alignments)||resized||dirty;
   }
   function flush(target){
     for(const page of target?[target]:[...pending]){
@@ -139,7 +185,7 @@ const AutoFit=(()=>{
     if(page.autoProjecting||page.deferred||page.doc!==project)return;
     const s=project.slides[+page.dataset.index];
     if(!s||!s.elements.some(n=>n.type==='text'?n.doc.autoFontSize:
-      active(n.contentTree)||n.blocks.some(b=>b.doc?.autoFontSize||b.type==='table')))return;
+      active(n.contentTree)||n.blocks.some(b=>b.doc?.autoFontSize||b.type==='table'||b.verticalAlign==='auto'||(b.type==='text'&&page.doc.theme.surface))))return;
     pending.add(page);
     clearTimeout(page.autoTimer);
     if(!delay&&!dragging)return flush(page);

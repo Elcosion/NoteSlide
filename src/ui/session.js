@@ -178,7 +178,7 @@ const host=(()=>{
   }
   async function blank(){
     const doc={schemaVersion:4,meta:{title:'无标题演示',meetingAndDate:'',updatedAt:new Date().toISOString()},
-      theme:{presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
+      theme:{surface:surfacePreset(),presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
       footer:{text:'',showFooterText:true,showPageNumber:true,pageNumberFormat:'number',hideOnCover:true},assets:{},slides:[createSlide('blank')]};
     try{
       const defaults=await styleStore();
@@ -306,6 +306,11 @@ const host=(()=>{
       const {doc}=await archive.open(new Uint8Array(bytes));
       await add(session(doc,name(active).replace(/\.noteslide$/i,'')+' · 恢复版.noteslide',true));
       mark(true);
+    });
+    $('masters').onclick=()=>{hide();$('official').showModal()};
+    masterOptions($('masterGrid'),id=>{
+      $('official').close();
+      run(()=>add(session(officialProject(id))));
     });
     $('styleSave').onclick=()=>setDefault(false);
     $('styleReset').onclick=()=>setDefault(true);

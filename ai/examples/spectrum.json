@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "光谱测量 · 模拟实验",
+    "meetingAndDate": "SPECTRUM LAB    /    研究方法示例"
+  },
+  "transition": "fade",
+  "footer": {
+    "text": "SPECTRUM LAB     /     研究方法示例",
+    "pageNumberFormat": "number-total"
+  },
+  "slides": [
+    {
+      "layout": "two-figure-compare",
+      "title": "选择合适的积分时间",
+      "subtitle": "在同一光强下比较三组模拟读数，兼顾信噪比与采样速度。",
+      "cards": [
+        {
+          "title": "积分时间与信噪比",
+          "table": [
+            [
+              "方案",
+              "时间 (ms)",
+              "峰值 (a.u.)",
+              "信噪比"
+            ],
+            [
+              "A",
+              "10",
+              "248",
+              "12.4"
+            ],
+            [
+              "B",
+              "20",
+              "486",
+              "18.0"
+            ],
+            [
+              "C",
+              "40",
+              "962",
+              "18.4"
+            ]
+          ],
+          "verticalAlign": "auto",
+          "highlightRows": [
+            2
+          ]
+        },
+        {
+          "title": "从增益看代价",
+          "body": "积分时间从 10 ms 增至 20 ms，信噪比提高约 **45%**。再次加倍仅提高约 2%。\n\n$$\\mathrm{SNR}=\\frac{I_{\\mathrm{peak}}}{\\sigma_{\\mathrm{noise}}}$$",
+          "tinted": true,
+          "verticalAlign": "auto"
+        }
+      ],
+      "footerNote": {
+        "label": "工作点",
+        "body": "采用方案 B，在保留大部分信噪比增益的同时，将采样时间控制在 **20 ms**。"
+      },
+      "citation": {
+        "blocks": [
+          {
+            "runs": [
+              {
+                "type": "text",
+                "text": "1",
+                "sup": true
+              },
+              {
+                "type": "text",
+                "text": "  来源  /  "
+              },
+              {
+                "type": "text",
+                "text": "Spectrum Lab",
+                "italic": true
+              },
+              {
+                "type": "text",
+                "text": "     合成光谱与模拟读数，仅用于演示排版。"
+              }
+            ]
+          }
+        ]
+      },
+      "notes": "强调信噪比提高的幅度和时间成本。"
+    },
+    {
+      "layout": "two-figure-compare",
+      "title": "从光谱峰值读出波长",
+      "subtitle": "固定积分时间为 20 ms，在 400–600 nm 范围内寻找主峰。",
+      "cards": [
+        {
+          "title": "合成发射光谱",
+          "image": "spectrum.svg",
+          "caption": "主峰位于 486 nm 附近。"
+        },
+        {
+          "title": "估计峰位",
+          "tinted": true,
+          "body": "在主峰附近扣除基线，再用强度作为权重求波长的加权平均值。\n\n$$\\hat{\\lambda}=\\frac{\\sum_i I_i\\lambda_i}{\\sum_i I_i}$$"
+        }
+      ],
+      "citation": "图 1    使用合成信号生成，坐标单位为纳米。",
+      "footerNote": {
+        "label": "下一步",
+        "body": "改变积分时间并重复测量，比较峰位估计的稳定性。"
+      }
+    }
+  ]
+}

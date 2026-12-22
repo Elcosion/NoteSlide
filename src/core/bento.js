@@ -135,11 +135,13 @@ const Bento=(()=>{
     return refresh(s);
   }
   function bounds(s){
-    if(s.templateBounds&&s.headerConfig?.heightPt==null)return s.templateBounds;
+    const bottom=plain(s.citation).trim()?476:492;
+    if(s.templateBounds&&s.headerConfig?.heightPt==null)
+      return bottom===492?s.templateBounds:{...s.templateBounds,h:bottom-s.templateBounds.y};
     const sub=subtitle(s),title=fields(s).some(n=>n.role==='page-title');
     const top=title?(sub?123:95):sub?72:s.headerConfig?24:95;
     const y=clamp(s.headerConfig?.heightPt??top,top===24?24:top-15,205);
-    return {x:39.5,y,w:881,h:492-y};
+    return {x:39.5,y,w:881,h:bottom-y};
   }
   function placeHeader(s,cfg,width,gaps,r){
     if(!cfg.title&&!cfg.subtitle)return;
@@ -154,7 +156,7 @@ const Bento=(()=>{
       if(sub)Object.assign(sub.rect,{x:left?39.5:40,w:left?width:878,y:title?70:22});
     }
     const min=cfg.title?(cfg.subtitle?108:80):57;
-    const max=Math.max(min,Math.min(205,492-squeeze(s.bento,'col',false)));
+    const max=Math.max(min,Math.min(205,(plain(s.citation).trim()?476:492)-squeeze(s.bento,'col',false)));
     gaps.push({header:true,direction:'col',x:r.x+width/2,y:r.y-7,start:r.y,min,max});
   }
   function extent(items){
@@ -318,7 +320,7 @@ const Bento=(()=>{
   }
   // Preserve the original content subtree as one slot. Its own insets,
   // gaps and manual weights must survive even when its first row differs
-  // from the title gutter (notably CEE 4-column cards, 6 vs 12 pt).
+  // from the title gutter (notably legacy 4-column cards, 6 vs 12 pt).
   function moveTitle(c){
     if(!c.title||c.variant!=='standard')return;
     if((c.headerRow?.titlePlacement??(c.step?'below':'inline'))!=='below')return;
@@ -375,7 +377,7 @@ const Bento=(()=>{
   function contentPadding(c,s,theme){
     if(c.variant==='banner'||c.step||c.title||accentShown(s,c.accent,theme))return c.padding;
     const [left,top,right,bottom]=c.padding;
-    // An overlaid stripe (CEE wide figure) reserves no separate row.
+    // An overlaid stripe (legacy wide figure) reserves no separate row.
     return [left,Math.min(20,top),right,bottom];
   }
   // Empty captions remain in the serialized split tree with their original
@@ -743,8 +745,10 @@ const Bento=(()=>{
     // must keep a deliberately independent set of cards independent.
     if(fresh){
       enableFonts(s);
+      for(const c of cards)if(c.variant!=='banner')for(const b of c.blocks)if(b.type==='text'&&b!==c.step&&b!==c.title&&!b.manualAlign)b.verticalAlign='auto';
       const groups=new Map();
       for(const c of cards){
+        for(const b of c.blocks)delete b.manualAlign;
         delete c.syncGroupId;
         enableAuto(c);
         const key=getCardStructureSignature(c);

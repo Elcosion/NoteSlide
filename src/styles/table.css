@@ -1,15 +1,43 @@
-.tableGrid {display:grid;position:relative;border-block:.8pt solid #d2d2d7}
+.tableGrid {display:grid;position:relative;border-block:.8pt solid var(--ns-rule,#d2d2d7)}
+.priorSurface .tableGrid {border-block-color:#d2d2d7}
 .tableGrid .cell {min-width:0;position:relative;padding:0 6pt;line-height:1.22;letter-spacing:normal;text-indent:0}
-.tableGrid .cell:not(.tableLast) {border-bottom:.5pt solid #e5e5ea}
-.tableHead {background:#f5f5f7}
+.tableGrid .cell:not(.tableLast) {border-bottom:.5pt solid var(--ns-rule,#e5e5ea)}
+.tableHead {background:var(--ns-th,#f5f5f7)}
+.tableGrid .rowEmphasis {
+  background:color-mix(in srgb,var(--ns-accent,var(--accent)) 9%,transparent);
+  font-weight:600!important;
+}
+.sheet[data-surface="dark-keynote"] .tableGrid .rowEmphasis {
+  background:color-mix(in srgb,var(--ns-accent,var(--accent)) 18%,transparent);
+  color:var(--ns-primary,#f5f5f7)!important;
+}
+.rowEmphasis[data-col="0"] {border-start-start-radius:4pt;border-end-start-radius:4pt}
+.rowEmphasis.endCell {border-start-end-radius:4pt;border-end-end-radius:4pt}
 @media screen {
  #deck .tableGrid .cell:focus {outline-offset:0;z-index:1}
  #deck .tableGrid .cell.blank::before {text-align:inherit;padding-inline:6pt}
- .tableGrip,.tableActions {position:absolute;transform:translate(-50%,-50%) scale(var(--inverse,1));z-index:8;touch-action:none}
- .tableGrip {width:16px;height:35px;cursor:col-resize;top:50%;display:grid;place-items:center}
- .tableGrip::after {content:'';border-radius:10px;width:3.5px;height:26px;background:#c7c7cc;opacity:.7}
- .tableGrip:hover::after {background:#007aff;opacity:1}
- .tableActions {display:none;left:50%;background:white;padding:3px;box-shadow:0 3px 18px #16346122,0 0 0 1px #1a458616;border-radius:10px;transform-origin:center top;top:100%;transform:translateX(-50%) scale(var(--inverse,1))}
+ #alignBlock .segments button {padding-inline:4px}
+ #highlightRow {width:100%;margin-bottom:8px;font-size:13px;background:var(--soft);padding:6px;border-radius:9px}
+ #highlightRow[aria-pressed=true] {background:#eaf3ff;color:#007aff}
+ .columnTrack,.tableActions {position:absolute;z-index:8;touch-action:none}
+ .columnTrack {
+   width:calc(20px * var(--inverse,1));height:100%;top:0;transform:translateX(-50%);
+   cursor:col-resize;user-select:none;
+ }
+ .tableGrip {
+   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--inverse,1));
+   width:3.5px;height:24px;background:#9aacc4;border-radius:12px;opacity:0;
+   transition:top .085s ease-out,opacity .12s;
+ }
+ .columnTrack:hover .tableGrip,.tableGrip:focus-visible,.tableGrip.held {opacity:1;background:#007aff}
+ .tableGrip.held {transition:none}
+ .tableGrip.held:after {
+   content:attr(data-ratio);position:absolute;left:10px;top:-5px;background:#1d1d1fd9;
+   color:white;font:12px Arial;border-radius:8px;padding:5px 8px;pointer-events:none;
+ }
+ @media(hover:none) { .tableGrip {opacity:1} }
+ @media(prefers-reduced-motion:reduce) { .tableGrip {transition:none} }
+ .tableActions {display:none;white-space:nowrap;left:50%;background:white;padding:3px;box-shadow:0 3px 18px #16346122,0 0 0 1px #1a458616;border-radius:10px;transform-origin:center top;top:100%;transform:translateX(-50%) scale(var(--inverse,1))}
  .tableActions button {font-size:11px;padding:5px;color:#165997}
  .tableActions [aria-pressed=true] {background:#eaf3ff;color:#007aff}
  #deck .dataTable:is(:hover,:focus-within) .tableActions {display:flex}

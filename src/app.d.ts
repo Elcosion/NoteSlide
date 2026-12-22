@@ -39,4 +39,4 @@ interface ParentNode {
   querySelectorAll(selector:'[data-tool]'|'[data-stroke]'|'[data-ink]'|'[data-close]'):NodeListOf<HTMLButtonElement>;
   querySelectorAll(selector:'.slot'|'.sheet'|':popover-open'):NodeListOf<HTMLElement>;
 }
-interface BoundModel {imageAssetId?:string; imageTransform?:{zoom:number};accent?:{slot:number;customColor?:string}}
+interface BoundModel {tinted?:boolean; imageAssetId?:string; imageTransform?:{zoom:number};accent?:{slot:number;customColor?:string}}

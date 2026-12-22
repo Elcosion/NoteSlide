@@ -9,8 +9,7 @@ import {icons} from './tools/icon.mjs';
 const icon=icons();
 const template=read('src/index.html').replace('</head>',
   '<link rel="icon" href="'+icon+'"><style>#tabBar .logo{background:center/cover url('+icon+')}#tabBar .logo i{display:none}</style></head>');
-const sample=JSON.parse(read('src/cee.json'));
-sample.slides=[];sample.meta={title:'',meetingAndDate:''};
+const sample={schemaVersion:2,meta:{title:'',meetingAndDate:''},assets:{},slides:[]};
 const files=Array.from(template.matchAll(/<script defer src="([^"]+)"><\/script>/g),m=>m[1]);
 const styles=Array.from(template.matchAll(/<link rel="stylesheet" href="([^"]+)">/g),m=>m[1]);
 const bare=template.replace(/<script defer src="[^"]+"><\/script>|<link rel="stylesheet" href="[^"]+">/g,'');
@@ -23,7 +22,6 @@ function scripts(doc){
 export function desktop(app){
   fs.copyFileSync('src/vendor/fflate.js',app+'fflate.js');
   for(const dir of ['fonts','assets']) fs.mkdirSync(app+dir,{recursive:true});
-  for(const a of Object.values(sample.assets)) fs.copyFileSync('src/'+a.src,app+a.src);
   for(const dir of ['src/vendor','resources/fonts']){
     for(const name of fs.readdirSync(dir)) if(name.endsWith('.woff2')) fs.copyFileSync(dir+'/'+name,app+'fonts/'+name);
   }
@@ -43,7 +41,6 @@ export function desktop(app){
 const math=read('src/vendor/katex.min.css').replace(/src:url\(fonts\/([\w-]+\.woff2)\)[^}]+/g,
   (_,name)=>'src:url(fonts/'+name+') format("woff2")');
 const web=structuredClone(sample);
-for(const a of Object.values(web.assets)) a.src='data:'+a.mimeType+';base64,'+inline('src/'+a.src);
 const css=styles.map(name=>name==='katex.css'?math.replace(/url\(fonts\/([^)]+)\)/g,
   (_,name)=>'url(data:font/woff2;base64,'+inline('src/vendor/'+name)+')'):read('src/'+name)).join('\n');
 if(/url\((?!["']?data:)/.test(css)||css.split('data:font/woff2').length!==21) throw Error('Unexpected fonts');
@@ -53,4 +50,4 @@ const bundled=bare.replace("script-src 'self'","script-src 'sha256-"+hash+"'").r
   .replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script>'+js+'</script></body>');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/index.html',bundled);
-console.log('NoteSlide 3.1 · dist/index.html');
+console.log('NoteSlide 3.2 · dist/index.html');

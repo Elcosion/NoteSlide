@@ -11,10 +11,10 @@ const schema=JSON.parse(fs.readFileSync(new URL('../schema/ai-deck.schema.json',
 const file={type:'string',minLength:1},index={type:'integer',minimum:1},indices={type:'array',items:index,minItems:1,uniqueItems:true};
 const bool={type:'boolean'},obj={type:'object'},common={deck:file,output:file};
 const definitions=[
- ['get_schema','获取 13 种版式、JSON Schema 与 SVG 静帧约定',{},[]],
- ['create_deck','用声明式对象建稿并检查真实排版。base 为图片基准目录。',{input:obj,output:file,template:file,base:file},['input','output']],
+ ['get_schema','获取 13 种版式、三套母版、过场、文献及表格高亮 Schema 与 SVG 静帧约定',{},[]],
+ ['create_deck','按 theme.surfacePreset 或 .nstpl 建稿，支持 transition、citation、tinted、verticalAlign 与 highlightRows。base 为图片基准目录。',{input:obj,output:file,template:file,base:file},['input','output']],
  ['inspect_deck','读取文稿或模板结构、公式和备注',{deck:file},['deck']],
- ['upsert_slide','按 1 起始页号替换。省略 index 追加，省略 output 原地修改。',{...common,index,slide:obj,base:file},['deck','slide']],
+ ['upsert_slide','按 1 起始页号替换，支持 citation 及卡片 tinted、verticalAlign、highlightRows。省略 index 追加，省略 output 原地修改。',{...common,index,slide:obj,base:file},['deck','slide']],
  ['delete_slides','删除指定页号，至少保留一页。省略 output 原地修改。',{...common,indices},['deck','indices']],
  ['reorder_slides','用全部页号的排列重排，省略 output 原地修改。',{...common,indices},['deck','indices']],
  ['replace_image','替换第 index 页第 cardIndex 卡首图。image 为含 image 路径或 svg 的对象，支持 autoTrim 和 annotations。',{...common,index,cardIndex:index,image:obj,base:file},['deck','index','cardIndex','image']],
@@ -82,7 +82,7 @@ for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity}
   const {id,method,params}=msg;
   if(id===undefined)continue;
   switch(method){
-    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'3.1.0'}}});break;
+    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'3.2.0'}}});break;
     case 'ping':respond(id,{result:{}});break;
     case 'tools/list':respond(id,{result:{tools}});break;
     case 'tools/call':
