@@ -1,5 +1,7 @@
 # NoteSlide 3.1.0
 
+[官网展示站](https://elcosion.github.io/NoteSlide/) · [免安装在线试用](https://elcosion.github.io/NoteSlide/app/) · [下载 v3.1.0](https://github.com/Elcosion/NoteSlide/releases/tag/v3.1.0)
+
 离线编辑科研汇报，保存为可携带的 `.noteslide` 工程，放映或导出 16∶9 矢量 PDF、A4 讲义和高清 PNG。首次无参数启动打开五页「快速上手教程」。
 
 ## 直接使用

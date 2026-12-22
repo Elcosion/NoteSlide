@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="NoteSlide 离线科研演示编辑器。用 Bento 便签排版、展示实验图与公式，导出矢量 PDF。">
+  <title>NoteSlide · 科研演示，井然有序</title>
+  <link rel="icon" href="assets/NoteSlide.svg">
+  <link rel="preload" href="site.js" as="script">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{if(localStorage.getItem('noteslide.site.lang')==='en')document.documentElement.lang='en'}catch{}</script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.4.6.1.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.1-.78.42-1.3.76-1.6-2.67-.31-5.47-1.34-5.47-5.95 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.62-2.81 5.63-5.49 5.94.43.37.82 1.1.82 2.22v3.3c0 .32.22.69.83.58A12 12 0 0 0 12 0Z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5Q6 2.8 7.6 3.7L20 11q1.6 1 0 2L7.6 20.3Q6 21.2 6 19.5Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="i-desk" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M8 4v16M3 9h4"/></symbol>
+<symbol id="i-large" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-learn" viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v7"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V6q0-3 3-3h8q2 0 2 2"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-slide" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 22 4-5 4 5M7 12l3-4 4 3 3-4"/></symbol>
+<symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></symbol>
+</svg>
+<header>
+  <div class="navbar wrap">
+    <a class="brand" href="#top"><img width="32" height="32" src="assets/NoteSlide.svg" alt="">NoteSlide</a>
+    <nav id="links"><a href="#features"><span data-en="Features">特性</span></a><a href="#science"><span data-en="Research">科研套件</span></a><a href="#present"><span data-en="Present">放映</span></a><a href="#ai"><span data-en="AI Engine">AI 引擎</span></a><a href="#download"><span data-en="Download">下载</span></a></nav>
+    <div class="actions">
+      <div class="lang"><button lang="zh-CN" data-lang="zh-CN">中文</button><span>/</span><button lang="en" data-lang="en">EN</button></div>
+      <a class="github" aria-label="GitHub" href="https://github.com/Elcosion/NoteSlide"><svg class="icon" aria-hidden="true"><use href="#i-git"/></svg></a>
+      <a class="cta blue" href="./app/"><span data-en="Try Online">在线试用</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="menu" aria-controls="links" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero">
+  <svg class="waves" aria-hidden="true" viewBox="0 0 1440 500" preserveAspectRatio="none"></svg>
+  <div class="wrap">
+    <div class="colors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1><span data-en="Research slides, ">科研演示，</span><strong data-en="made simple.">井然有序。</strong></h1>
+    <p data-en="An offline-first Bento editor for research talks, with 16:9 vector PDF export and native AI tools.">离线优先的 Bento 科研演示编辑器，支持 16∶9 矢量 PDF 与 AI 原生接口。</p>
+    <div class="buttons"><a class="cta blue" href="./app/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Try Online">立即在线试用</span></a><a class="cta white" href="https://github.com/Elcosion/NoteSlide/releases/download/v3.1.0/NoteSlide-Portable-3.1.0-x64.exe"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span data-en="Windows Portable">下载 Windows 便携版</span><small>v3.1.0</small></a></div>
+    <div class="secondary"><a href="https://github.com/Elcosion/NoteSlide/releases/download/v3.1.0/NoteSlide-Setup-3.1.0-x64.exe"><span data-en="Windows installer">Windows 安装版</span></a><b>·</b><a href="https://github.com/Elcosion/NoteSlide/releases/tag/v3.1.0"><span data-en="Release notes">查看发行说明</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <div class="viewer showcase">
+      <div class="choices "><button type="button" data-photo="accents_shown" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-desk"/></svg><span data-en="Workspace">主工作区</span></button>
+<button type="button" data-photo="large_canvas" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-large"/></svg><span data-en="Focus mode">大画布</span></button>
+<button type="button" data-photo="tutorial_grid" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-learn"/></svg><span data-en="Tutorial">新手教程</span></button>
+<button type="button" data-photo="ai_workspace" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg><span data-en="AI workspace">AI 编稿</span></button></div>
+      <button class="shot screen" type="button" aria-haspopup="dialog"><img fetchpriority="high" src="assets/accents_shown.webp" alt="主工作区：城市微气候研究" data-alt="Urban microclimate study in the editor"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+      <p data-en="Actual editor window · Click the workspace to enlarge">实际编辑界面 · 点击工作区放大查看</p>
+    </div>
+  </div>
+</div>
+<section class="wrap chapter" id="features">
+  <div class="eyebrow"><i></i><span data-en="Features">特性</span></div>
+  <h2 data-en="A layout that adapts to your content.">内容变了，版式跟着变。</h2>
+  <div class="bento">
+    <article class="card viewer wide">
+      <h3 data-en="Keep metrics in step">整组数字，始终对齐</h3>
+      <p data-en="Linked cards share a type size. Add a longer explanation and the row scales down together. Remove it to restore the original size.">同组便签按最长的内容统一字号。添一行说明，字号一起缩小；删掉它，整组回到原来的大小。</p>
+      <div class="choices "><button type="button" data-photo="fit_base" aria-pressed="true"><span data-en="Original">原始内容</span></button>
+<button type="button" data-photo="fit_group" aria-pressed="false"><span data-en="More text">增加说明</span></button></div><button class="shot fit" type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/fit_base.webp" alt="四项指标的同步字号对照" data-alt="Four metrics with synchronized type sizes"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+    <article class="card narrow">
+      <h3 data-en="Nine ways to dock">九个停靠区，一页铺满</h3>
+      <p data-en="Dock at a page edge, split a card at any edge, or swap at the center. Drag the small handle between cards to resize them.">拖到页面四边开新栏，贴近便签四边拆分，移到中央互换。轻拖两卡之间的小药丸，就能调节比例。</p>
+      <div class="dock"><div class="mock"><i></i><i></i><i></i></div><label><input id="ratio" type="range" min="20" max="80" value="54"><span data-en="Drag to resize the columns">拖动调节栏宽</span></label></div>
+    </article>
+    <article class="card viewer row">
+      <h3 data-en="Room for the canvas">让画布给工具腾出空间</h3>
+      <p data-en="Press backslash to focus. Move to either edge to reveal the sidebar while the whole slide stays visible. Scroll the palette wheel to preview all six accents across the deck.">按反斜杠进入大画布。指向边缘，抽屉推开画布，整页仍在视野里。滚动右栏的配色轮，实时预览全稿六种彩线。</p>
+      <div class="choices "><button type="button" data-photo="large_canvas" aria-pressed="true"><span data-en="Focus">专注模式</span></button>
+<button type="button" data-photo="drawer_left" aria-pressed="false"><span data-en="Open sidebar">展开抽屉</span></button>
+<button type="button" data-photo="accents_shown" aria-pressed="false"><span data-en="Color wheel">配色滚轮</span></button></div><button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/large_canvas.webp" alt="大画布与推挤抽屉" data-alt="Slide in focus mode with push-aside panels"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+
+  </div>
+</section>
+<section class="wrap chapter" id="science">
+  <div class="eyebrow"><i></i><span data-en="Research">科研套件</span></div>
+  <h2 data-en="From raw data to clear figures.">从原始数据，到清晰的图表。</h2>
+  <div class="bento">
+    <article class="card wide">
+      <h3 data-en="Trim margins, keep the source">去掉白边，保留原图</h3>
+      <p data-en="Drag the divider to compare margins. Crops are reversible, and vector labels and arrows stay pinned to the original coordinates.">左右拖动分界线，对比去白边前后的实验图。裁切随时可重置，箭头和标签始终跟着原图坐标。</p>
+      <div class="compare"><img loading="lazy" src="assets/trim_after.webp" alt="去白边后" data-alt="After trimming"><img loading="lazy" src="assets/trim_before.webp" alt="去白边前" data-alt="Before trimming"><span data-en="Before">原图</span><span data-en="After">去白边</span><label><input type="range" id="trim" min="0" max="100" value="46"><i>‹ ›</i></label></div>
+    </article>
+    <article class="card viewer narrow">
+      <h3 data-en="More space for figures">图注留白，还给图片</h3>
+      <p data-en="Clear the caption and the figure fills the gap. Select the image to add a caption again.">清空图注后，图片自动占满空位。需要补充说明时，点「＋ 图注」重新展开。</p>
+      <div class="choices "><button type="button" data-photo="caption_full" aria-pressed="true"><span data-en="Caption">有图注</span></button>
+<button type="button" data-photo="caption_folded" aria-pressed="false"><span data-en="No caption">空图注</span></button></div><button class="shot caption" type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/caption_full.webp" alt="图注折叠对照" data-alt="Figure with and without its caption"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+    <article class="card third">
+      <h3 data-en="Paste to create a card">粘贴，即成卡</h3>
+      <p data-en="Press Ctrl+V on the canvas to turn images, tables, lists or equations into cards.">在画布上按 Ctrl+V，自动识别图片、表格、列表与公式。</p>
+      <button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/smart_paste.webp" alt="粘贴生成数据图、表格与公式" data-alt="Plot, table and equation cards created by pasting"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+    <article class="card third">
+      <h3 data-en="Offline KaTeX">离线 KaTeX</h3>
+      <p data-en="Type \sg and press Space for σ. Find 88 scientific symbols in the Ω panel.">输入 \sg 再按空格，展开为 σ。用 Ω 面板搜索 88 个科研符号。</p>
+      <div class="math"><kbd>\sg</kbd><kbd>Space</kbd> → <em>σ</em></div>
+    </article>
+    <article class="card third">
+      <h3 data-en="Tables built for data">数据自成三线表</h3>
+      <p data-en="Paste from Excel or Markdown, then add uncertainties and equations inside cells.">粘贴 Excel 或 Markdown 表格，直接在单元格里标出误差和公式。</p>
+      <button class="shot table" type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/03.webp" alt="AI 示例中的工作点数据表" data-alt="Example table comparing operating points"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+
+  </div>
+</section>
+<section class="wrap chapter" id="present">
+  <div class="eyebrow"><i></i><span data-en="Present">放映</span></div>
+  <h2 data-en="Keep the focus on your point.">讲到哪里，重点就在哪里。</h2>
+  <div class="bento">
+    <article class="card talk">
+      <h3 data-en="Hold to straighten a stroke">停一停，手绘变规整</h3>
+      <p data-en="Hold and move to draw with a variable-width pen. Pause for 350 ms to smooth a circle or straighten a line. Press E to clear the slide.">长按并移动鼠标，笔锋随速度变化。画完停住 350 毫秒，圈和线会自动规整。按 E 清空本页笔迹。</p>
+      <button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/ink_comparison.webp" alt="左侧自然笔迹，右侧停顿矫正" data-alt="Freehand on the left, corrected strokes on the right"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+    <article class="card viewer talk">
+      <h3 data-en="Reveal one card at a time">逐卡揭晓</h3>
+      <p data-en="Step through a derivation in either direction. Click a figure to enlarge it. On two displays, keep your notes and the next slide on your own screen.">按顺序呈现推导，后退一步可收起。单击放大实验图，双屏放映时在自己的屏幕上查看备注和下一页。</p>
+      <div class="choices "><button type="button" data-photo="reveal_steps" aria-pressed="true"><span data-en="Edit steps">设置步序</span></button>
+<button type="button" data-photo="reveal_stage" aria-pressed="false"><span data-en="Present">放映效果</span></button></div><button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/reveal_steps.webp" alt="便签步序和实际放映" data-alt="Reveal order and presentation view"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+    <article class="card paper">
+      <h3 data-en="Take your notes with you">把备注一起带走</h3>
+      <p data-en="Export A4 handouts with notes beside your slides. The main PDF shows the final state of every reveal.">导出 A4 讲义，把幻灯片与演讲者备注放在同一页。正文 PDF 始终保留完整画面。</p>
+      <button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/handout_preview.webp" alt="A4 讲义打印预览" data-alt="A4 handout with speaker notes"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+    </article>
+
+  </div>
+</section>
+<section class="chapter wrap" id="ai">
+  <div class="eyebrow"><i></i><span data-en="AI Engine · v3.1">AI 引擎 · v3.1</span></div>
+  <h2 data-en="Draft with AI. Check in Chromium.">让 AI 编稿，让浏览器校稿。</h2>
+  <p data-en="Use the Agent Skill to structure your research. The local engine builds a NoteSlide deck you can edit card by card.">用 Agent Skill 把研究内容写成结构化文稿，交给本地引擎排版。输出仍是可以逐卡修改的 NoteSlide 工程。</p>
+  <ol class="flow">
+    <li>JSON + .nstpl<span data-en="Content and template">内容与模板</span></li>
+    <li>CLI / MCP<span data-en="Local build">本地编译</span></li>
+    <li>Chromium<span data-en="Layout checks">实测溢出和字号</span></li>
+    <li>PDF / PNG<span data-en="Vector slides and images">矢量文稿与高清图</span></li>
+  </ol>
+  <div class="bento">
+    <article class="card gallery viewer wide">
+      <div class="gallery-head"><h3 data-en="Generated slides">AI 成稿实览</h3><div class="pager"><button data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><output>01 / 05</output><button data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div></div>
+      <button class="shot " type="button" aria-haspopup="dialog"><img loading="lazy" src="assets/01.webp" alt="幅度校正与时间测量" data-alt="Amplitude correction and timing"><span class="expand"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></button>
+      <div class="choices "><button type="button" data-photo="01" aria-pressed="true"><span data-en="Title">封面</span></button>
+<button type="button" data-photo="02" aria-pressed="false"><span data-en="Figures">图像对比</span></button>
+<button type="button" data-photo="03" aria-pressed="false"><span data-en="Data">数据表</span></button>
+<button type="button" data-photo="04" aria-pressed="false"><span data-en="Math">公式</span></button>
+<button type="button" data-photo="05" aria-pressed="false"><span data-en="Thanks">致谢</span></button></div>
+    </article>
+    <article class="card narrow diagnosis">
+      <h3 data-en="Catch overflow before export">导出前，先定位溢出</h3>
+      <p data-en="An extra-long caption on slide 2, card 1 produced these diagnostic fields. After shortening it, all six slides passed.">刻意加长第 2 页第 1 张便签的图注，真实渲染后返回以下诊断字段。缩短图注再检查，六页全部通过。</p>
+      <pre><code>{
+  "slideIndex": <b>2</b>,
+  "cardIndex": <b>1</b>,
+  "severity": <em>"warning"</em>,
+  "code": <em>"OVERFLOW"</em>
+}</code></pre>
+      <a href="https://github.com/Elcosion/NoteSlide/tree/main/ai/skill"><span data-en="Read the Agent Skill">阅读 Agent Skill</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </article>
+        <article class="card full">
+      <h3 data-en="Connect your tools">连接你的工具</h3>
+      <p data-en="Run the example from the repository root with Node.js 22. Set NOTESLIDE_EXE to the installed NoteSlide.exe. Replace both MCP paths with absolute paths on your computer.">在仓库根目录运行示例。使用 Node.js 22，将 NOTESLIDE_EXE 指向已安装的 NoteSlide.exe。MCP 配置中的两条路径请换成本机绝对路径。</p>
+      <div class="snippets"><div class="code"><div><strong>noteslide-cli</strong><button data-copy="#cli"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-en="Copy">复制</span></button></div><pre id="cli"><code>node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template artifacts/v3.1/ai_template.nstpl -o output/talk.noteslide --pdf output/talk.pdf</code></pre></div><div class="code"><div><strong>MCP · stdio</strong><button data-copy="#mcp"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-en="Copy">复制</span></button></div><pre id="mcp"><code>{
+  "mcpServers": {
+    "noteslide": {
+      "command": "node",
+      "args": [
+        "D:/NoteSlide/ai/mcp/server.mjs"
+      ],
+      "env": {
+        "NOTESLIDE_EXE": "D:/Apps/NoteSlide/NoteSlide.exe"
+      }
+    }
+  }
+}</code></pre></div></div>
+    </article>
+
+  </div>
+</section>
+<section class="wrap chapter" id="download">
+  <div class="colors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h2 data-en="Choose your NoteSlide.">选择你的 NoteSlide。</h2>
+  <div class="bento">
+    <article class="card third release"><svg class="icon" aria-hidden="true"><use href="#i-windows"/></svg><h3 data-en="Portable">单文件便携版</h3><small>Windows x64 · v3.1.0 · 113.5 MiB</small><p data-en="Keep one EXE. Launch it to unpack once and reuse the local cache.">单独保存一个 EXE，双击启动。首次解压后复用本地缓存。</p><a class="cta blue" href="https://github.com/Elcosion/NoteSlide/releases/download/v3.1.0/NoteSlide-Portable-3.1.0-x64.exe"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span data-en="Download portable">下载便携版</span></a><button class="hash" data-copy="d206402cfceae34ac558afc53678667c5de2a7bab5ec077c9dc5decdb2bcd63a"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>SHA-256</span><code>d206402cfceae34ac558afc53678667c5de2a7bab5ec077c9dc5decdb2bcd63a</code></button></article>
+<article class="card third release"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><h3 data-en="Windows installer">Windows 安装版</h3><small>Windows x64 · v3.1.0 · 113.5 MiB</small><p data-en="Choose an install folder, add a shortcut and associate .noteslide and .nstpl files.">自选安装路径，支持桌面快捷方式和 .noteslide、.nstpl 文件关联。</p><a class="cta blue" href="https://github.com/Elcosion/NoteSlide/releases/download/v3.1.0/NoteSlide-Setup-3.1.0-x64.exe"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span data-en="Download installer">下载安装版</span></a><button class="hash" data-copy="8c0a0b912f5595802e8398066388befd8a1822a7e85a961aec55a7c0f2c46907"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>SHA-256</span><code>8c0a0b912f5595802e8398066388befd8a1822a7e85a961aec55a7c0f2c46907</code></button></article>
+    <article class="card third release"><svg class="icon" aria-hidden="true"><use href="#i-web"/></svg><h3 data-en="Browser edition">单文件网页版</h3><small>Chrome / Edge · HTML</small>
+      <p data-en="Start in a browser with no installation. Save the HTML file to work offline.">无需安装，打开即用。保存 HTML 文件后，断网也能编辑。</p>
+      <a class="cta blue" href="./app/"><span data-en="Try Online">在线试用</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="offline" href="./app/index.html" download="NoteSlide.html"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span data-en="Download offline HTML">下载离线 HTML</span></a>
+    </article>
+  </div>
+</section>
+<section class="wrap faq">
+  <h2 data-en="Frequently asked questions">常见问题</h2>
+  <details><summary><span data-en="Does the online editor upload my slides?">在线试用会上传我的文稿吗？</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p data-en="Your browser processes the slides and images locally. No sign-in is required. Save a .noteslide file before closing the tab.">文稿与图片在本机浏览器内处理，无需登录。关闭页面前，请将 .noteslide 文件保存到本地。</p></details>
+  <details><summary><span data-en="Where should I start?">第一次使用，从哪里开始？</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p data-en="The editor opens a five-slide interactive tutorial. Reopen it via 文件 → 快速上手教程. The editor interface is currently in Chinese.">在线试用会打开五页动态教程。也可从「文件 → 快速上手教程」重新打开。当前编辑器界面为中文。</p></details>
+  <details><summary><span data-en="Can I import or export PowerPoint files?">可以导入或导出 PowerPoint 吗？</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p data-en="NoteSlide uses .noteslide projects and .nstpl templates. PPTX conversion is unavailable. Share a 16:9 vector PDF or high-resolution PNG files.">NoteSlide 使用独立的 .noteslide 工程和 .nstpl 模板，不支持 PPTX 互转。分享时可导出 16∶9 矢量 PDF 或高清 PNG。</p></details>
+  <details><summary><span data-en="Do I need an AI account?">需要 AI 账号吗？</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p data-en="Local layout, checks and export need no account. To generate content, connect your own AI tool and choose what data to share with it.">本地排版、检查、导出都无需账号。要让 AI 撰写内容，请连接自己的工具，并自行决定向它提供哪些数据。</p></details>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img width="32" height="32" src="assets/NoteSlide.svg" alt="">NoteSlide</a><small>v3.1.0</small><div><a href="https://github.com/Elcosion/NoteSlide">GitHub</a><a href="https://github.com/Elcosion/NoteSlide/releases/tag/v3.1.0"><span data-en="Releases">发行版本</span></a></div>
+<p data-en="With thanks to Noto, Inter, JetBrains Mono, KaTeX, fflate and Electron.">感谢 Noto、Inter、JetBrains Mono、KaTeX、fflate 与 Electron 等开源项目。</p>
+</div></footer>
+<dialog><button class="close"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><img alt=""></dialog>
+<div role="status" id="status"></div>
+<script src="site.js"></script>
+</body>
+</html>
