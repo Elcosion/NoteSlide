@@ -1,7 +1,7 @@
 'use strict';
 const AIWorkspace=(()=>{
   const storageKey='noteslide.ai.v5',initialShortcut='Ctrl+Shift+A';
-  const styles={surface:'apple-light',showAccents:false,showNumbers:false,inlineNumbers:true,tableStyle:'apple-clean',imageRadiusPt:0,minBodyPt:11};
+  const styles={surface:'apple-light',showAccents:false,showNumbers:false,inlineNumbers:true,tableStyle:'apple-clean',imageRadiusPt:0,minBodyPt:11,density:'standard'};
   let prefs=/** @type {any} */({});
   try{prefs=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
   function preferences(){
@@ -10,6 +10,26 @@ const AIWorkspace=(()=>{
   const live=()=>typeof LiveEditor!=='undefined'?LiveEditor:null;
   const connected=()=>host.desktop&&live()?.enabled()&&live()?.connected();
   let load=()=>{};
+  const localKey=()=>host.sourcePath()||host.sessionInfo().tabId;
+  const pending=new Map();
+  async function feedback(file,current,delivery=undefined){
+    const api=storage.api;
+    if(!api)return;
+    const before=await api.feedback('baseline',file);
+    return api.feedback(delivery?'deliver':'report',file,delivery,HumanFeedback.compare(before,current),delivery?current:undefined);
+  }
+  function deliver(previous){
+    const baseline=HumanFeedback.snapshot(project);
+    if(!host.sourcePath())pending.set(host.sessionInfo().tabId,baseline);
+    feedback(localKey(),previous,baseline).catch(e=>message('未记录交付基线：'+e.message));
+  }
+  function saved(t){
+    if(!storage.api||!t.filePath)return;
+    const current=HumanFeedback.snapshot(t.project),first=pending.get(t.tabId);
+    pending.delete(t.tabId);
+    const job=first?storage.api.feedback('deliver',t.filePath,first,[]).then(()=>feedback(t.filePath,current)):feedback(t.filePath,current);
+    job.catch(e=>message('未记录修改反馈：'+e.message));
+  }
   function settings(){
     const body=element($('aiPane'),'section','aiPrefs');
     $('aiPane').prepend(body);
@@ -45,6 +65,7 @@ const AIWorkspace=(()=>{
         const json=JSON.parse(style.value.trim()||'{}');
         if(!json||typeof json!=='object'||Array.isArray(json)||Object.keys(json).some(k=>!Object.hasOwn(styles,k)||typeof json[k]!==typeof styles[k])||
           json.surface!==undefined&&!['apple-light','dark-keynote','swiss-paper','pure-white'].includes(json.surface)||
+          json.density!==undefined&&!['standard','compact','spacious'].includes(json.density)||
           json.tableStyle!==undefined&&!Object.hasOwn(TableStyle.presets,json.tableStyle)||
           json.imageRadiusPt<0||json.imageRadiusPt>100||json.minBodyPt<11||json.minBodyPt>72)throw Error('请检查风格字段、母版与表格样式名称、圆角和字号');
         const next={stylePreference:json,global:globalPref.value,shortcut:shortcut.value};
@@ -55,7 +76,51 @@ const AIWorkspace=(()=>{
         msg.textContent='偏好已保存';msg.classList.remove('failed');
       }catch(e){msg.textContent=String(e);msg.classList.add('failed')}
     }).className='primary';
+    const learned=element(body,'details');
+    learned.hidden=!storage.api;
+    const summary=element(learned,'summary','','人工修改与偏好');
+    const list=element(learned,'div');
+    async function refresh(){
+      if(!storage.api)return;
+      const key=localKey(),report=await feedback(key,HumanFeedback.snapshot(project));
+      if(key!==localKey())return;
+      list.replaceChildren();
+      summary.textContent='人工修改与偏好 · '+report.suggestions.length+' 条待确认';
+      element(list,'p','',report.hasBaseline?'相对上次 AI 交付有 '+report.changes.length+' 项变化。':'本稿暂无 AI 交付基线。');
+      element(list,'p','','本机已确认 '+JSON.stringify(report.stylePreference));
+      element(list,'small','',report.preferencesPath);
+      if(report.changes.length){
+        const record=element(list,'details');
+        element(record,'summary','','查看变化明细');
+        const labels={showNumbers:'编号',showAccents:'彩线',imageCrop:'裁边',imageTransform:'图像视野',rect:'位置与尺寸',
+          fontSizePt:'字号',tableStyle:'表格风格',surface:'母版',density:'密度',content:'内容',notes:'备注',imageFingerprint:'图像'};
+        for(const c of report.changes){
+          const i=project.slides.findIndex(s=>s.id===c.slideId);
+          const where=i<0?'全稿':'第 '+(i+1)+' 页';
+          const value=['content','notes','imageFingerprint'].includes(c.field)?'已修改':JSON.stringify(c.before)+' → '+JSON.stringify(c.after);
+          element(record,'p','',where+' · '+(labels[c.field]||c.field)+' '+value);
+        }
+      }
+      for(const item of report.suggestions){
+        const label='确认 '+item.field+' = '+item.value+'（'+item.count+' 次）';
+        button(list,'',label,label,()=>host.run(async()=>{
+          const prev=prefs.stylePreference||{};
+          if(style.value!==JSON.stringify(prefs.stylePreference??styles,null,2))throw Error('请先保存正在编辑的偏好。');
+          if(Object.hasOwn(prev,item.field)&&prev[item.field]!==item.value&&!confirm('将已有 '+item.field+' 从 '+prev[item.field]+' 改为 '+item.value+'？'))return;
+          if(localKey()!==key)throw Error('当前文稿已变更，请重新打开偏好。');
+          await storage.api?.feedback('confirm',key,item);
+          prefs.stylePreference={...prev,[item.field]:item.value};
+          localStorage.setItem(storageKey,JSON.stringify(prefs));load();
+        }));
+      }
+      button(list,'clearFeedback','清空本机反馈记录和已提炼偏好','清空反馈与提炼偏好',()=>host.run(async()=>{
+        await storage.api?.feedback('clear',key);pending.clear();
+        for(const [k,v] of Object.entries(report.stylePreference))if(prefs.stylePreference?.[k]===v)delete prefs.stylePreference[k];
+        localStorage.setItem(storageKey,JSON.stringify(prefs));load();
+      }));
+    }
     load=()=>{
+      refresh().catch(e=>{summary.textContent='反馈读取失败 '+e.message});
       enable.checked=!!(host.desktop&&live()?.enabled());
       const p=preferences();
       style.value=JSON.stringify(prefs.stylePreference??styles,null,2);
@@ -160,7 +225,7 @@ const AIWorkspace=(()=>{
         const state=await live()?.state();
         if(drawer.hidden||!valid()||before!==selection||stamp!==revision)throw Error('内容已变化，请重新确认任务');
         const context={
-          version:'5.0.0',documentName:state?.documentName||name.textContent,filePath:host.sourcePath()||null,
+          version:'5.1.0',documentName:state?.documentName||name.textContent,filePath:host.sourcePath()||null,
           deckRevision:state?.deckRevision||project.meta.updatedAt,slideId:slide().id,slideIndex:current+1,
           scope:frame?'region':scope,selectedElementIds:ids,aiGuard:AIGuard.policy(project.aiGuard),
           preferences:preferences(),manualProtection:true,slideLocked:!!slide().aiLock?.locked,
@@ -169,7 +234,7 @@ const AIWorkspace=(()=>{
           }))
         };
         const text=[
-          '请使用 NoteSlide 5.0 完成以下任务。',request,
+          '请使用 NoteSlide 5.1 完成以下任务。',request,
           '仅在指定范围内修改，保持原始数据、误差、公式、单位和实验图不变，尊重所有人工调整与对象锁。',
           frame?'仅处理截图中命中的元素，禁止修改 protectedElementIds 或框外内容。':'',
           '先用 noteslide_get_editor_state 核对文件与修订号，按需使用 noteslide_get_outline、noteslide_get_slide 读取内容。',
@@ -265,5 +330,5 @@ const AIWorkspace=(()=>{
     },true);
     return more;
   }
-  return {bind,preferences,loadPreferences:()=>load()};
+  return {bind,preferences,deliver,saved,loadPreferences:()=>load()};
 })();

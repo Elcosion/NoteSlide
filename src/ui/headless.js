@@ -164,7 +164,58 @@ Object.assign(globalThis,{Headless:(()=>{
     if(templateCache?.bytes!==bytes)templateCache={bytes,doc:(await read(bytes)).doc};
     return structuredClone(templateCache.doc);
   }
-  async function load({bytes,input,template,edit,inspectOnly,other,expected,dryRun,overwrite,allowDataChange,variant,renderMode}){
+  async function trial(p,bytes,preview){
+    let width=p.widthPt,height=p.heightPt,adjacent=16,theme,typography,background;
+    const inherited=/** @type {any} */({});
+    const type=p.svg||p.image?'image':p.table?'table':'text';
+    if(bytes||p.layout){
+      if(bytes&&p.layout)throw Error('工程与版式请二选一');
+      const slide={layout:p.layout,title:'标题',...(p.layout==='blank'?{cards:[{body:'正文'}]}:{})};
+      const doc=bytes?(await read(bytes)).doc:await compile({slides:[slide]},null);
+      await measure(doc);
+      theme=doc.theme;typography=doc.typography;
+      const s=p.slideId?doc.slides.find(s=>s.id===p.slideId):doc.slides[(p.slide||1)-1];
+      if(!s)throw Error('SLIDE_NOT_FOUND');
+      const cards=aiCards(s),c=p.cardId?cards.find(c=>c.id===p.cardId):cards[(p.card||1)-1];
+      if(!c)throw Error('CARD_NOT_FOUND');
+      const candidates=c.blocks.filter(b=>!b.detachedId&&b.rect?.h&&b.rect?.w&&!['step','title'].includes(b.kind));
+      const target=p.elementId?c.blocks.find(b=>b.id===p.elementId):candidates.filter(b=>!preview||b.type===type)
+        .sort((a,b)=>b.rect.w*b.rect.h-a.rect.w*a.rect.h)[0]||candidates[0];
+      if(!target)throw Error('ELEMENT_NOT_FOUND: 无可用内容槽');
+      width=target.rect.w;height=target.rect.h;background=s.backgroundColor;
+      if(target.type==='text'&&type==='text')inherited.fontSizePt=target.doc?.fontSizePt??target.defaultFontSizePt;
+      if(target.type==='table'&&p.table?.[0]?.length===target.colWeights.length)
+        for(const k of ['compact','colWeights','colAligns','fontSizePt','tableStyle','hasHeaderRow'])inherited[k]=target[k];
+      const fields=[...cards.filter(n=>n!==c),c].flatMap(n=>n.blocks).filter(b=>b.kind==='body'&&nodeEl(b));
+      if(fields.length)adjacent=Math.round(parseFloat(getComputedStyle(nodeEl(fields[0])).fontSize)*75)/100;
+    }
+    if(![width,height].every(Number.isFinite)||width<=0||height<=0||width>960||height>540)throw Error('请指定版式、工程卡槽或有效宽高 (pt)');
+    const budget={ok:true,availableWidthPt:width,availableHeightPt:height,recommendedAspectRatio:width/height,
+      recommendedMinFontSizePt:13,adjacentBodyFontSizePt:adjacent,canvasBg:background||theme?.surface?.canvasBg||surfacePreset('apple-light').canvasBg,
+      surface:theme?.surface?.presetId||'apple-light'};
+    if(!preview)return budget;
+    p={...inherited,...p};
+    if(p.fontSizePt!=null&&(!Number.isFinite(p.fontSizePt)||p.fontSizePt<=0||p.fontSizePt>96))throw Error('试排字号无效');
+    if([p.text,p.svg,p.image,p.table].filter(x=>x!=null).length!==1)throw Error('请选择一种试排内容');
+    if(p.table)p.table=p.table.map(row=>row.map(String));
+    const spec={...p,type:'free-'+type,rect:{x:0,y:0,w:width,h:height},paddingPt:0,defaultFontSizePt:p.fontSizePt??adjacent};
+    delete spec.id;delete spec.elementId;
+    const doc=await compile({theme,typography,slides: [{layout:'blank',hideTitle:true,freeElements:[spec]}]},null);
+    const n=doc.slides[0].freeElements[0];
+    const issues=await measure(doc);
+    const m=/** @type {any} */(await AIVision.query('measure_element',{elementId:n.id}));
+    const overflowLines=Math.max(0,...issues.map(d=>d.overflowLines||0),m.overflow?1:0,Math.ceil((-m.remainingHeight-.75)/(m.actualFontSize||14)/1.22));
+    const {minEffectiveFontSizePt,scaleFactor,minTextSnippet,hasSmallTextWarning,whitespaceRatioBeforeTrim,clipped,texts}=m;
+    const fits=!overflowLines&&!m.clipped&&!m.hasSmallTextWarning;
+    const suggestion=m.clipped?'请扩大 SVG 视窗或调整裁切。':m.hasSmallTextWarning?
+      '最小字号 '+m.minEffectiveFontSizePt.toFixed(1)+' pt，建议改全宽图或将源字号放大 '+(13/m.minEffectiveFontSizePt).toFixed(2)+' 倍。':
+      overflowLines?'请增加卡槽高度或拆页，保留证据与限定条件。':'可放入目标卡槽。';
+    const image=doc.assets[n.imageAssetId],crop=image&&cropBox(image,n.imageCrop);
+    return {...budget,fits,overflowLines,actualFontSizePt:m.actualFontSize??m.minEffectiveFontSizePt??null,
+      remainingHeightPt:crop?height-crop.height*SvgMetrics.scale(crop,n.rect):m.remainingHeight,
+      minEffectiveFontSizePt,scaleFactor,minTextSnippet,hasSmallTextWarning,whitespaceRatioBeforeTrim,clipped,texts,suggestion};
+  }
+  async function load({feedback,profile,guardSnapshot,priorSnapshot,beforeBytes,bytes,input,template,edit,inspectOnly,other,expected,dryRun,overwrite,allowDataChange,variant,renderMode}){
     replacementWarnings.clear();
     const raw=bytes?Uint8Array.fromBase64(bytes):null;
     const original=raw?await archive.open(raw):null;
@@ -188,6 +239,7 @@ Object.assign(globalThis,{Headless:(()=>{
       }
     }
     const before=edit?structuredClone(doc):null;
+    const previous=feedback&&(before||overwrite)?HumanFeedback.snapshot(before||(await read(overwrite)).doc):null;
     const extra=/** @type {any} */({});
     if(other){
       const comparison=await read(other);
@@ -215,15 +267,29 @@ Object.assign(globalThis,{Headless:(()=>{
     const packed=input?archive.pack(doc):!changed?null:edit.action==='restore'?archive.pack(doc):
       edit.patch?await archive.patch(raw,doc,edit):await archive.patch(raw,doc,{action:'atomic',before});
     const deckRevision=packed?await revision(packed):prior;
-    if(variant!=null||renderMode&&doc.activeVariantId){
+    const projected=variant!=null||renderMode&&doc.activeVariantId;
+    if(projected){
       const view=VariantOrder.projectDeck(doc,variant??doc.activeVariantId);
       doc={...view,footer:Privacy.subset(doc,view.slides).footer};
     }
     const issues=await measure(doc);
+    if(feedback||profile){
+      const snapshot=HumanFeedback.snapshot(doc);
+      if(feedback)extra.feedback={snapshot,previous,changes:HumanFeedback.compare(priorSnapshot,previous||snapshot)};
+      if(profile){
+        const reference=beforeBytes?(await read(beforeBytes)).doc:null;
+        if(reference){
+          if(projected)reference.slides=reference.slides.filter(s=>doc.slides.some(page=>page.id===s.id));
+          for(const violation of AIGuard.compare(reference,doc))issues.push({code:'DATA_INTEGRITY_VIOLATION',
+            slideIndex:violation.slideIndex,slideId:violation.slideId,field:violation.field,detail:'与指定原稿的受保护内容不一致，请核对授权。'});
+        }
+        Object.assign(extra,AcademicLint.check(doc,pages,issues,profile,reference?HumanFeedback.snapshot(reference):guardSnapshot||priorSnapshot,snapshot,!!projected));
+      }
+    }
     const slideCount=pages.length,backupSlideCount=doc.slides.filter(s=>s.isBackup).length;
     return {ok:!issues.some(x=>x.code.endsWith('OVERFLOW')),slideCount,mainSlideCount:slideCount-backupSlideCount,backupSlideCount,
-      deckRevision,...(changed?{previousRevision:prior}:{}),...extra,
-      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...(inspectOnly?{variants:doc.variants||[],activeVariantId:doc.activeVariantId??null,aiGuard:doc.aiGuard,meta:doc.meta,surfacePreset:doc.theme.surface?.presetId||'apple-light',transition:doc.transition||'none',slides:inspect()}:{}),
+      deckRevision,...(changed?{previousRevision:prior}:{}),
+      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...extra,...(inspectOnly?{variants:doc.variants||[],activeVariantId:doc.activeVariantId??null,aiGuard:doc.aiGuard,meta:doc.meta,surfacePreset:doc.theme.surface?.presetId||'apple-light',transition:doc.transition||'none',slides:inspect()}:{}),
       ...(packed&&!dryRun?{encoded:packed.toBase64()}:{})};
   }
   async function contact({indices,cols,width,warnings}){
@@ -268,5 +334,5 @@ Object.assign(globalThis,{Headless:(()=>{
     await document.fonts.ready;
   }
   function reset(){for(const fn of undo)fn();undo=[]}
-  return {markdown:dir=>MarkdownExport.files(project,dir,storage.source),compile,load,contact,png,prepare,reset};
+  return {trial,markdown:dir=>MarkdownExport.files(project,dir,storage.source),compile,load,contact,png,prepare,reset};
 })()});

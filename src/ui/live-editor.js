@@ -95,8 +95,11 @@ const LiveEditor=(()=>{
       fresh(rev);
       if(isPresenting()||dragging||printing)throw Error('请返回编辑状态');
       archive.pack(merged);
+      const previous=HumanFeedback.snapshot(project);
       dismiss();clearEditing();
       mutate(()=>{project=merged;current=idx(project)},'应用 AI 提案');
+      // Only accepted proposals advance the local feedback baseline.
+      AIWorkspace.deliver(previous);
     }
     function show(mode){
       handle.modal?.remove();
@@ -176,7 +179,7 @@ const LiveEditor=(()=>{
       if(method==='get_design_preferences')return {ok:true,...AIWorkspace.preferences()};
       if(method==='snapshot'){
         await host.hydrate();fresh(rev);
-        return {ok:true,encoded:archive.pack(project).toBase64(),deckRevision:rev};
+        return {ok:true,encoded:archive.pack(project).toBase64(),filePath:host.sourcePath()||host.sessionInfo().tabId,deckRevision:rev};
       }
       if(method==='apply_operations')return await propose(p,rev);
       const result=await query(method,p,rev);fresh(rev);return result;

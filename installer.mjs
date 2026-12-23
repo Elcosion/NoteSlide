@@ -8,8 +8,8 @@ import zip from './src/vendor/fflate.js';
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const pkg='resources/packaging';
-const out=path.resolve('output/v5.0/package');
-const source=path.resolve('release/NoteSlide-win32-x64-5.0.0');
+const out=path.resolve('output/v5.1/package');
+const source=path.resolve('release/NoteSlide-win32-x64-5.1.0');
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
 if(process.platform!=='win32')throw Error('Run the Windows installer build on Windows.');
 const tool=fs.readFileSync(pkg+'/nsis-3.11.zip');
@@ -54,12 +54,19 @@ if(Object.keys(manifest).some(file=>/^resources[\\/]app[\\/]assets[\\/]image\d*\
 for(const file of ['dist/index.html',path.join(source,'resources/app/app.js')]){
   if(/"cee-\d+-\d+"/i.test(fs.readFileSync(file,'utf8')))throw Error('Unexpected sample assets in '+file);
 }
-if(JSON.parse(fs.readFileSync(path.join(source,'resources/app/package.json'))).version!=='5.0.0')
+if(JSON.parse(fs.readFileSync(path.join(source,'resources/app/package.json'))).version!=='5.1.0')
   throw Error('Unexpected packaged Electron version');
 const icon=path.join('resources/app/assets/app.ico');
 const required=['NoteSlide.exe','bin/noteslide.cmd','resources/app/server.mjs','resources/app/md-deck-parser.js','resources/app/SKILL.md',icon,'resources/app/assets/doc.ico','resources/app/assets/tpl.ico',
   'resources/app/cli-input.js','resources/app/integration.js','resources/app/command-path.js','resources/app/ai/examples/decay.md','resources/app/cli.js','resources/app/ai-deck.schema.json','resources/app/main.js','resources/app/index.html','resources/app/preload.js',
   'resources/app/clipboard.js','resources/app/app.css','resources/app/app.js','resources/app/package.json'];
+for(const dir of ['skill','guidelines','profiles','examples']){
+  for(const name of fs.readdirSync('ai/'+dir,{recursive:true})){
+    const file=path.join('ai',dir,String(name));
+    if(!fs.statSync(file).isFile())continue;
+    if(manifest[path.join('resources/app',file)]!==hash(fs.readFileSync(file)))throw Error('Missing or stale AI resource '+file);
+  }
+}
 if(required.some(file=>!manifest[path.normalize(file)])||Object.keys(manifest).length<100)throw Error('Build the complete desktop release first.');
 for(const dir of [...dirs].filter(Boolean).sort((a,b)=>b.length-a.length))remove.push('  RMDir "$INSTDIR\\'+dir+'"');
 const stamp=hash(JSON.stringify(manifest)).slice(0,20);
@@ -70,7 +77,7 @@ async function compile(kind){
   const key='Software\\NoteSlide.InstallTest.'+id;
   const names=test?{HOME:path.join(dir,'默认安装'),CUSTOM:path.join(dir,'测试 安装'),DESK:path.join(dir,'Desktop'),MENU:path.join(dir,'Start Menu'),REG:key}:
     {HOME:'$LOCALAPPDATA\\Programs\\NoteSlide',DESK:'$DESKTOP',MENU:'$SMPROGRAMS',REG:'Software'};
-  const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-'+(portable?'Portable':'Setup')+'-5.0.0-x64.exe');
+  const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-'+(portable?'Portable':'Setup')+'-5.1.0-x64.exe');
   const args={...names,OUT:dest,MB:Math.ceil(bytes/1e6),STAMP:stamp,CHECK:check.join('\n'),FILES:files.join('\n'),REMOVE:remove.join('\n'),APPICON:path.join(source,icon),KIB:Math.ceil(bytes/1024)};
   const template=fs.readFileSync(pkg+(portable?'/portable.nsi':'/installer.nsi'),'utf8');
   const script=template.replace(/@([A-Z]+)@/g,(_,name)=>args[name]??'');

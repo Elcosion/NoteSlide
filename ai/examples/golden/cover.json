@@ -1,0 +1,11 @@
+{
+  "slides": [
+    {
+      "layout": "cover-minimal",
+      "eyebrow": "信号处理  /  合成演示",
+      "title": "衰减会改变信号周期吗？",
+      "authors": "正弦信号对照练习",
+      "affiliation": "解析模型 · 无实验观测"
+    }
+  ]
+}

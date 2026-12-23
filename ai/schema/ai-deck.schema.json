@@ -247,6 +247,13 @@
           "type": "number",
           "minimum": 11,
           "maximum": 96
+        },
+        "density": {
+          "enum": [
+            "standard",
+            "compact",
+            "spacious"
+          ]
         }
       }
     }
@@ -651,6 +658,12 @@
             "zebra-data",
             "compare-highlight"
           ]
+        },
+        "fontSizePt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 96,
+          "description": "表格基础字号 (pt)"
         }
       },
       "required": [],
@@ -1053,6 +1066,12 @@
             "zebra-data",
             "compare-highlight"
           ]
+        },
+        "fontSizePt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 96,
+          "description": "表格基础字号 (pt)"
         }
       },
       "additionalProperties": false,

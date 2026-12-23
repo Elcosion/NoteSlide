@@ -39,7 +39,7 @@ function createArchive(currentProject,flush){
     check(kind==='deck'||kind==='template','未知的文件类型');
     if(!source||source===currentProject())flush();
     const {doc,files}=state(source,defer);
-    const meta={formatVersion:1,kind,appVersion:'5.0.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
+    const meta={formatVersion:1,kind,appVersion:'5.1.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
     files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
     validate(doc);
     if(defer){
@@ -365,7 +365,7 @@ function createArchive(currentProject,flush){
     for(const id of Object.keys(source.assets))if(!used.has(id))delete source.assets[id];
     const keep=new Set(Object.keys(source.assets).map(id=>source.assets[id].src));
     for(const name of Object.keys(files))if(name.startsWith('assets/')&&!keep.has(name))delete files[name];
-    Object.assign(meta,{slideCount:source.slides.length,appVersion:'5.0.0',savedAt:new Date().toISOString()});
+    Object.assign(meta,{slideCount:source.slides.length,appVersion:'5.1.0',savedAt:new Date().toISOString()});
     files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
     files['project.json']=fflate.strToU8(JSON.stringify(source));
     const updated=fflate.zipSync(files,{level:0});

@@ -7,10 +7,10 @@ SetCompressorDictSize 32
 Name "NoteSlide"
 OutFile "@OUT@"
 Icon "@APPICON@"
-VIProductVersion "5.0.0.0"
+VIProductVersion "5.1.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "NoteSlide"
-VIAddVersionKey /LANG=1033 "ProductVersion" "5.0.0"
-VIAddVersionKey /LANG=1033 "FileVersion" "5.0.0.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "5.1.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "5.1.0.0"
 VIAddVersionKey /LANG=1033 "FileDescription" "NoteSlide Portable"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "NoteSlide"
 !include "FileFunc.nsh"
@@ -33,10 +33,10 @@ Section
   ${If} $0 == ""
     StrCpy $0 $LOCALAPPDATA
   ${EndIf}
-  StrCpy $INSTDIR "$0\NoteSlide-Portable\5.0.0\@STAMP@"
+  StrCpy $INSTDIR "$0\NoteSlide-Portable\5.1.0\@STAMP@"
 
   ; A second launch must not race a first extraction.
-  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\NoteSlide-Portable-5.0.0") p.r1'
+  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\NoteSlide-Portable-5.1.0") p.r1'
   StrCpy $Mutex $1
   System::Call 'kernel32::WaitForSingleObject(p r1, i 120000) i.r2'
   ${If} $2 != 0

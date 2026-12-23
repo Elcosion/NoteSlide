@@ -99,6 +99,15 @@ function bindLive({app,windows,handle,sessions,canonical,notify}){
     return chain;
   };
   if(allowed)set(true).catch(()=>console.warn('本地协作服务未启动'));
+  const feedback=require('./feedback').store();
+  handle('feedback',(_,action,file,value,changes,guard)=>{
+    if(action==='confirm')return feedback.confirm(value);
+    if(action==='clear')return feedback.confirm(null);
+    if(action==='baseline')return feedback.baseline(file);
+    if(action==='report')return feedback.report(file,changes);
+    if(action==='deliver')return feedback.report(file,changes,value,guard);
+    throw Error('未知反馈操作');
+  });
   handle('live-session',async(_,next)=>{
     if(typeof next==='boolean'){
       await set(next);

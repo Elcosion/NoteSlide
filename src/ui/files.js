@@ -66,7 +66,7 @@ function fileScheduler(api,{tabs,remember,title,statusOf}){
         if(!valid())return;
         if(!result){changed(t);return}
         if(save){
-          savedVersion(t);
+          savedVersion(t);AIWorkspace.saved(t);
           t.dirty=false;
           api.dirty(t.tabId,false);
           title();

@@ -5,7 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {unzipSync}=createRequire(import.meta.url)('./src/vendor/fflate.js');
-const dest='release/NoteSlide-win32-x64-5.0.0/';
+const dest='release/NoteSlide-win32-x64-5.1.0/';
 const app=dest+'resources/app/';
 const raw=fs.readFileSync('resources/runtime/electron.zip');
 const sha='995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
@@ -28,12 +28,8 @@ fs.copyFileSync('src/core/public-auditor.js',app+'public-auditor.js');
 fs.copyFileSync('src/core/md-deck-parser.js',app+'md-deck-parser.js');
 fs.copyFileSync('ai/mcp/server.mjs',app+'server.mjs');
 fs.copyFileSync('ai/skill/SKILL.md',app+'SKILL.md');
-for(const dir of ['examples','templates']){
-  fs.mkdirSync(app+'ai/'+dir,{recursive:true});
-  for(const file of fs.readdirSync('ai/'+dir)){
-    if(/^[a-z0-9_-]+\.(?:md|svg|json|nstpl)$/i.test(file))
-      fs.copyFileSync('ai/'+dir+'/'+file,app+'ai/'+dir+'/'+file);
-  }
+for(const dir of ['skill','guidelines','profiles','examples','templates']){
+  fs.cpSync('ai/'+dir,app+'ai/'+dir,{recursive:true,filter:file=>fs.statSync(file).isDirectory()||/^[a-z0-9_-]+\.(?:md|svg|json|nstpl)$/i.test(path.basename(file))});
 }
 for(const ext of ['png','ico'])fs.copyFileSync('dist/NoteSlide.'+ext,app+'NoteSlide.'+ext);
 fs.copyFileSync('dist/NoteSlide.ico',app+'assets/app.ico');

@@ -101,6 +101,7 @@ function aiTable(spec,makeTable,rect={x:0,y:0,w:240,h:90}){
       throw Error('高亮行从 0 起且不能超出表格范围');
     table.highlightRows=Array.from(new Set(spec.highlightRows));
   }
+  if(Number.isFinite(spec.fontSizePt)&&spec.fontSizePt>0&&spec.fontSizePt<=96)table.fontSizePt=spec.fontSizePt;
   if(spec.tableStyle!=null){
     if(!Object.hasOwn(TableStyle.presets,spec.tableStyle))throw Error('无效的表格风格');
     table.tableStyle=spec.tableStyle;
@@ -142,6 +143,7 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
   const pref=input.stylePreference||{};
   const meta={title:'未命名',meetingAndDate:'',...input.meta};
   const theme={...(!template?{hideAllAccents:true}:{}),...template?.theme,...input.theme};
+  if(!template&&['compact','standard','spacious'].includes(pref.density))theme.density??=pref.density;
   if(!template&&pref.surface&&!theme.surface&&!theme.surfacePreset)theme.surfacePreset=pref.surface;
   if(!template&&pref.showAccents!=null&&input.theme?.hideAllAccents==null)theme.hideAllAccents=!pref.showAccents;
   if(theme.surfacePreset!=null||!theme.surface)theme.surface=surfacePreset(theme.surfacePreset);

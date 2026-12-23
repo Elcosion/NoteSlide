@@ -1,0 +1,21 @@
+{
+  "slides": [
+    {
+      "layout": "two-figure-compare",
+      "title": "衰减后峰值减半，周期仍为 5 ms",
+      "cards": [
+        {
+          "title": "原始信号",
+          "image": "before.svg",
+          "caption": "峰值 1.00 V"
+        },
+        {
+          "title": "衰减后",
+          "image": "after.svg",
+          "caption": "峰值 0.50 V"
+        }
+      ],
+      "citation": "合成信号 · 两图共用时间窗与纵轴范围"
+    }
+  ]
+}

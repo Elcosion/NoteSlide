@@ -1,0 +1,17 @@
+{
+  "slides": [
+    {
+      "layout": "single-figure-conclusion",
+      "title": "正弦波的周期由相邻同向过零点确定",
+      "cards": [
+        {
+          "image": "before.svg"
+        }
+      ],
+      "footerNote": {
+        "label": "读图",
+        "body": "合成波形在 0、5、10 ms 处向上过零。"
+      }
+    }
+  ]
+}

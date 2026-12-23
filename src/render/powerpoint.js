@@ -139,7 +139,7 @@ const PowerPointExport=(()=>{
   // at four device pixels per point. Keep all surrounding text editable.
   async function formula(slide,atom,state){
     const tag=atom.querySelector('.eqNumber');
-    if(tag)slide.addText(tag.textContent,{...state.box(tag),...textStyle(tag,state),margin:0,align:'right',fit:'shrink'});
+    if(tag)slide.addText(tag.textContent,{...state.box(tag),...textStyle(tag,state),margin:0,align:'right',fit:'shrink',wrap:false});
     const el=atom.querySelector('.katex')||atom,r=state.box(el),style=getComputedStyle(atom);
     const pad=2,w=r.w*72+pad*2,h=r.h*72+pad*2;
     const wrapper=document.createElement('div');
@@ -171,26 +171,66 @@ const PowerPointExport=(()=>{
       fontFace:/[\u2e80-\u9fff\uff00-\uffef]/u.test(el.textContent)?ea:en,
       subscript:!!el.querySelector('sub'),superscript:!!el.querySelector('sup')};
   }
+  // Independent runs may share a visual line. Preserve author paragraphs and
+  // insert explicit breaks only where Chromium actually wrapped the content.
+  function fragments(el){
+    const node=(el.querySelector('sup,sub')||el).firstChild;
+    if(!node||node.nodeType!==3)return [];
+    const range=document.createRange(),parts=/** @type {any[]} */([]);
+    for(let start=0;start<node.length;){
+      let lo=start+1,hi=node.length;
+      range.setStart(node,start);
+      while(lo<hi){
+        const end=Math.ceil((lo+hi)/2);
+        range.setEnd(node,end);
+        if(range.getClientRects().length>1)hi=end-1;else lo=end;
+      }
+      if(lo<node.length&&/[\uDC00-\uDFFF]/.test(node.data[lo]))lo++;
+      range.setEnd(node,lo);
+      parts.push({text:node.data.slice(start,lo),rect:range.getBoundingClientRect()});
+      start=lo;
+    }
+    return parts;
+  }
+  function fitRuns(text,width,pad,measure){
+    let line=0,widest=0;
+    for(const {text:value,options:o} of text){
+      measure.font=(o.italic?'italic ':'')+(o.bold?'bold ':'')+o.fontSize+'pt "'+o.fontFace+'"';
+      line+=measure.measureText(value).width*.75+(o.bullet?.indent||0);
+      widest=Math.max(widest,line);
+      if(o.breakLine)line=0;
+    }
+    const {inset,ratio}=pptxLineBudget(width,widest,pad);
+    if(ratio<1)for(const run of text)run.options.fontSize=Math.floor(run.options.fontSize*ratio*100)/100;
+    return inset;
+  }
   function runs(field,state){
-    const text=[];
+    const text=/** @type {Array<{text:string,options:ReturnType<typeof textStyle>&{breakLine?:boolean,bullet?:{type:string,indent:number}}}>} */([]);
     if(field.dataset.figurePrefix)text.push({text:field.dataset.figurePrefix+' ',options:{...textStyle(field,state),bold:true}});
     for(const p of field.querySelectorAll(':scope > .para')){
       const start=text.length;
+      let previous;
       for(const el of p.children){
         const options=textStyle(el,state);
         if(el.classList.contains('math')){
           // Table math overlays an equivalent gap in a native cell.
           const width=state.box(el).w*72;
           text.push({text:'\u2002'.repeat(Math.max(1,Math.round(2*width/options.fontSize))),options});
-        }else if(el.textContent)text.push({text:el.textContent,options});
+        }else if(el.textContent){
+          for(const part of fragments(el)){
+            if(previous&&part.rect.top>=previous.bottom-.01)text[text.length-1].options.breakLine=true;
+            text.push({text:part.text,options:{...options}});
+            previous=part.rect;
+          }
+        }
       }
       if(text.length===start)text.push({text:' ',options:textStyle(p,state)});
       if(p.dataset.list==='bullet'||p.dataset.list==='number'){
-        text[start].options.bullet={type:p.dataset.list==='number'?'number':'bullet',indent:parseFloat(getComputedStyle(p).fontSize)};
+        text[start].options.bullet={type:p.dataset.list==='number'?'number':'bullet',indent:parseFloat(getComputedStyle(p).fontSize)*.75*1.4};
       }
       if(p.nextElementSibling)text[text.length-1].options.breakLine=true;
     }
-    return text.length?text:field.textContent;
+    return text.length?text:[{text:field.textContent,options:textStyle(field,state)}];
   }
   function textBox(slide,field,state){
     const r=state.box(field),s=getComputedStyle(field),t=textStyle(field,state);
@@ -204,7 +244,9 @@ const PowerPointExport=(()=>{
       r.x=a.x;r.w=a.w;r.y=a.y;r.h=b.y+b.h-a.y;
     }
     if(!field.querySelector('.math')){
-      slide.addText(runs(field,state),{...opts,...r,lineSpacing:parseFloat(s.lineHeight)*.75});
+      const content=runs(field,state);
+      fitRuns(content,r.w*72,0,state.measure);
+      slide.addText(content,{...opts,...r,wrap:false,lineSpacing:parseFloat(s.lineHeight)*.75});
       return;
     }
     // Mixed equations use line fragments at Chromium's measured positions,
@@ -218,7 +260,7 @@ const PowerPointExport=(()=>{
       const bullet=para.dataset.list;
       if(bullet==='number'||bullet==='bullet'){
         const label=bullet==='number'?Array.from(field.children).indexOf(para)+1+'.':'•';
-        slide.addText(label,{...opts,...state.box(para),align:'left',valign:'top'});
+        slide.addText(label,{...opts,...state.box(para),align:'left',valign:'top',wrap:false});
       }
       for(const run of para.querySelectorAll(':scope > .run')){
         const node=run.querySelector('sup,sub')||run;
@@ -248,7 +290,7 @@ const PowerPointExport=(()=>{
     const base=state.color(getComputedStyle(el.closest('.card,.sheet')).backgroundColor);
     const bg=base.transparency===100?state.color(getComputedStyle(el.closest('.sheet')).backgroundColor).color:base.color;
     const none={type:'none',pt:0};
-    const pad=(n.compact?6:12)/72;
+    const defaultPad=n.compact?3:6;
     const decimal=new Map(),measure=canvas(1,1);
     const rows=n.rows.map(()=>[]);
     for(const cell of grid.querySelectorAll('.cell')){
@@ -257,11 +299,13 @@ const PowerPointExport=(()=>{
       const style=textStyle(cell,state),head=i===0&&n.hasHeaderRow;
       const css=getComputedStyle(cell),fill=state.color(css.backgroundColor);
       const border=(width,color)=>parseFloat(width)?{type:'solid',pt:parseFloat(width)*.75,color:state.color(color).color}:none;
+      const text=runs(cell,state);
+      const pad=fitRuns(text,state.box(cell).w*72,defaultPad,measure)/72;
       const options={...style,bold:head||style.bold,subscript:false,superscript:false,
         align:n.colAligns[j]==='decimal'?'center':n.colAligns[j],valign:'middle',rowspan:span?.rowSpan,colspan:span?.colSpan,
         fill:{color:mix('#'+fill.color,'#'+bg,1-fill.transparency/100)},
         margin:[0,pad,0,pad],border:[border(css.borderTopWidth,css.borderTopColor),none,border(css.borderBottomWidth,css.borderBottomColor),none]};
-      rows[i].push({text:runs(cell,state),options});
+      rows[i].push({text,options});
       // Native cells have no decimal alignment in PowerPoint. Recompute a
       // left margin in the exported face and keep the number editable.
       const cut=cell.classList.contains('numberAligned')?TableNumbers.split(cell.textContent):null;
@@ -282,7 +326,7 @@ const PowerPointExport=(()=>{
     }
     slide.addTable(rows,{...r,objectName:'NoteSlide Table',autoPage:false,
       rowH:grid.dataset.heights.split(',').map(v=>Number(v)/72),colW:n.colWeights.map(w=>r.w*w/total),
-      margin:[0,pad,0,pad],paraSpaceAfter:0,paraSpaceBefore:0,fontSize:n.fontSizePt||12.5});
+      margin:0,paraSpaceAfter:0,paraSpaceBefore:0,fontSize:n.fontSizePt||12.5});
     for(const atom of grid.querySelectorAll('.math'))await formula(slide,atom,state);
   }
   function shape(slide,el,state,card=false){
@@ -343,6 +387,10 @@ const PowerPointExport=(()=>{
     edit('ppt/slideMasters/slideMaster1.xml',xml=>xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/,'')
       .replace(/<p:cSld[^>]*>/,'$&<p:bg><p:bgPr><a:solidFill><a:srgbClr val="'+bg+
         '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'));
+    // PptxGenJS emits empty bodyPr for table cells, inheriting Office wrap.
+    // Cell text already carries explicit visual breaks and measured margins.
+    for(const name of Object.keys(files))if(/^ppt\/slides\/slide\d+\.xml$/.test(name))
+      edit(name,xml=>xml.replace(/<a:txBody><a:bodyPr\s*\/>/g,'<a:txBody><a:bodyPr wrap="none" lIns="0" rIns="0" tIns="0" bIns="0"/>'));
     return fflate.zipSync(files,{level:0});
   }
   async function write(indices,{project,pages,css}){
@@ -354,7 +402,7 @@ const PowerPointExport=(()=>{
       '\n.field>.katex{font-size:1.06em}';
     let bg='';
     for(const i of indices){
-      const sheet=pages[i],slide=pptx.addSlide(),state={project,color,mathCSS,box:inches(sheet)};
+      const sheet=pages[i],slide=pptx.addSlide(),state={project,color,measure:canvas(1,1),mathCSS,box:inches(sheet)};
       slide.background={color:color(getComputedStyle(sheet).backgroundColor).color};
       bg||=slide.background.color;
       for(const el of sheet.children)await draw(slide,el,state);

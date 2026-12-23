@@ -148,7 +148,7 @@ const host=(()=>{
       t.filename=result.name;
       t.filePath=result.filePath;
       if(version!==t.rev){title();saver.changed(t);return false}
-      remember();savedVersion(t);review.sync();
+      remember();savedVersion(t);AIWorkspace.saved(t);review.sync();
       saver.cancel(t);
     }else{
       downloadBlob(new Blob([data],{type:'application/zip'}),name(t).replace(/\.(noteslide|json)$/i,'')+'.noteslide');

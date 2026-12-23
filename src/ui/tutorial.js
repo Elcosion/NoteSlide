@@ -65,7 +65,7 @@ function tutorialProject(){
   };
   const cover=page('cover-minimal','','');
   const field=(s,role)=>s.elements.find(n=>n.role===role);
-  field(cover,'cover-eyebrow').doc=rich('NOTESLIDE  5.0     /     快速上手');
+  field(cover,'cover-eyebrow').doc=rich('NOTESLIDE  5.1     /     快速上手');
   field(cover,'cover-title').doc={blocks:[{runs:[{type:'text',text:'Note'},{type:'text',text:'Slide',color:'#0879ED'}]}]};
   field(cover,'cover-authors').doc=rich('从一份旧 PPT 开始，做一场清晰的科研报告');
   field(cover,'cover-affiliation').doc=rich('文件 → 导入 PowerPoint，或按 PageDown 直接练习');

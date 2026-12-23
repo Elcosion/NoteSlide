@@ -1,0 +1,12 @@
+{
+  "name": "conference",
+  "minFontSizePt": 15,
+  "minDpi": 150,
+  "maxChars": 300,
+  "internalCodes": [
+    "RUN_TMP",
+    "CFG_DEV",
+    "TODO_INTERNAL"
+  ],
+  "antiCheat": "不得为通过检查删除有效信息或强行缩字。减少超过 25% 或压低字号须人工复核。"
+}

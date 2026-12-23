@@ -8,7 +8,7 @@ contextBridge.exposeInMainWorld('noteSlideHost',process.argv.includes('--notesli
   dataFile:(mode,file,hash)=>call('data-file')(mode==='read'?'read':'check',file,hash),
   figureSource:file=>{const f=webUtils.getPathForFile(file);return f?call('figure-file')('selected',f):null},
   figureFile:(mode,file,hash)=>call('figure-file')(mode==='read'?'read':'check',file,hash),
-  liveSession:call('live-session'),integration:call('integration'),batch:call('batch'),versions:call('versions'),maintenance:call('maintenance'),
+  feedback:call('feedback'),liveSession:call('live-session'),integration:call('integration'),batch:call('batch'),versions:call('versions'),maintenance:call('maintenance'),
   exportAction:call('export-action'),exportFolder:call('export-folder'),
   screen:call('screen'),player:call('player'),extractAssets:call('extract-assets'),pptx:call('pptx'),png:call('png'),sheetCSS:call('sheet-css'),
   original:call('original'),importPages:call('import-pages'),copy:call('copy'),paste:call('paste'),

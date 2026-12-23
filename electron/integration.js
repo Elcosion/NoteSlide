@@ -18,7 +18,7 @@ function localSkill(source,_exe,root){
   const quote=s=>"'"+s.replaceAll("'","''")+"'";
   const launch='noteslide';
   return source.replace('在仓库根目录工作。','在当前项目目录工作。')
-    .replace(/\]\(\.\.\/(examples|templates|schema)\/([-\w.]+)\)/g,(_,group,file)=>{
+    .replace(/\]\(\.\.\/(examples|templates|schema|guidelines|profiles)\/([-\w./]+)\)/g,(_,group,file)=>{
       const target=group==='schema'?path.join(root,file):path.join(root,'ai',group,file);
       return ']('+pathToFileURL(target).href+')';
     })

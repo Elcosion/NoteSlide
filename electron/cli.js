@@ -48,6 +48,8 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   const query=methods.has(normalized)&&!['apply_operations','snapshot'].includes(normalized);
   if(query)mode=normalized;
   if(normalized==='apply_operations')mode='apply';
+  const fit=['slot-budget','preview-fit'].includes(mode);
+  if(fit&&source?.startsWith('--')&&source!=='--help'){args.unshift(source);source='-'}
   if(query&&(!source||source.startsWith('-')&&source!=='--help')){
     if(source)args.unshift(source);source='@active';
   }
@@ -73,6 +75,19 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
     }
     return result;
   };
+  const directoryMode=mode==='scan-assets';
+  if(fit||directoryMode){
+    if(!session.renderer||session.renderer.win.isDestroyed())session.renderer=await createRenderer();
+    const {js}=session.renderer;
+    if(directoryMode)return require('./preflight').scan(local(source),opts,js,write);
+    const p=require('./preflight').payload(params,opts);
+    const target=source==='@active'?'':source==='-'?(p.slideId||p.cardId||p.slide?'':null):local(source);
+    const live=target===null?null:await requestLive('snapshot',{},target);
+    if(target===''&&!live)throw Error('NO_ACTIVE_EDITOR');
+    const bytes=live?.encoded||(target?read(target,['.noteslide']).toString('base64'):null);
+    return js('Headless.trial(JSON.parse('+JSON.stringify(JSON.stringify(p))+'),'+JSON.stringify(bytes)+','+(mode==='preview-fit')+')');
+  }
+  const feedback=require('./feedback').store();
   const file=source==='@active'?'':local(source);
   if(query||mode==='apply'){
     if(mode==='apply'){
@@ -93,7 +108,7 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
     if(!file||['get_task','get_design_preferences'].includes(mode))throw Error('NO_ACTIVE_EDITOR: 请打开编辑器或指定工程文件');
   }
   let memory;
-  if(['inspect','render','check','export-md','sanitize'].includes(mode))memory=await requestLive('snapshot',{},file);
+  if(['inspect','render','check','human-feedback','export-md','sanitize'].includes(mode))memory=await requestLive('snapshot',{},file);
   if(['edit','fix','patch','build','apply'].includes(mode)){
     const destination=opts['-o']?local(opts['-o']):file;
     for(const target of new Set([destination,...(['edit','fix','patch'].includes(mode)?[file]:[])])){
@@ -115,7 +130,7 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   if(mode==='apply')data.edit={action:'operations',request:params};
   if(mode==='build'&&!data.template&&!data.input.stylePreference){
     const prefs=await requestLive('get_design_preferences');
-    if(prefs?.stylePreference)data.input.stylePreference=prefs.stylePreference;
+    data.input.stylePreference={...feedback.accepted(),...prefs?.stylePreference};
   }
   const output=['build','edit','patch','fix','apply'].includes(mode)?branch||local(opts['-o']||source):null;
   if(output&&ext(output)!=='.noteslide')throw Error('请用 -o 指定 .noteslide 文件');
@@ -167,7 +182,21 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   data.allowDataChange=opts['--allow-data-change']===true;
   data.variant=opts['--variant'];
   data.renderMode=['render','check','export-md'].includes(mode);
+  const key=memory?.filePath||file;
+  const baselineKey=mode==='build'?output:resume?branch:key;
+  if(mode==='human-feedback'||output&&!data.dryRun&&!snap&&!compare)data.feedback=true;
+  if(mode==='check'){
+    data.profile=require('./preflight').profile(opts['--profile']);
+    if(opts['--before'])data.beforeBytes=read(local(opts['--before']),['.noteslide']).toString('base64');
+  }
+  if(data.feedback||data.profile)data.priorSnapshot=feedback.baseline(baselineKey);
+  if(data.profile&&!data.beforeBytes)data.guardSnapshot=feedback.guard(key);
   const result=await js('Headless.load(JSON.parse('+JSON.stringify(JSON.stringify(data))+')).catch(e=>{return {operationError:{error:e.message,code:e.code,violations:e.violations,operationIndex:e.operationIndex}}})');
+  if(result.operationError&&mode==='check'){
+    const detail=result.operationError.error;
+    const code=/KaTeX|parse error/i.test(detail)?'FORMULA_INVALID':/图片|资源|asset/i.test(detail)?'MISSING_IMAGE':'INVALID_DECK';
+    return {ok:false,profile:data.profile.name,antiCheat:data.profile.antiCheat,diagnostics:[{code,severity:'error',detail}]};
+  }
   if(result.operationError)throw Object.assign(Error(result.operationError.error),{details:result.operationError});
   if(memory)result.deckRevision=memory.deckRevision;
   if(query){
@@ -176,7 +205,11 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   }
   if(result.violations)throw Object.assign(Error('DATA_INTEGRITY_VIOLATION: 科研数据变更未获授权，请核实每一项差异。'),{violations:result.violations});
   const out=Object.create(null);
-  const {encoded,backups,...report}=result;
+  const {encoded,backups,feedback:record,...report}=result;
+  if(mode==='human-feedback'){
+    const summary=feedback.report(key,record.changes);
+    return {ok:true,deckRevision:result.deckRevision,...summary};
+  }
   if(sandbox)report.sandbox=true;
   if(mode==='export-md'){
     const file=local(opts['-o']);
@@ -243,6 +276,10 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
       write(output,next,'.noteslide',prior);
     }
     out.noteslide=output;
+    try{
+      if(baselineKey!==output&&record.previous)feedback.report(baselineKey,record.changes);
+      feedback.report(output,baselineKey===output?record.changes:[],record.snapshot,record.previous);
+    }catch(e){report.feedbackWarning='文稿已写入，基线保存失败 '+e.message}
   }
   if(mode==='build'||mode==='render'){
     const blocked=report.diagnostics.some(d=>d.code.endsWith('OVERFLOW')&&indices.includes(d.slideIndex-1));

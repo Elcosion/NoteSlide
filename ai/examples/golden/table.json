@@ -1,0 +1,48 @@
+{
+  "slides": [
+    {
+      "layout": "single-figure-conclusion",
+      "title": "三个增益下的周期相同",
+      "cards": [
+        {
+          "fontSizePt": 16,
+          "tableStyle": "three-line",
+          "striped": false,
+          "table": [
+            [
+              "增益",
+              "峰值 (V)",
+              "周期 (ms)",
+              "频率 (Hz)"
+            ],
+            [
+              "1.00",
+              "1.00",
+              "5.00",
+              "200"
+            ],
+            [
+              "0.75",
+              "0.75",
+              "5.00",
+              "200"
+            ],
+            [
+              "0.50",
+              "0.50",
+              "5.00",
+              "200"
+            ]
+          ],
+          "highlightRows": [
+            3
+          ]
+        }
+      ],
+      "footerNote": {
+        "label": "范围",
+        "body": "合成正弦波，仅改变恒定增益，未叠加噪声。"
+      }
+    }
+  ]
+}

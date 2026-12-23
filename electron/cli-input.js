@@ -31,7 +31,12 @@ function asset(c,base){
 }
 
 const queries=[...require('./live-session').methods].filter(k=>!['snapshot','apply_operations'].includes(k));
+const fitFlags='--params --layout --slide --card --slide-id --card-id --element-id --width --height --font-size --text --image --svg --table --auto-trim';
 const usage={
+  'slot-budget':'noteslide slot-budget [deck.noteslide --slide-id ID --card-id ID | --layout NAME] [--card 1]',
+  'preview-fit':'noteslide preview-fit [deck.noteslide --slide 1 --card 1 | --width PT --height PT] --params payload.json | --text TEXT | --svg plot.svg | --table table.json | --image path',
+  'scan-assets':'noteslide scan-assets dir [--recursive] [--contact-sheet out.png] [--json out.json]',
+  'human-feedback':'noteslide human-feedback deck.noteslide',
   ...Object.fromEntries(queries.map(q=>[q,'noteslide '+q+' [@active|deck.noteslide] [--params request.json] [--slide N] [--element-id ID] [-o preview.png]'])),
   apply:'noteslide apply deck.noteslide|@active --ops ops.json [--dry-run] [--expected-revision ID] [-o copy.noteslide]',
   'import-pptx':'noteslide import-pptx source.pptx --mode bento|native [--auto-trim] -o target.noteslide',
@@ -42,7 +47,7 @@ const usage={
   patch:'noteslide patch talk.noteslide [--sandbox] [--allow-data-change] [--expected-revision HASH] [--dry-run] [--slide-id ID --card-id ID --replace-image img.png] [--slide 2 --file page.md | --slide 2 --card 1 --replace-image img.png [--auto-trim] | --slide 2 --set-notes "..." | --append-file extra.md] [-o copy.noteslide]',
   'audit-public':'noteslide audit-public file.noteslide|file.html',
   render:'noteslide render talk.noteslide [--variant ID_OR_NAME] [--contact-sheet overview.png --cols 4 --thumb-width 480] [--pdf talk.pdf] [--html-player talk_present.html] [--pptx talk.pptx] [--handout notes.pdf] [--png-dir images --scale 2] [--slides 1,2 | --include-backup]',
-  inspect:'noteslide inspect talk.noteslide',check:'noteslide check talk.noteslide',
+  inspect:'noteslide inspect talk.noteslide',check:'noteslide check talk.noteslide [--profile academic|conference|defense|minimal|custom.json] [--before old.noteslide]',
   'extract-template':'noteslide extract-template source.pptx -o style.nstpl',schema:'noteslide schema',
   edit:'noteslide edit talk.noteslide -o copy.noteslide < edit.json'
 };
@@ -50,14 +55,14 @@ const render='--html-player --pptx --scale --pdf --handout --png-dir --slides --
 function options(mode,args){
   const keys={...Object.fromEntries(queries.map(q=>[q,'--params --slide --slide-id --since-revision --element-id --scale -o'])),
     apply:'--ops --expected-revision --sandbox --dry-run --allow-data-change -o','audit-public':'','import-pptx':'-o --mode --auto-trim',sanitize:'-o','export-md':'-o --assets-dir --variant',fix:'-o --layout-only --dry-run --expected-revision',build:'--dry-run -o --open --template --base --format --allow-data-change '+render,render:render+' --variant',
-    edit:'-o --base --dry-run --expected-revision',inspect:'--open',check:'--variant','extract-template':'-o',
+    edit:'-o --base --dry-run --expected-revision',inspect:'--open',check:'--variant --profile --before','slot-budget':fitFlags,'preview-fit':fitFlags,'scan-assets':'--recursive --json --contact-sheet','human-feedback':'','extract-template':'-o',
     patch:'--slide-id --card-id --dry-run --expected-revision -o --base --format --slide --card --file --auto-trim --replace-image --set-notes --append-file'};
   const flags=Object.create(null),allowed=keys[mode].split(' ');
   if(['patch','edit','fix'].includes(mode))allowed.push('--sandbox','--allow-data-change','--open');
   for(let i=0;i<args.length;i++){
     const k=args[i];
     if(!k||!allowed.includes(k)||k in flags)throw Error('未知或重复选项 '+k+'。示例 '+usage[mode]);
-    if(['--layout-only','--dry-run','--open','--include-backup','--auto-trim','--sandbox','--allow-data-change'].includes(k))flags[k]=true;
+    if(['--recursive','--layout-only','--dry-run','--open','--include-backup','--auto-trim','--sandbox','--allow-data-change'].includes(k))flags[k]=true;
     else{
       const value=args[++i];
       if(value==null||k!=='--set-notes'&&(!value||value.startsWith('--')||value==='-o'))throw Error(k+' 缺少参数。示例 '+usage[mode]);
@@ -128,4 +133,4 @@ function loadData(mode,source,opts){
   }
   return data;
 }
-module.exports={ext,read,local,options,usage,loadData,patch};
+module.exports={asset,ext,read,local,options,usage,loadData,patch};

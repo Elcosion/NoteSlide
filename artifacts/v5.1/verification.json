@@ -1,0 +1,163 @@
+{
+  "version": "5.1.0",
+  "base": "656a01d",
+  "files": [
+    {
+      "file": "release/NoteSlide-Portable-5.1.0-x64.exe",
+      "bytes": 118649780,
+      "sha256": "fb7ebefa2f33e8a3e6cac64062326d78e3b8c073c520b54635c3372404fad631"
+    },
+    {
+      "file": "release/NoteSlide-Setup-5.1.0-x64.exe",
+      "bytes": 118685566,
+      "sha256": "24a1fa2435cf296d9bb71efa3386d3194d0822fa35e6acb047897e6ec63f9d6e"
+    },
+    {
+      "file": "dist/index.html",
+      "bytes": 4066249,
+      "sha256": "d5fcc01483fc39cd40db941e1d6c9036c9af069902f3ea3af13dff06cedd74f9"
+    },
+    {
+      "file": "artifacts/v5.1/assets.png",
+      "bytes": 117422,
+      "sha256": "195bc5d7fd1cafd7ebc113fb2160c31fb2274c3923d52893998847561f4a04bd"
+    },
+    {
+      "file": "artifacts/v5.1/academic.json",
+      "bytes": 4221,
+      "sha256": "a419346e2506dc1b10fe383c1361e4d6f8d443c675142442fe585c9890bc3c6c"
+    }
+  ],
+  "payloadFiles": 540,
+  "packagedAI": [
+    "resources/app/ai/examples/decay.md",
+    "resources/app/ai/examples/demo_ai_deck.json",
+    "resources/app/ai/examples/layers.json",
+    "resources/app/ai/examples/residual.svg",
+    "resources/app/ai/examples/spectrum.json",
+    "resources/app/ai/examples/spectrum.svg",
+    "resources/app/ai/examples/anti-patterns/dense.json",
+    "resources/app/ai/examples/anti-patterns/explanation.md",
+    "resources/app/ai/examples/anti-patterns/nested.json",
+    "resources/app/ai/examples/anti-patterns/tiny.json",
+    "resources/app/ai/examples/anti-patterns/unaligned.json",
+    "resources/app/ai/examples/golden/after.svg",
+    "resources/app/ai/examples/golden/before.svg",
+    "resources/app/ai/examples/golden/compare.json",
+    "resources/app/ai/examples/golden/cover.json",
+    "resources/app/ai/examples/golden/finding.json",
+    "resources/app/ai/examples/golden/method.json",
+    "resources/app/ai/examples/golden/table.json",
+    "resources/app/ai/examples/golden/wave.json",
+    "resources/app/ai/guidelines/academic-writing.md",
+    "resources/app/ai/guidelines/review.md",
+    "resources/app/ai/guidelines/scientific-figures.md",
+    "resources/app/ai/guidelines/svg-design.md",
+    "resources/app/ai/guidelines/visual-design.md",
+    "resources/app/ai/profiles/academic.json",
+    "resources/app/ai/profiles/conference.json",
+    "resources/app/ai/profiles/defense.json",
+    "resources/app/ai/skill/SKILL.md",
+    "resources/app/ai/templates/apple-light.nstpl",
+    "resources/app/ai/templates/dark-keynote.nstpl",
+    "resources/app/ai/templates/pure-white.nstpl",
+    "resources/app/ai/templates/swiss-paper.nstpl"
+  ],
+  "typeErrors": 0,
+  "tests": {
+    "pass": 306,
+    "fail": 0,
+    "skip": 0
+  },
+  "cli": [
+    "build",
+    "check",
+    "human-feedback",
+    "inspect",
+    "slot-budget",
+    "preview-fit",
+    "scan-assets",
+    "patch",
+    "human-feedback",
+    "human-feedback"
+  ],
+  "mcp": [
+    "get_slot_budget",
+    "measure_element",
+    "preview_fit",
+    "preview_fit",
+    "preview_fit",
+    "preview_fit",
+    "preview_fit",
+    "preview_fit",
+    "scan_assets",
+    "check_layout",
+    "check_layout",
+    "check_layout",
+    "check_layout",
+    "check_layout",
+    "get_human_feedback",
+    "apply_operations",
+    "get_human_feedback",
+    "check_layout",
+    "check_layout",
+    "check_layout",
+    "get_human_feedback",
+    "sanitize",
+    "create_deck",
+    "check_layout",
+    "create_deck",
+    "check_layout",
+    "create_deck",
+    "check_layout",
+    "create_deck",
+    "check_layout",
+    "create_deck",
+    "check_layout"
+  ],
+  "scanAssets": 9,
+  "additionalFormats": [
+    "jpg",
+    "webp",
+    "jpeg"
+  ],
+  "svgMinPt": 6.075000090524554,
+  "feedback": [
+    {
+      "field": "density",
+      "value": "compact",
+      "count": 3,
+      "requiresConfirmation": true
+    }
+  ],
+  "confirmedAndCleared": true,
+  "chrome": {
+    "tutorial": 5,
+    "defaultSurface": "apple-light",
+    "pptx": 48767,
+    "errors": [],
+    "external": []
+  },
+  "edge": {
+    "tutorial": 5,
+    "defaultSurface": "apple-light",
+    "pptx": 48767,
+    "errors": [],
+    "external": []
+  },
+  "desktopPptx": {
+    "boxes": 20,
+    "cells": 16,
+    "maxWidthRatio": 0.9632835075643734,
+    "errors": []
+  },
+  "portablePptx": {
+    "boxes": 20,
+    "cells": 16,
+    "maxWidthRatio": 0.9632835075643734,
+    "errors": []
+  },
+  "portableLaunchMs": 11991,
+  "officeClientTested": false,
+  "setupExecuted": false
+}

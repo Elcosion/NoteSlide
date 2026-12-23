@@ -58,4 +58,4 @@ const bundled=bare.replace('font-src data:', 'font-src data: blob:').replace("sc
   .replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script>'+js+'</script></body>');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/index.html',bundled);
-console.log('NoteSlide 5.0.0 · dist/index.html');
+console.log('NoteSlide 5.1.0 · dist/index.html');

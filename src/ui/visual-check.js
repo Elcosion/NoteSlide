@@ -43,7 +43,7 @@ const VisualCheck=(()=>{
       if(!asset||!img||!img.naturalWidth)continue;
       const rect=cropBox(asset,b.imageCrop);
       const dpi=FigureAnalysis.dpi(rect,b.rect,b.imageTransform?.zoom||1);
-      if(dpi&&dpi.density<96&&asset.mimeType!=='image/svg+xml')warn(slot,'LOW_DPI','有效分辨率约 '+dpi.value+' DPI','replace_with_higher_resolution');
+      if(dpi&&dpi.density<150&&asset.mimeType!=='image/svg+xml')warn(slot,'LOW_DPI','有效分辨率约 '+dpi.value+' DPI','replace_with_higher_resolution');
       if(doc.theme.surface?.presetId==='dark-keynote'&&darkInk(img,rect))
         warn(slot,'LOW_CONTRAST','透明图片中存在深色线条，请检查暗底可读性','add_light_background');
     }

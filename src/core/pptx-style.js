@@ -24,3 +24,10 @@ function pptxLogoBox(x,y,w,h,width,height){
   if(y>.15&&!(y+h>.85&&(x<.16||x+w>.84)))return;
   return {x:x*960,y:y*540,w:w*960,h:h*540};
 }
+
+// Widths and padding in points. Never grow a frame into a neighbour.
+function pptxLineBudget(width,ink,desiredPadding=0){
+  const required=ink*1.035+.45;
+  const inset=Math.max(0,Math.min(desiredPadding,(width-required)/2));
+  return {inset,ratio:Math.min(1,(width-2*inset)/required)};
+}

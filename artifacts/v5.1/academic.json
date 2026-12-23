@@ -1,0 +1,157 @@
+{
+  "ok": true,
+  "slideCount": 6,
+  "mainSlideCount": 6,
+  "backupSlideCount": 0,
+  "deckRevision": "0471339ad68365a8bde57790",
+  "diagnostics": [],
+  "profile": "academic",
+  "antiCheat": "不得为通过检查删除有效信息或强行缩字。减少超过 25% 或压低字号须人工复核。",
+  "svgMetrics": [
+    {
+      "slideId": "24a0cb74-f5ea-438f-90cb-28d2e3928bc4",
+      "elementId": "8ca79821-3f75-4573-bef8-bdf0c6edc149",
+      "minEffectiveFontSizePt": 20.42331613985168,
+      "minTextSnippet": "A (V)",
+      "scaleFactor": 0.887970266950073,
+      "whitespaceRatioBeforeTrim": 0.13309622532585175,
+      "hasSmallTextWarning": false,
+      "clipped": false,
+      "texts": [
+        {
+          "snippet": "A (V)",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "1.00 V",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "1",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "−1",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "5",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "10",
+          "effectiveFontSizePt": 20.42331613985168
+        },
+        {
+          "snippet": "t (ms)",
+          "effectiveFontSizePt": 20.42331613985168
+        }
+      ]
+    },
+    {
+      "slideId": "8c6ed138-8065-4aa0-873b-70bf4bb80f79",
+      "elementId": "c4ea6e14-3a76-4cce-a00f-4e9beac0c644",
+      "minEffectiveFontSizePt": 15.52500023134053,
+      "minTextSnippet": "A (V)",
+      "scaleFactor": 0.6750000100582838,
+      "whitespaceRatioBeforeTrim": 0.13309622532585175,
+      "hasSmallTextWarning": false,
+      "clipped": false,
+      "texts": [
+        {
+          "snippet": "A (V)",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "1.00 V",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "1",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "−1",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "5",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "10",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "t (ms)",
+          "effectiveFontSizePt": 15.52500023134053
+        }
+      ]
+    },
+    {
+      "slideId": "8c6ed138-8065-4aa0-873b-70bf4bb80f79",
+      "elementId": "f6331920-d9cc-4313-9a62-4db46fd3580d",
+      "minEffectiveFontSizePt": 15.52500023134053,
+      "minTextSnippet": "A (V)",
+      "scaleFactor": 0.6750000100582838,
+      "whitespaceRatioBeforeTrim": 0.13309622532585175,
+      "hasSmallTextWarning": false,
+      "clipped": false,
+      "texts": [
+        {
+          "snippet": "A (V)",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "0.50 V",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "1",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "−1",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "0",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "5",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "10",
+          "effectiveFontSizePt": 15.52500023134053
+        },
+        {
+          "snippet": "t (ms)",
+          "effectiveFontSizePt": 15.52500023134053
+        }
+      ]
+    }
+  ],
+  "outputs": {}
+}

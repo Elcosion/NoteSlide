@@ -85,7 +85,7 @@ const AIVision=(()=>{
     }else if(target.type==='card')height=Math.max(0,...target.blocks.map(b=>b.rect.y+b.rect.h));
     return {fontSize:base,actualFontSize:actual,availableHeight:round(available),contentHeight:round(height),
       remainingHeight:round(available-height),overflow:exceeds(el),autoShrink:actual!=null&&base>actual+.05,
-      lineCount:lines,...imageData(item)};
+      lineCount:lines,...imageData(item),...SvgMetrics.measure(project.assets[target.imageAssetId],target,rect)};
   }
   function describe(item){
     const {n,elementId,type,cardId,label,rect,locked}=item;

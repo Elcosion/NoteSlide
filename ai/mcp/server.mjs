@@ -24,7 +24,12 @@ const queries={
   render_region:'按对象 ID 或归一化 region {x,y,w,h} 渲染局部。',
   measure_element:'读取实际字号、溢出、DPI 与余量。'
 };
+const slot={deck:file,slideId:file,cardId:file,elementId:file,slide:index,card:index,layout:file,widthPt:{type:'number'},heightPt:{type:'number'}};
 const definitions=[
+ ['get_slot_budget','按版式或文稿内的卡片查询可用空间，单位 pt。',slot,[]],
+ ['preview_fit','在隔离渲染器内试排一种内容。',{...slot,text:file,svg:file,table:{type:'array',items:{type:'array',items:{type:['string','number']}}},image:file,autoTrim:bool,fontSizePt:{type:'number'},payload:obj},[]],
+ ['scan_assets','本地素材目录，PDF 取首页。',{directory:file,recursive:bool,contactSheet:file,json:file},['directory']],
+ ['get_human_feedback','对照上次 AI 交付，列出人工改动与待确认的本机偏好。',{deck:file},[]],
  ...Object.entries(queries).map(([k,d])=>[k,d,{deck:file,slide:index,slideId:file,elementId:file,cardId:file,sinceRevision:file,
    ...(k.startsWith('render_')?{output:file,region:obj,scale:{type:'integer',minimum:1,maximum:4},showPlotBox:bool,showOverflow:bool,showMargins:bool,showLocks:bool}:{})},k==='get_changes_since'?['sinceRevision']:[]]),
  ['apply_operations','原子事务。省略 deck 提交至活动窗口审阅。每项使用 action、slideId、elementId 或 selector。优先 dryRun 和 expectedRevision。',{...common,operations:{type:'array',items:obj,minItems:1},expectedRevision:file,dryRun:bool,allowDataChange:bool,respectManualOverrides:bool,sandbox:bool},['operations']],
@@ -53,7 +58,7 @@ const definitions=[
  ['delete_slides','删除指定页号，至少保留一页。省略 output 原地修改。',{...common,indices},['deck','indices']],
  ['reorder_slides','用全部页号的排列重排，省略 output 原地修改。',{...common,indices},['deck','indices']],
  ['replace_image','替换第 index 页第 cardIndex 卡首图。image 为含本地 image 路径（含 PDF，可选 pdfPage）或 svg 的对象，支持 autoTrim 和 annotations。',{...common,index,slideId:file,cardId:file,cardIndex:index,image:obj,base:file},['deck','image']],
- ['check_layout','检查溢出、字号下限、缺图与小图',{deck:file},['deck']],
+ ['check_layout','分级检查版面、SVG 与学术格式',{deck:file,profile:file,before:file},['deck']],
  ['render_slides','高清 PNG，页码从 1 开始。指定页码时包含所选备用页。',{deck:file,directory:file,slides:indices,scale:{type:'integer',enum:[2,3]},includeBackup:bool},['deck','directory']],
  ['export_pdf','导出矢量正文或 A4 备注讲义',{...common,handout:bool,includeBackup:bool},['deck','output']],
  ['export_pptx','导出可编辑 PowerPoint 演示文稿',{...common,slides:indices,includeBackup:bool},['deck','output']],
@@ -78,7 +83,7 @@ function valid(v,t){
 }
 let worker,seq=0;
 function connect(){
-  const exe=native?process.execPath:process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../../release/NoteSlide-win32-x64-5.0.0/NoteSlide.exe',import.meta.url));
+  const exe=native?process.execPath:process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../../release/NoteSlide-win32-x64-5.1.0/NoteSlide.exe',import.meta.url));
   const cp=spawn(exe,['--headless-worker'],{windowsHide:true,stdio:['pipe','pipe','inherit']});
   const state={cp};
   function stop(error){
@@ -126,6 +131,9 @@ async function invoke({name:key,arguments:a={}}){
     const apply=cmd==='apply_operations';
     return run([apply?'apply':cmd,source||'@active',apply?'--ops':'--params','-',...(out?['-o',out]:[])],a);
   }
+  if(cmd==='get_slot_budget'||cmd==='preview_fit')return run([cmd==='preview_fit'?'preview-fit':'slot-budget',...(source?[source]:[]),'--params','-'],a);
+  if(cmd==='get_human_feedback')return run(['human-feedback',source||'@active']);
+  if(cmd==='scan_assets')return run(['scan-assets',name(a.directory),...(a.recursive?['--recursive']:[]),...(a.contactSheet?['--contact-sheet',name(a.contactSheet)]:[]),...(a.json?['--json',name(a.json)]:[])]);
   if(cmd==='audit_public')return run(['audit-public',source]);
   if(cmd==='sanitize')return run(['sanitize',source,'-o',out]);
   if(cmd==='export_html')return run(['render',source,'--html-player',out]);
@@ -161,7 +169,7 @@ async function invoke({name:key,arguments:a={}}){
     }
     case 'open_gui':return run(['inspect',source,'--open']);
     case 'inspect_deck':return run(['inspect',source]);
-    case 'check_layout':return run(['check',source,...variant]);
+    case 'check_layout':return run(['check',source,...variant,...(a.profile?['--profile',a.profile]:[]),...(a.before?['--before',name(a.before)]:[])]);
     case 'render_slides':return run(['render',source,'--png-dir',name(a.directory),'--scale',String(a.scale||2),...backup,...(a.slides?['--slides',a.slides.join(',')]:[])]);
     case 'export_pptx':return run(['render',source,'--pptx',out,...backup,...(a.slides?['--slides',a.slides.join(',')]:[])]);
     case 'import_pptx':return run(['import-pptx',name(a.source),'-o',out,'--mode',a.mode||'bento',...(a.autoTrim?['--auto-trim']:[])]);
@@ -183,7 +191,7 @@ for await(const line of createInterface({input,crlfDelay:Infinity})){
   const {id,method,params}=msg;
   if(id===undefined)continue;
   switch(method){
-    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'5.0.0'}}});break;
+    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'5.1.0'}}});break;
     case 'ping':respond(id,{result:{}});break;
     case 'tools/list':respond(id,{result:{tools:tools.filter(t=>!/^noteslide_(?:update_text|set_cell|update_table|add_annotation|set_layout|move_card|change_theme|replace_image)$/.test(t.name))}});break;
     case 'tools/call':
