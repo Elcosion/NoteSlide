@@ -1,10 +1,16 @@
-# NoteSlide 5.0.0
+# NoteSlide 5.1.0
 
 [官网展示站](https://elcosion.github.io/NoteSlide/) · [免安装在线试用](https://elcosion.github.io/NoteSlide/app/) · [已发布版本](https://github.com/Elcosion/NoteSlide/releases)
 
 离线编辑科研汇报，保存为可携带的 `.noteslide` 工程，放映或导出 16∶9 矢量 PDF、A4 讲义、高清 PNG 和可编辑 PPTX。首次无参数启动打开五页「快速上手教程」。
 
-## 5.0 实时协作
+## 5.1 制稿与检查
+
+用 `scan-assets` 浏览本地素材，用 `slot-budget` 和 `preview-fit` 在写稿前查看卡槽尺寸、试排内容。用 `check --profile academic` 检查排版和 SVG 最终字号。`human-feedback` 列出上次 AI 交付后的修改，重复偏好需在设置中确认。此版本还改进了可编辑 PPTX 的换行处理。
+
+[5.1 更新摘要](docs/v5.1_更新摘要.md) · [检查配置](ai/profiles) · [合成示例](ai/examples/golden)
+
+## 实时协作
 
 打开右上角 **AI**，选择对象、当前页或全稿。按 **Ctrl+Shift+A** 框选区域，复制含对象 ID、保护范围与任务要求的上下文。桌面端在「设置 → AI 接入」连接可信的本地 MCP 客户端，客户端通过 `noteslide_get_task` 领取主动发送的任务。浏览器版支持复制任务。
 
@@ -24,7 +30,7 @@ noteslide apply @active --ops ops.json
 {"expectedRevision":"替换为当前版本","operations":[{"action":"set_table_style","selector":["type:table","!manual_override"],"tableStyle":"three-line"}]}
 ~~~
 
-## 5.0 快速上手
+## 快速上手
 
 1. 打开「文件 → 快速上手教程」，或在「文件 → 导入 PowerPoint」选择 PPTX。智能 Bento 模式按内容分栏，原生模式保留对象位置参考。复杂图表、SmartArt、旋转和母版细节请对照原件复核。 需要 AI 接续编辑时，从文件菜单导出 Markdown 结构与图片。
 2. 点「+ 便签」自动铺满，用旁边的文字、图片和表格工具叠加自由元素。导入 PDF 实验图后可选页、标注、添加局部放大镜。多图页点「对齐多图绘图区」，检查红色虚线框，必要时手调。图像比例不同时请优先核对刻度和标签。
@@ -39,18 +45,18 @@ noteslide import-pptx talk.pptx --mode native -o positioned.noteslide
 noteslide sanitize arranged.noteslide -o public.noteslide
 ~~~
 
-[便携版下载](https://github.com/Elcosion/NoteSlide/releases/download/v5.0.0/NoteSlide-Portable-5.0.0-x64.exe) · [安装版下载](https://github.com/Elcosion/NoteSlide/releases/download/v5.0.0/NoteSlide-Setup-5.0.0-x64.exe) · [校验清单](artifacts/v5.0/SHA256SUMS.txt)
+[便携版下载](https://github.com/Elcosion/NoteSlide/releases/download/v5.1.0/NoteSlide-Portable-5.1.0-x64.exe) · [安装版下载](https://github.com/Elcosion/NoteSlide/releases/download/v5.1.0/NoteSlide-Setup-5.1.0-x64.exe) · [校验清单](artifacts/v5.1/SHA256SUMS.txt)
 
 ## 直接使用
 
-- **单文件便携版**　只需复制「release/NoteSlide-Portable-5.0.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\5.0.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
-- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-5.0.0-x64.exe」。选择当前用户可写的安装目录，安装向导默认勾选将 noteslide 命令加入当前用户 PATH，可取消。按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
+- **单文件便携版**　只需复制「release/NoteSlide-Portable-5.1.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\5.1.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
+- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-5.1.0-x64.exe」。选择当前用户可写的安装目录，安装向导默认勾选将 noteslide 命令加入当前用户 PATH，可取消。按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
 - **文件关联**　双击 `.noteslide` 打开文稿，双击 `.nstpl` 派生未命名新稿。Windows 桌面版可通过「设置 → 通用与外观 → Windows 文件关联」检测并确认修复。便携版请先将 EXE 放在固定位置。若 Windows 已指定其他应用，请在默认应用设置中手动选择 NoteSlide。
 - **单文件网页版**　在 Chrome 或 Edge 打开「dist/index.html」，无需联网。浏览器会尝试恢复上次暂存的文稿。网页使用本机字体，备份轮换和打开本地目录仅桌面端提供。
 - **打开工程**　按 Ctrl+O 选择 .noteslide 或历史工程 JSON。也可将 .noteslide 拖到便携版图标上，或通过命令行传入带引号的路径。
 
 ~~~powershell
-.\release\NoteSlide-Portable-5.0.0-x64.exe ".\artifacts\v3.4\decay.noteslide"
+.\release\NoteSlide-Portable-5.1.0-x64.exe ".\artifacts\v3.4\decay.noteslide"
 ~~~
 
 ## 3.6 AI 协作
@@ -260,6 +266,8 @@ node tools/pe-check.mjs --all
 - `package.mjs` 自动执行构建，校验 `resources/runtime/electron.zip` 的 SHA-256 后装配应用。`resources/app/` 内有独立的 `index.html`、`app.css`、`app.js`、`fonts/` 与 `assets/`，请勿单独移动入口文件。关闭桌面应用再用 `node package.mjs --refresh` 可重新展开所有运行库文件。
 - 打包直接更新 PE 图标组和版本资源。`tools/pe-check.mjs` 对最终 EXE 提取图标并核对像素。离线工具来源、许可与 `node installer.mjs --test` 的隔离安装范围见 [分发说明](resources/packaging/README.md)。
 - 发行包不再内置历史实验图。导入旧文件请优先使用包含原图的 .noteslide 包。只有相对路径的早期 JSON 如缺图，需重新置入。
+### 5.0 历史验证流程
+
 - 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会更新 artifacts/v5.0 和 output 下的同名测试结果。测试使用桌面窗口，请串行运行。便携版测试使用独立配置与空目录，自动化仅操作该测试进程的保存框。本轮只检查向导并取消。请在独立测试配置中运行，设置临时 USERPROFILE、APPDATA、LOCALAPPDATA、TEMP 和 TMP，避免读到日常桌面会话。便携脚本自行隔离配置与数据目录。
 
 ~~~powershell
@@ -281,7 +289,7 @@ node tools/pages.mjs output/v5.0/_site
 node tools/pages50.cjs
 ~~~
 
-另见 [5.0 自检报告](docs/v5.0_交付与自检报告.md)、[4.0 验收报告](docs/archive/v4.0_交付与自检报告.md)、[3.6 更新摘要](docs/archive/v3.6_更新摘要.md)、[3.5 更新摘要](docs/archive/v3.5_更新摘要.md)、[3.4 更新摘要](docs/archive/v3.4_更新摘要.md)、[3.3 更新摘要](docs/archive/v3.3_更新摘要.md) 和 [3.2 历史报告](docs/archive/v3.2_交付与自检报告.md)。
+另见 [5.0 自检报告](docs/archive/v5.0_交付与自检报告.md)、[4.0 验收报告](docs/archive/v4.0_交付与自检报告.md)、[3.6 更新摘要](docs/archive/v3.6_更新摘要.md)、[3.5 更新摘要](docs/archive/v3.5_更新摘要.md)、[3.4 更新摘要](docs/archive/v3.4_更新摘要.md)、[3.3 更新摘要](docs/archive/v3.3_更新摘要.md) 和 [3.2 历史报告](docs/archive/v3.2_交付与自检报告.md)。
 
 - PDF 图导入内置 PDF.js 4.10.38，使用同包 Worker，按需初始化。见 [Apache 2.0 许可](src/vendor/pdfjs-LICENSE.txt)。
 - PowerPoint 导出内置 PptxGenJS 4.0.1 和 JSZip 3.10.1，采用 MIT 许可。见 [许可文本](src/vendor/pptxgen-LICENSE.txt)。
