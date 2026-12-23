@@ -12,9 +12,15 @@
 <link rel="stylesheet" href="styles/workspace.css">
 <script defer src="katex.min.js"></script>
 <script defer src="fflate.js"></script>
+<script defer src="host/modules.js"></script>
 <script defer src="sample.js"></script>
 <script defer src="core/svg-sanitizer.js"></script>
 <script defer src="core/ink-stroke.js"></script>
+<script defer src="core/table-merge.js"></script>
+<script defer src="core/table-numbers.js"></script>
+<script defer src="core/ink-history.js"></script>
+<script defer src="core/free.js"></script>
+<script defer src="core/pptx-style.js"></script>
 <script defer src="core/schema.js"></script>
 <script defer src="core/sync.js"></script>
 <script defer src="core/commands.js"></script>
@@ -22,6 +28,7 @@
 <script defer src="core/layouts.js"></script>
 <script defer src="core/migrate.js"></script>
 <script defer src="ui/controls.js"></script>
+<script defer src="ui/icons.js"></script>
 <script defer src="ui/model.js"></script>
 <script defer src="ui/history.js"></script>
 <script defer src="render/typography.js"></script>
@@ -35,6 +42,8 @@
 <script defer src="ui/smart-paste.js"></script>
 <script defer src="render/media.js"></script>
 <script defer src="core/auto-trim.js"></script>
+<link rel="stylesheet" href="styles/figure-links.css">
+<script defer src="ui/figure-links.js"></script>
 <script defer src="ui/images.js"></script>
 <script defer src="ui/colors.js"></script>
 <script defer src="render/print.js"></script>
@@ -42,6 +51,13 @@
 <script defer src="ui/templates.js"></script>
 <script defer src="host/archive.js"></script>
 <script defer src="host/host.js"></script>
+<script defer src="core/deck-diff.js"></script>
+<script defer src="ui/review.js"></script>
+<link rel="stylesheet" href="styles/review.css">
+<script defer src="core/privacy.js"></script>
+<script defer src="ui/privacy.js"></script>
+<script defer src="ui/library.js"></script>
+<link rel="stylesheet" href="styles/library.css">
 <script defer src="ui/session.js"></script>
 <script defer src="ui/workspace.js"></script>
 <script defer src="ui/crop.js"></script>
@@ -62,6 +78,11 @@
 <link rel="stylesheet" href="styles/table.css">
 <link rel="stylesheet" href="styles/annotation.css">
 <link rel="stylesheet" href="styles/suite.css">
+<script defer src="core/plotbox-detector.js"></script>
+<script defer src="ui/plotbox.js"></script>
+<script defer src="ui/qa.js"></script>
+<link rel="stylesheet" href="styles/qa.css">
+<link rel="stylesheet" href="styles/plotbox.css">
 <script defer src="ui/present.js"></script>
 <script defer src="render/png.js"></script>
 <script defer src="ui/png.js"></script>
@@ -85,18 +106,38 @@
 <script defer src="ui/autofit.js"></script>
 <script defer src="ui/interactions.js"></script>
 <link rel="stylesheet" href="styles/files.css">
+<link rel="stylesheet" href="styles/settings.css">
+<script defer src="ui/settings.js"></script>
 <script defer src="ui/files.js"></script>
 <script defer src="ui/tutorial.js"></script>
 <link rel="stylesheet" href="styles/m8.css">
+<script defer src="core/figures.js"></script>
 <script defer src="core/ai-compiler.js"></script>
 <script defer src="ui/reveal.js"></script>
 <script defer src="ui/thumbs.js"></script>
+<script defer src="core/ai-edits.js"></script>
+<script defer src="core/md-deck-exporter.js"></script>
+<script defer src="ui/markdown.js"></script>
+<script defer src="core/layout-repair.js"></script>
+<script defer src="ui/visual-check.js"></script>
 <script defer src="ui/headless.js"></script>
 <link rel="stylesheet" href="styles/surface.css">
 <script defer src="ui/surface.js"></script>
+<link rel="stylesheet" href="styles/free.css">
+<link rel="stylesheet" href="styles/inspector.css">
+<script defer src="ui/pptx-import.js"></script>
+<script defer src="ui/powerpoint.js"></script>
+<script defer src="ui/free.js"></script>
+<script defer src="ui/inspector.js"></script>
+<script defer src="core/magnifier.js"></script>
+<script defer src="render/magnifier.js"></script>
+<script defer src="ui/magnifiers.js"></script>
+<link rel="stylesheet" href="styles/context.css">
+<script defer src="ui/context.js"></script>
 <script defer src="ui/editor.js"></script>
 <link rel="stylesheet" href="render/handout.css">
 <script defer src="render/handout.js"></script>
+<link rel="stylesheet" href="styles/appearance.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -114,15 +155,28 @@
 </defs>
 </svg>
 <main>
+  <button id="fileMenu" popovertarget="filePanel" aria-haspopup="menu" data-icon="down">文件</button>
   <div id="tabTools" class="editOnly">
     <button id="search" title="搜索指令 Ctrl+K" aria-label="搜索指令"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
     <button id="preview"><svg><use href="#eye"/></svg><span>放映</span></button>
     <button id="sideMode" title="大画布模式" aria-label="大画布模式"><svg><use href="#sideIcon"/></svg></button>
+    <button id="settings" title="设置 Ctrl+," aria-label="设置" aria-haspopup="dialog" aria-keyshortcuts="Control+, Meta+,"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.8 2.5 1.9.9 2.4-1 2.1 3.4-1.7 2V14l1.7 2-2.1 3.5-2.4-1-1.9.9L14 22h-4l-.8-2.6-1.9-.9-2.4 1L2.8 16l1.7-2V10l-1.7-2 2.1-3.5 2.4 1 1.9-.9Z"/></svg></button>
   </div>
   <header id="ribbon">
-    <div id="tools" role="toolbar" aria-label="文字与公式">
-      <div id="insert" class="editOnly"><button id="addCard">＋ 便签</button></div><i></i>
-      <button id="fontChoice" title="字体">字体 ▾</button><i></i>
+    <div id="tools" role="toolbar" aria-label="插入与格式" data-mode="none">
+      <div id="insert" class="editOnly"><button id="addCard" title="添加便签" aria-label="添加便签" data-icon="plus">便签</button>
+        <button id="freeText" title="插入自由文本框" aria-label="插入自由文本框" data-icon="text"></button>
+        <button id="freeImage" title="插入独立图片" aria-label="插入独立图片"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg></button>
+        <button id="freeTable" title="插入独立表格" aria-label="插入独立表格"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M2 15h20M9 9v12M16 9v12"/></svg></button></div>
+      <i class="contextRule"></i>
+      <div id="contextBar">
+        <div id="contextImage"></div>
+        <div id="contextCard"></div>
+        <div id="contextTable"></div>
+        <div id="contextMulti"></div>
+      </div>
+      <div id="textGroup">
+      <button id="fontChoice" title="字体" data-icon="down">字体</button><i></i>
       <button id="decrease" title="减小字号">A−</button>
       <input id="size" type="number" min="10" max="72" step="0.5" aria-label="字号" title="字号（pt）">
       <button id="increase" title="增大字号">A+</button>
@@ -134,49 +188,34 @@
       <button data-mark="accent" title="彩线色高亮 / 恢复黑灰"><span>A</span></button>
       <button id="painter" title="格式刷 · 双击连续刷 · Ctrl+Shift+C / V" aria-label="格式刷"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="7" rx="2"/><path d="M18 6h3v7H11v3"/><rect x="9" y="16" width="4" height="6" rx="1"/></svg></button><i></i>
       <button data-align="left" title="左对齐"><svg viewBox="0 0 20 20"><path d="M2 4h16M2 8h10M2 12h16M2 16h10"/></svg></button><button data-align="center" title="居中"><svg viewBox="0 0 20 20"><path d="M2 4h16M5 8h10M2 12h16M5 16h10"/></svg></button><button data-align="right" title="右对齐"><svg viewBox="0 0 20 20"><path d="M2 4h16M8 8h10M2 12h16M8 16h10"/></svg></button>
-      <button data-list="bullet" title="项目符号">• ☰</button><button data-list="number" title="编号列表">1. ☰</button>
+      <button data-list="bullet" title="项目符号" data-icon="bullet"></button><button data-list="number" title="编号列表" data-icon="number"></button>
       <div id="lineControl">
-        <button id="lineChoice" popovertarget="linePanel" title="行距" aria-label="行距">行距 ▾</button>
+        <button id="lineChoice" popovertarget="linePanel" title="行距" aria-label="行距" data-icon="down">行距</button>
         <div id="linePanel" popover><div class="segments" role="group" aria-label="行距">
           <input type="hidden" id="spacing"><button value="">自动</button><button value="1.25">1.25</button><button value="1.45">1.45</button><button value="1.65">1.65</button>
         </div></div>
       </div>
       <i></i><button id="symbolsBtn" popovertarget="symbols" title="常用符号">Ω</button>
       <button id="formula" title="插入公式 Ctrl+M"><em>ƒx</em><span>公式</span></button>
-      <button id="moreFormat" title="更多格式" popovertarget="morePanel" hidden>···</button>
-      <div popover id="morePanel"></div>
+      <button id="moreFormat" title="更多格式" popovertarget="morePanel" hidden data-icon="more"></button>
+      <div popover id="morePanel"></div></div>
     </div>
   </header>
   <div class="drawerEdge editOnly" id="edgeLeft" hidden></div>
   <div class="drawerEdge editOnly" id="edgeRight" hidden></div>
   <div class="rail railLeft"><nav>
   <div class="leading">
-  
-  <div class="files"><button id="fileMenu" popovertarget="filePanel">文件 ▾</button><button id="save" title="保存工程 Ctrl+S">保存</button></div>
-  <div popover id="filePanel">
-    <button id="blank">新建空白工程</button><button id="open">打开工程… <small>Ctrl+O</small></button>
-    <button id="importPages">导入其他工程页面…</button><button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button>
-    <button id="masters">从官方母版新建…</button>
-    <button id="templateSave">另存为模板 (.nstpl)…</button><button id="templateNew">从模板新建…</button>
-    <button id="autoSave" hidden role="menuitemcheckbox" aria-checked="true">自动保存 <span>✓</span></button>
-    <button id="tutorial">快速上手教程</button>
-    <button id="batchPNG">导出全部页为 PNG（2× / 3×）…</button>
-    <button id="trimDeck">全稿图片一键自动去白边</button>
-    <button id="handout">导出讲义 PDF（含备注）…</button>
-    <button id="styleSave">将当前外观设为新建默认</button>
-    <button id="styleReset">恢复出厂默认外观</button>
-    <button id="historyFiles" hidden>恢复此前保存的版本…</button>
-    <div id="recent"></div><button id="about">关于 NoteSlide</button>
-  </div>
+  <div class="files"><button id="save" title="保存工程 Ctrl+S">保存</button></div>
   <input hidden type="file" id="importFile" accept=".noteslide,.nstpl,.json"><input hidden type="file" id="pageFile" accept=".noteslide"><span id="name"></span>
-  <div class="history"><button id="undo" aria-label="撤销" title="撤销 Ctrl+Z">↶</button><button id="redo" aria-label="重做" title="重做 Ctrl+Y">↷</button></div>
+  <div class="history"><button id="undo" aria-label="撤销" title="撤销 Ctrl+Z" data-icon="undo"></button><button id="redo" aria-label="重做" title="重做 Ctrl+Y" data-icon="redo"></button></div>
   <button id="pinLeft" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
-    <h2><span>幻灯片 <small id="count"></small></span><button id="overviewTop" aria-label="看片台总览" title="看片台总览 Ctrl+G"><svg><use href="#gridIcon"/></svg></button><button id="importQuick" title="从其他工程导入页面">导入页</button><button class="upload" id="newPage" aria-label="新建页面" title="新建页面">＋ 新建页</button></h2>
+    <h2><span>幻灯片 <small id="count"></small></span><button id="overviewTop" aria-label="看片台总览" title="看片台总览 Ctrl+G"><svg><use href="#gridIcon"/></svg></button><button id="importQuick" title="从其他工程导入页面">导入页</button><button class="upload" id="newPage" aria-label="新建页面" title="新建页面" data-icon="plus">新建页</button></h2>
     <div id="pages"></div>
+    <button id="materialLibrary" title="打开个人素材库"><svg><use href="#gridIcon"/></svg>素材库</button>
     <div class="pageActions">
-      <button id="upPage" title="上移页面">↑</button><button id="downPage" title="下移页面">↓</button>
-      <button hidden id="transferPage" title="复制整页到其他窗口 Ctrl+C">⧉</button><button id="copyPage" title="复制页面">复制</button><button id="removePage" title="删除页面">删除</button>
+      <button id="upPage" title="上移页面" data-icon="upArrow"></button><button id="downPage" title="下移页面" data-icon="downArrow"></button>
+      <button hidden id="transferPage" title="复制整页到其他窗口 Ctrl+C" data-icon="copy"></button><button id="copyPage" title="复制页面">复制</button><button id="removePage" title="删除页面">删除</button>
     </div>
   </nav></div>
   <section id="workspace">
@@ -189,7 +228,7 @@
         <span id="counter"></span><button id="next" aria-label="下一页"><svg><use href="#right"/></svg></button></div>
         <div id="zoomControl"></div>
         <button id="notesToggle" aria-controls="notes" aria-expanded="false" title="演讲者备注 Ctrl+Shift+N">备注</button>
-        <button id="helpButton" title="快捷键速查" aria-label="快捷键速查">?</button>
+        <button id="helpButton" title="快捷键速查" aria-label="快捷键速查" data-icon="help"></button>
       </div>
       <span id="status" role="status"></span>
       <div id="noteArea">
@@ -198,7 +237,7 @@
       </div>
     </div>
   </section>
-  <div class="rail railRight"><aside>
+  <div class="rail railRight"><aside data-mode="page">
   <div class="actions"><span class="local" id="local">本地离线</span>
     <div class="exports"><div id="pdfGroup"><button id="pdfBackup" aria-pressed="false" hidden>+备用</button>
     <button class="primary" id="export" title="打印目标选“另存为 PDF”，缩放 100%，无边距，关闭页眉和页脚"><svg><use href="#download"/></svg><span class="verb">导出 </span>PDF</button></div>
@@ -206,8 +245,9 @@
     <button id="pinRight" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
 
-    <section>
-      <h2>页面布局 <button id="layout" title="切换版式"></button></h2>
+    <div id="inspectorTabs" role="group" aria-label="属性面板"><button id="currentTab" aria-pressed="true">当前选中</button><button id="globalTab" aria-pressed="false">全稿设置</button></div>
+    <section id="pageOptions">
+      <h2>页面版式 <button id="layout" title="切换版式"></button></h2>
       <div id="layoutOptions">
         <div id="visibility"><label>页标题<input id="titleVisible" type="checkbox" role="switch"></label><label>副标题<input id="subtitleVisible" type="checkbox" role="switch"></label><label>结论条<input id="footerVisible" aria-label="底部结论条" type="checkbox" role="switch"></label></div>
         <div class="positionRow">页眉排布<div class="segments" role="group" aria-label="页眉排布">
@@ -215,24 +255,32 @@
         </div></div>
       </div>
       <label class="backupRow">隐藏本页彩线<input type="checkbox" id="hideAccents" role="switch"></label>
-      <label class="backupRow">逐卡显现<input type="checkbox" id="revealEnabled" role="switch"></label>
+      <div class="backupRow revealSetting"><label for="revealEnabled">逐卡显现</label><button id="inheritReveal" title="恢复跟随全稿设置">跟随全稿</button><input type="checkbox" id="revealEnabled" role="switch"></div>
       <label class="backupRow">备用页<input type="checkbox" id="backup" role="switch"></label>
       <label class="sourceLabel" for="citation">本页文献来源</label>
       <input id="citation" type="text" placeholder="添加来源，留空隐藏" title="在画布上可设置斜体和上标">
-      <div class="positionRow">翻页动效<div class="segments" role="group" aria-label="翻页动效">
-        <input type="hidden" id="transition" value="none"><button data-transition="none" value="none">无</button><button data-transition="fade" value="fade">淡入</button><button data-transition="push" value="push">轻推</button>
-      </div></div>
+
       <button hidden id="stash">恢复暂存元素</button>
     </section>
     <section id="arrange" hidden>
       <h2 id="which">便签</h2>
-      <div id="alignBlock" hidden><div class="positionRow">对齐方式<div class="segments" role="group" aria-label="块垂直对齐"><input type="hidden" id="verticalAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div><button id="highlightRow" hidden>高亮此行</button></div>
+      <div id="cardAdd" class="actionsRow"><button data-block="body" data-icon="plus">文本</button><button data-block="image" data-icon="plus">图</button><button data-block="table" data-icon="plus">表</button></div>
+      <div id="alignBlock" hidden><div class="positionRow">对齐方式<div class="segments" role="group" aria-label="块垂直对齐"><input type="hidden" id="verticalAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div></div>
       <label class="backupRow" id="tintOption">微底色强调<input id="tinted" type="checkbox" role="switch"></label>
       <div id="syncActions"><button id="syncCards">设为同步</button><button id="unsyncCards">取消同步</button></div>
       <div id="paperTools">
         <label>显示彩线<input id="stripeOn" type="checkbox" role="switch"></label>
         <div id="themeSlot" role="group" aria-label="彩线主题槽位"></div>
       </div>
+      <details id="custom"><summary>自定义颜色</summary>
+        <div id="scope"><button id="single">只改这张</button><button id="global">全稿同色</button></div>
+      <div id="swatches"></div>
+      <div class="pick"><input type="color" id="picker" aria-label="自定义颜色">
+        <input type="text" spellcheck="false" id="hex" aria-label="六位 HEX 颜色">
+        <button id="follow"><svg><use href="#reset"/></svg>跟随主题</button>
+      </div>
+      <p id="colorHint"></p>
+      </details>
     </section>
     <section id="images">
       <h2>科研图 <small id="ratio"></small></h2>
@@ -243,23 +291,40 @@
       </div>
       <div class="actionsRow"><button id="replace" title="选择本地图片替换，也可直接拖入图片">替换</button>
         <button id="pasteImage" title="粘贴图片 Ctrl+V">粘贴</button><button id="clear" title="清空图片，保留图槽">清空</button></div>
-      <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,.pdf">
       <div class="zoomrow"><input id="zoom" type="range" min="70" max="160" aria-label="图片缩放" title="双击滑块复位。放大后直接拖动图片对焦，空格拖动画布"><output id="percent"></output><button id="resetZoom" title="恢复 100% 缩放" aria-label="恢复 100% 缩放"><svg><use href="#reset"/></svg></button></div>
+    </section>
+    <section id="tablePanel"><h2>表格</h2><button id="highlightRow">高亮此行</button></section>
+    <section id="freeOptions">
+      <h2>自由文本框</h2>
+      <div class="positionRow">对齐<div class="segments"><input type="hidden" id="freeAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div>
+      <div class="positionRow">底色<div class="segments"><input type="hidden" id="freeFill" value="transparent"><button value="transparent">透明</button><button value="#F5F5F7">浅灰</button><button value="#FFFFFF">白卡</button></div></div>
+    </section>
+    <section id="layerPanel" hidden>
+      <button id="floatBlock">转为自由浮动</button>
+      <div id="floatingControls">
+        <div class="actionsRow"><button id="toFront">置于顶层</button><button id="toBack">置于底层</button></div>
+        <div id="floatingImage">
+          <label class="backupRow">边框<input id="freeBorder" type="checkbox" role="switch"></label>
+          <label class="backupRow">阴影<input id="freeShadow" type="checkbox" role="switch"></label>
+        </div>
+        <label class="backupRow">锁定<input id="freeLocked" type="checkbox" role="switch"></label>
+      </div>
     </section>
     <section id="mastersPanel"><h2>风格母版</h2><div class="masterGrid" id="surfaces"></div></section>
     <section id="colors">
       <h2>彩线配色 <small id="slotLabel"></small></h2>
       <div id="themeWheel" role="spinbutton" tabindex="0" aria-label="全稿彩线配色" aria-valuemin="1" title="上下拖动、滚动或点选方案，切换整套配色并重置单卡自定色"><div id="themeRows"></div></div>
+
+    </section>
+    <section id="globalOptions">
+      <label class="backupRow">全稿默认逐卡显现<input type="checkbox" id="defaultRevealEnabled" role="switch"></label>
+      <button id="trimGlobal">全稿图片一键自动去白边</button>
+      <button id="checkFigures">检查实验图更新</button>
       <label class="backupRow">隐藏全稿彩线<input type="checkbox" id="hideAllAccents" role="switch"></label>
-      <div id="custom">
-        <div id="scope"><button id="single">只改这张</button><button id="global">全稿同色</button></div>
-      <div id="swatches"></div>
-      <div class="pick"><input type="color" id="picker" aria-label="自定义颜色">
-        <input type="text" spellcheck="false" id="hex" aria-label="六位 HEX 颜色">
-        <button id="follow"><svg><use href="#reset"/></svg>跟随主题</button>
-      </div>
-      <p id="colorHint"></p>
-      </div>
+      <div class="positionRow">翻页动效<div class="segments" role="group" aria-label="翻页动效">
+        <input type="hidden" id="transition" value="none"><button data-transition="none" value="none">无</button><button data-transition="fade" value="fade">淡入</button><button data-transition="push" value="push">轻推</button>
+      </div></div>
     </section>
     <section id="typeSettings"><details><summary>全稿字体</summary><label>中文<select id="cjkFont"></select></label><label>英文<select id="latinFont"></select></label></details></section>
     <section id="footerPanel">
@@ -287,6 +352,39 @@
     <section id="issues" hidden></section>
   </aside></div>
 </main>
+<input id="pptxFile" type="file" hidden accept=".pptx">
+<div popover id="filePanel" class="fileList editOnly" role="menu" aria-label="文件">
+  <button id="blank">新建空白工程 <small>Ctrl+T</small></button>
+  <button id="templateOptions" popovertarget="templateList">从模板新建</button>
+  <div popover class="fileList" id="templateList" role="menu" aria-label="从模板新建">
+    <small>官方母版</small>
+    <div class="masterGrid" id="masterGrid"></div><hr>
+    <button id="templateNew">本地 .nstpl 模板…</button>
+  </div>
+  <button id="open">打开工程… <small>Ctrl+O</small></button>
+  <button id="recentOptions" popovertarget="recent" hidden>最近打开</button>
+  <div popover class="fileList" id="recent" role="menu" aria-label="最近打开"></div>
+  <hr>
+  <button id="menuSave">保存 <small>Ctrl+S</small></button>
+  <button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button>
+  <button id="templateSave">另存为模板 (.nstpl)…</button>
+  <button id="historyFiles" hidden>恢复此前保存的版本…</button>
+  <hr>
+  <button id="importPages">导入其他工程页面…</button>
+  <button id="importPptx">导入 PowerPoint (.pptx)…</button>
+  <button id="extractPptx">从 PPTX 提取模板 (.nstpl)…</button>
+  <button id="sanitize">公开分享脱敏导出…</button>
+  <button id="exportOptions" popovertarget="exportList">导出</button>
+  <div popover class="fileList" id="exportList" role="menu" aria-label="导出">
+    <button id="bodyPDF">导出正文 PDF…</button>
+    <button id="handout">导出讲义 PDF（含备注）…</button>
+    <button id="exportMarkdown">导出为 Markdown (.md)…</button>
+    <button id="exportPptx">导出 PowerPoint (.pptx)…</button>
+    <button id="batchPNG">导出全部页为 PNG（2× / 3×）…</button>
+  </div>
+  <hr>
+  <button id="tutorial">快速上手教程</button>
+</div>
 <dialog id="commands" class="editOnly"><input type="search" placeholder="搜索页面、操作或科研符号" aria-label="搜索页面和指令" autocomplete="off" spellcheck="false"><div role="listbox"></div><footer>↑ ↓  选择　　Enter  执行　　Esc  关闭</footer></dialog>
 <dialog id="library"><h2>插入便签<button data-close>取消</button></h2><div id="cards"></div></dialog>
 <dialog id="newDialog"><h2><span id="layoutTitle">新建页面</span><button data-close>取消</button></h2><div id="newLayouts"></div></dialog>
@@ -306,23 +404,85 @@
   <div class="guide"><span id="candidate"></span><details id="mathGuide"><summary>简写速查</summary><div></div></details></div>
   <div class="dialogActions"><button id="deleteMath">删除公式</button><button data-close>取消</button><button class="primary" id="saveMath">插入公式</button></div>
 </dialog>
-<dialog class="filePopup" id="aboutDialog">
-  <form method="dialog"><button aria-label="关闭">×</button></form>
-  <img id="aboutIcon" width="80" height="80" alt="NoteSlide">
-  <h2>NoteSlide</h2><small>v3.2.0　·　离线科研演示编辑器</small>
-  <p>KaTeX、fflate　·　MIT<br>Noto Sans / Serif SC、Noto Serif、Noto Sans Math / Symbols、Inter、JetBrains Mono　·　SIL OFL 1.1</p>
-  <div id="maintenanceActions" hidden><button id="folder">打开本地数据与备份目录</button><button id="cache">清理临时缓存</button></div>
-  <small id="maintenanceStatus" role="status"></small>
+<dialog class="editOnly" id="settingsDialog" aria-label="设置">
+  <div class="settingsRail">
+    <h2>设置</h2>
+    <div role="tablist" aria-label="设置分类" aria-orientation="vertical">
+      <button id="generalTab" role="tab" aria-controls="generalPane"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>通用与外观</button>
+      <button id="aiTab" role="tab" aria-controls="aiPane"><svg viewBox="0 0 24 24"><path d="m10 4 2.2 6 5.8 2.4-5.8 2.3L10 21l-2.3-6.3L2 12.4 7.7 10ZM19 2v6m-3-3h6"/></svg>AI 接入</button>
+      <button id="dataTab" role="tab" aria-controls="dataPane"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><path d="M5 10v9q0 1 1 1h12q1 0 1-1v-9M10 14h4"/></svg>数据与备份</button>
+      <button id="aboutTab" role="tab" aria-controls="aboutPane"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>关于 NoteSlide</button>
+    </div>
+  </div>
+  <button id="settingsClose" title="关闭 Esc" aria-label="关闭设置" data-icon="close"></button>
+  <div class="settingsContent">
+    <h2 id="settingsTitle"></h2>
+    <div id="generalPane" role="tabpanel" aria-labelledby="generalTab">
+      <div class="preference"><strong>编辑器外观</strong><div id="uiTheme" role="group" aria-label="编辑器外观"><button value="light">浅色</button><button value="dark">深色</button><button value="system">跟随系统</button></div></div>
+      <div class="preference">
+        <div><strong>本地文件后台自动保存</strong><p id="autoSaveHint">首次保存到本地后，停止编辑 2.5 秒即自动保存。</p></div>
+        <button id="autoSave" hidden role="switch" aria-label="本地文件后台自动保存" aria-checked="true"></button>
+      </div>
+      <h3>默认外观</h3>
+      <p>新建空白工程时沿用当前配色、字体、Logo、页脚和进度条。</p>
+      <div class="settingButtons"><button id="styleSave">将当前工程外观设为新建默认</button><button id="styleReset">恢复出厂默认外观</button></div>
+      <h3>快捷工具</h3>
+      <p>只处理未裁切的图片，保留原图。可一次撤销所有更改。</p>
+      <button id="trimDeck">全稿图片一键自动去白边</button>
+    </div>
+    <div id="aiPane" role="tabpanel" aria-labelledby="aiTab" hidden>
+      <div id="integration">
+        <div class="preference"><div><strong>noteslide 命令</strong> <span id="pathStatus" class="settingBadge">检测中</span><p>注册到当前用户的 PATH。</p></div><button id="register">一键注册全局命令</button></div>
+        <div class="preference"><div><strong>Codex 技能</strong> <span id="skillStatus" class="settingBadge">检测中</span><p id="skillPath">.codex / skills / noteslide</p></div>
+          <div class="settingButtons"><button id="openSkill" hidden>打开技能目录</button><button id="install" class="primary">安装到 Codex 技能</button></div>
+        </div>
+        <div class="settingButtons"><button id="copyMcp">复制 MCP 配置 JSON</button><button id="copyPrompt">复制给 AI 的示例提示词</button></div>
+      </div>
+      <p id="webAI" hidden>使用 NoteSlide 桌面版可注册全局命令、安装 Codex 技能或复制本机 MCP 配置。网页版可查阅和复制下方写稿示例。</p>
+      <div class="mdHeading"><strong>Markdown 写稿速查</strong><button id="copyExample">复制示例</button></div>
+      <pre id="mdExample">title: 光学测量
+reveal: true
+### 研究目标
+比较两组样品的信号强度。
+### 结论 {tinted}
+归一化信号提高了 $12\%$。
+---
+title: 下一步
+### 重复测量
+- 增加对照组</pre>
+    </div>
+    <div id="dataPane" role="tabpanel" aria-labelledby="dataTab" hidden>
+      <div id="maintenanceActions">
+        <strong>本地备份目录</strong>
+        <p id="backupPath">正在读取…</p>
+        <button id="folder">打开备份与数据目录</button>
+        <h3>临时缓存 <span id="cacheSize" class="settingBadge"></span></h3>
+        <p>清理 Chromium 临时缓存。已保存的文稿与备份会保留。</p>
+        <button id="cache">清理临时缓存</button>
+      </div>
+      <p id="webData" hidden>文稿自动暂存在此浏览器中。清除网站数据前，请先用「文件 → 另存为」下载工程。桌面版支持保留最近 5 版本地备份。</p>
+    </div>
+    <div id="aboutPane" role="tabpanel" aria-labelledby="aboutTab" hidden>
+      <img id="aboutIcon" width="72" height="72" alt="">
+      <h3>NoteSlide</h3>
+      <p>v4.0.0　·　离线科研演示编辑器</p>
+      <h3>开源组件</h3>
+      <p>KaTeX、fflate、PptxGenJS、JSZip　·　MIT</p>
+      <p>PDF.js 4.10.38　·　Apache 2.0</p>
+      <h3>开源字体</h3>
+      <p>Noto Sans / Serif SC、Noto Serif、Noto Sans Math / Symbols、Inter、JetBrains Mono　·　SIL OFL 1.1</p>
+    </div>
+    <div id="settingsStatus" role="status" aria-live="polite"></div>
+  </div>
 </dialog>
 <dialog class="filePopup" id="batchDialog">
-  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <form method="dialog"><button aria-label="关闭" data-icon="close"></button></form>
   <h2>导出全部页为 PNG</h2><p>每页单独保存，文件名按页码排序。</p>
   <label id="batchBackupRow"><input type="checkbox" id="batchBackup" checked> 包含备用页</label>
   <button id="batch2">2×　1920 × 1080</button><button id="batch3">3×　2880 × 1620</button>
 </dialog>
 <dialog class="filePopup" id="versionDialog">
-  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <form method="dialog"><button aria-label="关闭" data-icon="close"></button></form>
   <h2>恢复此前保存的版本</h2><small>选择版本在新标签页打开。当前编辑内容会保留。</small><div id="versionList"></div>
 </dialog>
-<dialog id="official"><form method="dialog"><h2>从官方母版新建</h2><button aria-label="关闭">×</button></form><div class="masterGrid" id="masterGrid"></div></dialog>
 </body></html>

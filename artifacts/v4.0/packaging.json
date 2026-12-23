@@ -1,0 +1,60 @@
+{
+  "first": {
+    "pid": 11776,
+    "ms": 12008,
+    "title": "快速上手教程 · NoteSlide",
+    "cacheModified": 1797998544000,
+    "readyModified": 1797998786580.4485
+  },
+  "repeat": {
+    "pid": 4376,
+    "ms": 1305,
+    "title": "独立 测试.noteslide · NoteSlide",
+    "cacheModified": 1797998544000,
+    "readyModified": 1797998786580.4485
+  },
+  "templateOpen": {
+    "pid": 31344,
+    "ms": 1095,
+    "title": "未命名 - 来自 独立 模板 · NoteSlide",
+    "cacheModified": 1797998544000,
+    "readyModified": 1797998786580.4485
+  },
+  "errors": [],
+  "external": [],
+  "stamp": "0f440d25a7fb655eb6b5",
+  "sha256": "17884ef73534121f0d75201f17c8bb9fc391a64abc74633b518146e67a8d3467",
+  "templateHash": "1513f6e26254f9d24fd3db6af2040d3118af32a6ee5e65b340be60412179adae",
+  "installerRoundTrip": false,
+  "packageFiles": 509,
+  "verifiedCacheFiles": 509,
+  "uncompressedBytes": 341010736,
+  "setupBytes": 118539301,
+  "portableBytes": 118572782,
+  "pe": {
+    "fields": {
+      "FileVersion": "4.0.0.0",
+      "ProductVersion": "4.0.0",
+      "FileDescription": "NoteSlide 科研演示编辑器",
+      "ProductName": "NoteSlide",
+      "InternalName": "NoteSlide",
+      "OriginalFilename": "NoteSlide.exe",
+      "CompanyName": "NoteSlide"
+    },
+    "sizes": [
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256
+    ],
+    "ratio": 0.5575103759765625
+  },
+  "wizard": {
+    "options": true,
+    "pathDefault": 1,
+    "exitCode": 1
+  }
+}

@@ -70,8 +70,8 @@ const PNGExport=(()=>{
       target=thumbs.findIndex(t=>thumb.contains(t));
       configure(target);
       context.style.left=clamp(e.clientX,5,innerWidth-226)+'px';
-      context.style.top=clamp(e.clientY,5,innerHeight-142)+'px';
       context.showPopover();
+      context.style.top=clamp(e.clientY,5,innerHeight-context.offsetHeight-5)+'px';
     });
   }
   async function copy(card){

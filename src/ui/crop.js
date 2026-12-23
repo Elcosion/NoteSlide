@@ -122,10 +122,10 @@ function trimDeck(){
   return host.run(async()=>{
     const doc=project;
     const targets=new Map();
-    for(const page of doc.slides)for(const card of allElements(page)){
-      if(card.type!=='card'||card.locked)continue;
-      for(const block of card.blocks){
-        if(block.type!=='image'||block.locked||block.imageCrop)continue;
+    for(const page of doc.slides)for(const card of [...allElements(page),...(page.freeElements||[])]){
+      if(card.locked)continue;
+      for(const block of card.type==='card'?card.blocks:[card]){
+        if(!['image','free-image'].includes(block.type)||block.locked||block.imageCrop)continue;
         const asset=doc.assets[block.imageAssetId];
         if(!asset||asset.mimeType==='image/svg+xml')continue;
         if(!targets.has(asset))targets.set(asset,[]);
@@ -156,7 +156,7 @@ function trimDeck(){
   });
 }
 function bindCrop(){
-  $('trimDeck').onclick=trimDeck;
+  $('trimDeck').onclick=$('trimGlobal').onclick=trimDeck;
   $('startCrop').onclick=()=>startCrop(selected);
   $('autoTrim').onclick=()=>autoTrim(selected);
   $('resetCrop').onclick=()=>{

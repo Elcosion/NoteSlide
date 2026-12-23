@@ -1,0 +1,65 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {inspectFile,local}=require('../electron/figures');
+const {parseMarkdown}=require('../src/core/md-deck-parser');
+const {ensureLauncher}=require('../electron/launcher');
+const {refreshLauncher}=require('../electron/integration');
+const model=vm.runInNewContext(fs.readFileSync('src/core/figures.js','utf8')+'\nFigureModel');
+const aiImage=vm.runInNewContext(fs.readFileSync('src/core/ai-compiler.js','utf8')+'\naiImage',{uid:()=>1});
+const sample=()=>({id:'img',rect:{x:5,y:5,w:100,h:80},imageTransform:{zoom:1.4},imageCrop:{left:.1},annotations:[{id:'text'}],magnifiers:[{id:'roi'}],imageAssetId:'old'});
+const tmp=()=>{const dir=path.resolve('output/v4.0/tests');fs.mkdirSync(dir,{recursive:true});return fs.mkdtempSync(path.join(dir,'fig-'))};
+test('GUI and AI replacement leave transforms, geometry, labels and lenses intact',()=>{
+  const b=sample(),next={id:'new',trim:{left:.2}},input={image:'new.pdf',autoTrim:true};
+  aiImage(b,input,new Map([[input,next]]));
+  assert.deepEqual(b,{...sample(),imageAssetId:'new'});
+  model.apply(b,{id:'second'},null,null);
+  assert.deepEqual(b,{...sample(),imageAssetId:'second'});
+  model.apply(b,next,null,null,{zoom:false,crop:false,annotations:false});
+  assert.deepEqual(b,{id:'img',rect:sample().rect,imageAssetId:'new'});
+});
+test('ratio warning is strictly above 8 percent and independent of pixel density',()=>{
+  const r={width:100,height:100};
+  assert.equal(model.ratio(r,{width:216,height:200}),false);
+  assert.equal(model.ratio(r,{width:92,height:100}),false);
+  assert.equal(model.ratio(r,{width:217,height:200}),true);
+  assert.equal(model.ratio(r,{width:91,height:100}),true);
+});
+test('hash wins over timestamps, ignores unlinked and missing sources',async()=>{
+  if(process.platform!=='win32')return;
+  const name=path.join(tmp(),'测试.svg');
+  fs.writeFileSync(name,'<svg/>');
+  const before=(await inspectFile(name)).source;
+  assert(model.valid(before));
+  assert(!model.changed(before,{...before,mtimeMs:1}));
+  fs.writeFileSync(name,'<svg width="4"/>');
+  const after=(await inspectFile(name)).source;
+  assert(model.changed(before,{...after,mtimeMs:before.mtimeMs}));
+  assert(!model.changed({...before,linked:false},after));
+  assert(!model.changed(before,null));
+  assert(!local('https://example.org/test.pdf'));
+  assert(!local('\\\\share\\test.svg'));
+  assert(!local('C:\\a.exe'));
+  assert(!model.valid({...before,fileHash:'bad'}));
+});
+test('PDF page selection in Markdown, local source constraints',()=>{
+  const page=parseMarkdown('### PDF\n![](lab plot.pdf#page=3){trim}').slides[0].cards[0];
+  assert.equal(page.pdfPage,3);assert.equal(page.image,'lab plot.pdf');
+  assert(!model.valid({linked:true,pdfPage:0}));
+  assert(!model.valid({linked:true,pdfPage:1.5}));
+});
+test('portable launcher and version repair preserve user prose and back up old skill',()=>{
+  const base=tmp(),exe=path.join(base,'NoteSlide.exe');
+  const dir=ensureLauncher(exe,base),command=path.join(dir,'noteslide.cmd');
+  const newer=path.join(base,'new','NoteSlide.exe');
+  const skill=path.join(base,'.codex','skills','noteslide','SKILL.md');
+  fs.mkdirSync(path.dirname(skill),{recursive:true});
+  const old="---\nname: noteslide\n---\nKeep this line\n& 'Z:\\missing\\NoteSlide.exe' --cli check talk.noteslide\n";
+  fs.writeFileSync(skill,old);
+  const app={commandLine:{hasSwitch:()=>true},getPath:k=>k==='exe'?newer:base};
+  refreshLauncher(app);refreshLauncher(app);
+  assert(fs.readFileSync(command,'utf8').includes(newer));
+  assert(fs.readFileSync(skill,'utf8').includes('Keep this line\nnoteslide check'));
+  const backups=fs.readdirSync(path.dirname(skill)).filter(n=>n.endsWith('.bak'));
+  assert.equal(backups.length,1);
+  assert.equal(fs.readFileSync(path.join(path.dirname(skill),backups[0]),'utf8'),old);
+});

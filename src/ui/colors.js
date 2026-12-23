@@ -20,6 +20,7 @@ function syncColor(){
 
   $('themeWheel').refresh?.();
   $('custom').hidden=!selected;
+  if(!selected)$('custom').open=false;
   $('scope').hidden=picked.length>1;
   if(picked.length>1)globalMode=false;
   $('slotLabel').textContent=selected?'主题色 '+(selected.slot+1):'整套配色';

@@ -1,0 +1,21 @@
+{
+  "bento": {
+    "mode": "bento",
+    "slides": 3,
+    "images": 3,
+    "tables": 1,
+    "textBoxes": 8,
+    "notes": 3,
+    "warnings": []
+  },
+  "native": {
+    "mode": "native",
+    "slides": 3,
+    "images": 3,
+    "tables": 1,
+    "textBoxes": 8,
+    "notes": 3,
+    "warnings": []
+  },
+  "diagnostics": []
+}

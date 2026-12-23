@@ -289,14 +289,15 @@ function syncFontSize(){
 }
 function syncTools(){
   const live=editing?.isConnected && !preview;
-  $('tools').querySelectorAll('button:not(#painter,#moreFormat,#addCard),input,select').forEach(b=>b.toggleAttribute('disabled',!live));
+  ContextBar.sync();
+  $('textGroup').querySelectorAll('button:not(#painter,#moreFormat),input,select').forEach(b=>b.toggleAttribute('disabled',!live));
   if(!live){
     $('textColor').style.removeProperty('--ink');
     if($('fontMenu').matches(':popover-open')) $('fontMenu').hidePopover();
     if($('textPalette').matches(':popover-open')) $('textPalette').hidePopover();
     $('size').value='';$('size').title='字号（pt）';
     $('spacing').value='';
-    $('tools').querySelectorAll('[aria-pressed]:not(#painter,#moreFormat)').forEach(b=>b.removeAttribute('aria-pressed'));
+    $('textGroup').querySelectorAll('[aria-pressed]:not(#painter,#moreFormat)').forEach(b=>b.removeAttribute('aria-pressed'));
     return;
   }
   const doc=docOf(editing);
@@ -307,7 +308,7 @@ function syncTools(){
   const currentList=doc.blocks[list.slice(0,pos).filter(x=>!x).length]?.listType||doc.listType;
   const currentColor=run?.color||(run?.accent?'accent':null);
   $('textColor').style.setProperty('--ink',currentColor==='accent'?'var(--accent)':currentColor||editing.binding.color);
-  for(const b of $('tools').querySelectorAll('button')){
+  for(const b of $('textGroup').querySelectorAll('button')){
     const {mark,align,list}=b.dataset;
     if(mark) b.setAttribute('aria-pressed',run?.[mark]??(mark==='bold' && editing.binding.bold));
     if(align) b.setAttribute('aria-pressed',String(align===(doc.align||editing.binding.align)));

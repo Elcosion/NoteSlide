@@ -108,8 +108,8 @@ function go(index,selectedId){
     pageFocus(p,i===index);
     thumbs[i].closest('.thumb').setAttribute('aria-current',i===index);
   }
-  const label=(layouts[slide().sourceTemplate]||'满铺页')+' ▾';
-  if($('layout').textContent!==label)$('layout').textContent=label;
+  const label=layouts[slide().sourceTemplate]||'满铺页';
+  if($('layout').textContent!==label)iconText($('layout'),'down',label);
   const switching=last!==index&&pages[last]?.isConnected&&!selectedId&&!picked.length;
   if(switching){
     syncNotes();
@@ -178,6 +178,7 @@ function materialize(page){
 }
 function completeDeck(){pages.forEach(materialize)}
 function redraw(selectedId){
+  FigureLinks.schedule();
   closeEfficiency();
   Typography.sync(project);
   clearEditing();

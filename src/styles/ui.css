@@ -98,9 +98,5 @@ dialog h2 {font-size:18px}
 
 .files {display:flex;gap:3px;align-items:center}
 #save {color:var(--blue);font-weight:600}
-#filePanel {inset:auto;max-height:calc(100dvh - 100px);overflow:auto;margin:0;padding:6px;background:white;border:1px solid var(--rule);border-radius:var(--island-radius);box-shadow:0 10px 40px #18214b22}
-#filePanel button {display:flex;justify-content:space-between;width:265px;overflow:hidden}
-#recent:not(:empty) {border-top:1px solid var(--rule);padding:8px;max-height:40vh;overflow:auto}
-#recent button {display:block;text-align:left;text-overflow:ellipsis}
 #newLayouts button:hover {color:var(--blue);border-color:var(--blue)}
 #layout {max-width:148px}

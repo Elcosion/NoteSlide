@@ -18,3 +18,11 @@
  #finishAnnotations {background:#007aff;color:white}
  #annoTools #finishAnnotations:hover {background:#0069d8}
 }
+
+@media screen {
+ #annoTools.lensMode :is(#annoPalette,#annoColor,#annoFill,[data-stroke]){display:none}
+ #annoTools .lensTools{display:flex;gap:3px;align-items:center}
+ #annoTools .lensTools button[aria-pressed=true]{background:#e8f3ff;color:#0071d5}
+ #deck .slot.annotating [data-lens] [data-corner]:is([data-corner=nw],[data-corner=se]){cursor:nwse-resize}
+ #deck .slot.annotating [data-lens] [data-corner]:is([data-corner=ne],[data-corner=sw]){cursor:nesw-resize}
+}

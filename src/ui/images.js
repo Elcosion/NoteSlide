@@ -18,7 +18,7 @@ function slot(el,card,rect){
     };
     img.src=asset.src;
     frameImage(area,card,asset);
-    if(card.annotations?.length)projectAnnotations(area,card);
+    if(card.annotations?.length||card.magnifiers?.length)projectAnnotations(area,card);
     positionImage(area,card);
     const bar=element(area,'div','photoBar editOnly');
     element(bar,'span','',asset.width+' × '+asset.height);
@@ -63,12 +63,12 @@ function chooseFile(c){
 function clearImage(c){
   if(isLocked(c)||!c?.imageAssetId) return;
   pending.delete(c);
-  mutate(()=>{delete c.annotations;delete c.imageAssetId;delete c.imageCrop;delete c.imageTransform;return c.id},'清空图片');
+  mutate(()=>{delete c.annotations;delete c.magnifiers;delete c.imageSource;delete c.plotBox;delete c.imageAssetId;delete c.imageCrop;delete c.imageTransform;return c.id},'清空图片');
 }
 function setZoom(card,amount,key=''){
   if(isLocked(card)||!card?.imageAssetId) return;
-  const zoom=clamp(Math.round(amount*100)/100,.7,1.6);
-  if(zoom===(card.imageTransform?.zoom??1))return;
+  const zoom=clamp(Math.round(amount*100)/100,card.plotBox ? .05 : .7,1.6);
+  if(zoom===(card.imageTransform?.zoom??1)&&!(zoom===1&&(card.imageTransform?.offsetX||card.imageTransform?.offsetY)))return;
   record(key,'缩放实验图');
   const t=card.imageTransform||original(), max=Math.max(0,(zoom-1)*50);
   card.imageTransform={zoom,offsetX:clamp(t.offsetX,-max,max),offsetY:clamp(t.offsetY,-max,max)};
@@ -78,14 +78,17 @@ function setZoom(card,amount,key=''){
 }
 function syncMedia(){
   const card=selected;
-  $('images').hidden=card?.type!=='image'||isLocked(card);
+  $('images').hidden=!['image','free-image'].includes(card?.type)||isLocked(card);
   if($('images').hidden) return;
+  FigureLinks.sync(card);
   const asset=project.assets[card.imageAssetId];
   $('annotate').disabled=$('startCrop').disabled=$('autoTrim').disabled=!asset;
   $('resetCrop').hidden=!asset||!Object.values(card.imageCrop||{}).some(Boolean);
   $('ratio').textContent=asset?asset.width+' × '+asset.height:'空图槽';
   $('ratio').title=asset?.filename||'';
   const zoom=card.imageTransform?.zoom||1;
+  $('zoom').min=card.plotBox?'5':'70';
+  $('plotEdit').toggleAttribute('disabled',!asset);
   $('zoom').value=String(Math.round(zoom*100));
   $('percent').textContent=$('zoom').value+'%';
   $('zoom').disabled=$('resetZoom').disabled=$('clear').disabled=!asset;
@@ -97,37 +100,41 @@ async function replaceImage(card,file,source='已替换图片'){
   const paper=owner||(selected?.type==='card'?selected:null);
   if(fresh&&(!paper||!target.elements.includes(paper)))return message('请先选择一张便签，再粘贴图片。');
   if(fresh)card=makeBlock('image',320,200);
-  const type=file.type||({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml'})[file.name.split('.').at(-1).toLowerCase()];
-  if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(type)) return message('请选择 PNG、JPG、WebP 或 SVG 图片。');
   const id=uid();
   pending.set(card,id);
   try{
-    const src=sanitizeSvgSource(await asDataURL(file.type?file:new Blob([file],{type})));
-    const img=new Image();
-    img.src=src;
-    await img.decode();
+    const {asset,source:link,trim}=await FigureLinks.decode(file);
+    const previous=project.assets[card.imageAssetId];
+    const keep=previous&&!source.includes('粘贴')?await FigureLinks.options():{crop:true,zoom:true,annotations:true};
+    if(!keep)return;
     const index=fresh?project.slides.indexOf(target):project.slides.findIndex(s=>allCards(s).includes(card));
     if((fresh&&!target.elements.includes(paper))||index<0||pending.get(card)!==id||isLocked(card))return;
     record('',fresh?'添加图片':'替换实验图');
     if(fresh){
-      card.rect.h=clamp(card.rect.w*img.naturalHeight/img.naturalWidth,48,360);
+      card.rect.h=clamp(card.rect.w*asset.height/asset.width,48,360);
       Bento.addBlock(paper,card,paper.blocks.findLast(n=>n.type==='image'),'row');
     }
-    project.assets[id]={id,src,filename:file.name,mimeType:type,width:img.naturalWidth,height:img.naturalHeight};
-    delete card.annotations;delete card.imageCrop;
-    card.imageAssetId=id;
-    card.imageTransform=original();
+    if(card.type==='free-image'&&!card.imageAssetId){
+      const r=card.rect,scale=Math.min(r.w/asset.width,r.h/asset.height);
+      const w=Math.max(18,asset.width*scale),h=Math.max(18,asset.height*scale);
+      card.rect={x:r.x+(r.w-w)/2,y:r.y+(r.h-h)/2,w,h};
+    }
+    project.assets[asset.id]=asset;
+    FigureModel.apply(card,asset,link,trim,keep);
     sweep();
     paint(index);
     if(current===index) select(card);
-    message(source+'（'+img.naturalWidth+' × '+img.naturalHeight+'）');
-  }catch{
-    message('图片读取失败，请检查文件是否完整。');
+    message(source+'（'+asset.width+' × '+asset.height+'）');
+    if(FigureModel.ratio(previous,asset))FigureLinks.warn(card);
+  }catch(e){
+    message(e.message||'图片读取失败，请检查文件是否完整。');
   }finally{
     if(pending.get(card)===id) pending.delete(card);
   }
 }
 function bindMedia(){
+  PlotTools.bind();
+  FigureLinks.bind();
   $('replace').onclick=()=>chooseFile(selected);
   $('file').onchange=e=>{replaceImage(fileTarget,eventFile(e)); eventInput(e).value=''};
   $('clear').onclick=()=>clearImage(selected);
@@ -146,6 +153,7 @@ function bindMedia(){
     if(!area){
       const target=eventElement(e).closest('#deck .card');
       if(target){select(byCard(target));replaceImage(null,e.dataTransfer?.files[0])}
+      else if(e.dataTransfer?.files[0]&&/\.pdf$/i.test(e.dataTransfer.files[0].name))void dropFigure(e.dataTransfer.files[0],current+1);
       return;
     }
     area.classList.remove('drag');

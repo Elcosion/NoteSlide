@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const ctx=vm.createContext({crypto,structuredClone});
-for(const id of ['core/schema','core/sync','core/bento','core/layouts','core/migrate','core/ai-compiler','render/table','ui/presets','ui/colors']){
+for(const id of ['core/table-merge','core/schema','core/sync','core/bento','core/layouts','core/migrate','core/ai-compiler','render/table','ui/presets','ui/colors']){
   const script=fs.readFileSync('src/'+id+'.js','utf8');
   vm.runInContext(script,ctx,{filename:id});
 }
@@ -92,4 +92,29 @@ test('3.2 night rendering lightens black and preserves bright ink',()=>{
   assert.equal(ctx.nightInk('#000000'),'#b8b8b8');
   assert.equal(ctx.nightInk('#FFFFFF'),'#FFFFFF');
   assert.equal(ctx.blendHex('#ffffff','#000000',.05),'#f2f2f2');
+});
+
+test('v3.3 mixed free layers and table merges survive compilation, bounds and overlap are validated',()=>{
+  const rect={x:20,y:30,w:260,h:120};
+  const merge={row:0,col:0,rowSpan:1,colSpan:2};
+  const grid={table:[['A','B'],['C','D']],merges:[merge],colAligns:['left','right'],colWeights:[2,1]};
+  const image={type:'free-image',svg:'<svg/>',rect,shadow:true,zIndex:2};
+  const source={layout:'blank',cards:[grid],freeElements:[{type:'free-text',rect,text:'**OK** $x$'},image,{type:'free-table',rect,...grid}]};
+  const doc=compile([source],{},{media:new Map([[image,{id:'media'}]])});
+  const slide=doc.slides[0],[text,pic,table]=slide.freeElements;
+  assert.equal(doc.theme.hideAllAccents,true);
+  assert.equal(text.doc.blocks[0].runs.at(-1).type,'math');assert.equal(pic.imageAssetId,'media');
+  assert.equal(table.table.hasHeaderRow,true);assert.equal(table.table.colAligns[1],'right');
+  assert.equal(table.table.merges[0].colSpan,2);assert.notEqual(table.id,table.table.id);
+  assert.equal(slide.elements.find(c=>c.type==='card').blocks.find(b=>b.type==='table').merges[0].colSpan,2);
+  assert.throws(()=>compile([{layout:'blank',freeElements:[{type:'free-text',rect:{...rect,x:890}}]}]),/画布/);
+  assert.throws(()=>compile([{layout:'blank',cards:[{...grid,merges:[merge,merge]}]}]),/重叠/);
+});
+test('minimal paper is body-only and insertion presets have no forced step or image/table title',()=>{
+  for(let i=0;i<=10;i++){
+    const paper=deps.makePaper(i,true);
+    assert(!paper.blocks.some(n=>n.kind==='step'));
+    if([2,3,5,9,10].includes(i))assert(!paper.blocks.some(n=>n.kind==='title'));
+    if(i===9){assert.equal(paper.blocks.length,1);assert.equal(paper.blocks[0].kind,'body');assert.equal(paper.accent.visible,false)}
+  }
 });

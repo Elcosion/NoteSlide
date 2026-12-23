@@ -1,0 +1,54 @@
+@media screen {
+  #ribbon{container:ribbon / inline-size}
+  #textGroup,#contextBar,#contextBar>div {display:none}
+  #tools[data-mode=text] #textGroup {display:contents}
+  #tools[data-mode=none] .contextRule{display:none}
+  #tools:not([data-mode=none],[data-mode=text]) #contextBar{display:flex;min-width:0;overflow:auto;scrollbar-width:none}
+  #tools[data-mode=image] #contextImage,#tools[data-mode=multi] #contextMulti,
+  #tools[data-mode=table] #contextTable,#tools[data-mode=card] #contextCard {
+    display:flex;gap:2px;align-items:center}
+  #ribbon #tools{max-width:100%}
+  #ribbon #tools[data-mode=text]{max-width:none}
+  #tools :is(#insert,.contextRule){flex:none}
+  #ribbon #contextBar button {min-width:28px;gap:4px;padding:0 6px;white-space:nowrap}
+  #ribbon #contextBar .themeSlots{gap:6px;margin:0 6px}
+  #ribbon #contextBar .themeSlots button{width:16px;height:16px;min-width:16px;padding:0;border-radius:50%}
+  #ribbon #contextBar .turn svg{transform:rotate(90deg)}
+  #ribbon .primaryAction:enabled {background:#edf5ff;color:#006bcf;font-weight:600}
+  #ribbon .primaryAction:enabled:hover {background:#deebff}
+  #ribbon .contextRule {margin-inline:4px}
+  #checkFigures {width:100%;color:var(--blue);background:var(--selected)}
+  #checkFigures:hover {background:#deedff}
+  label:has(#defaultRevealEnabled){margin-bottom:9px}
+  .revealSetting {display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .revealSetting label {margin:0;flex:1}
+  #inheritReveal {color:var(--blue);font-size:12px;padding:2px 4px}
+  :is(#fileMenu,#lineChoice,#layout,#fontChoice) svg {order:1}
+  :is(#fileMenu,#lineChoice,#layout,#fontChoice){gap:1px}
+  button svg.toolIcon {width:16px;height:16px;pointer-events:none;flex:none}
+  #tabBar svg.toolIcon {width:16px;height:16px}
+  :is(#tabBar,#tools,aside,nav,#settingsDialog,#quick,#noteBar,.smartMenu) button>svg:not(.wireframe) {stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  :is(#tabBar,#tools,aside,nav,#settingsDialog,#quick,#noteBar) button>svg[viewBox="0 0 24 24"]>:is(path,circle,rect){vector-effect:non-scaling-stroke}
+  #tools .themeSlots [aria-pressed=true]{outline-width:1.6px}
+  #cardAdd button,#quick button,#newPage {gap:2px}
+  #ribbon #tools #insert button svg{width:16px;height:16px}
+  @container ribbon (max-width:730px){
+    #contextTable button span{display:none}
+    #ribbon #contextBar button{padding:0 4px;min-width:25px}
+  }
+  @container ribbon (max-width:600px){
+    #contextBar button span{display:none}
+    #ribbon #contextCard button[data-block] span{display:inline}
+    #ribbon #contextBar>div{gap:0}
+  }
+  @container ribbon (max-width:478px){
+    #ribbon #tools #contextBar button:not(.themeSlots button){min-width:23px;padding-inline:3px}
+    #ribbon #tools #insert #addCard{padding-inline:4px}
+    #ribbon #tools #insert #addCard span{display:none}
+    #ribbon #tools #insert #addCard{min-width:25px}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    #tools #contextBar>div {animation:contextIn .14s ease-out}
+    @keyframes contextIn{from{opacity:.3;transform:translateY(2px)}}
+  }
+}

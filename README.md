@@ -1,28 +1,113 @@
-# NoteSlide 3.2.0
+# NoteSlide 4.0.0
 
 [官网展示站](https://elcosion.github.io/NoteSlide/) · [免安装在线试用](https://elcosion.github.io/NoteSlide/app/) · [已发布版本](https://github.com/Elcosion/NoteSlide/releases)
 
-离线编辑科研汇报，保存为可携带的 `.noteslide` 工程，放映或导出 16∶9 矢量 PDF、A4 讲义和高清 PNG。首次无参数启动打开五页「快速上手教程」。
+离线编辑科研汇报，保存为可携带的 `.noteslide` 工程，放映或导出 16∶9 矢量 PDF、A4 讲义、高清 PNG 和可编辑 PPTX。首次无参数启动打开五页「快速上手教程」。
+
+## 4.0 快速上手
+
+1. 打开「文件 → 快速上手教程」，或在「文件 → 导入 PowerPoint」选择 PPTX。智能 Bento 模式按内容分栏，原生模式保留对象位置参考。复杂图表、SmartArt、旋转和母版细节请对照原件复核。 需要 AI 接续编辑时，从文件菜单导出 Markdown 结构与图片。
+2. 点「+ 便签」自动铺满，用旁边的文字、图片和表格工具叠加自由元素。导入 PDF 实验图后可选页、标注、添加局部放大镜。多图页点「对齐多图绘图区」，检查红色虚线框，必要时手调。图像比例不同时请优先核对刻度和标签。
+3. 右键收藏图片、公式、表格、便签或整页。打开左下「素材库」搜索、点击或拖入，Ctrl+Z 撤销。桌面素材保存在用户数据目录 library，网页版使用当前浏览器的 IndexedDB。请另存重要原件。
+4. Ctrl+, 打开设置，独立切换编辑器深浅色或跟随系统。桌面版在「AI 接入」复制 MCP 配置，连接后可用 Markdown 建稿、按对象 ID 预演修改、审阅差异。
+5. 放映前检查缺图、溢出和屏幕状态。Q 搜索正文和备用页，回车跳转，Backspace 返回原页原步序。L 开关聚光灯，滚轮调光圈。使用双屏时搜索面板仅在演讲者屏上显示。
+6. 公开前用「文件 → 公开分享脱敏导出」生成新副本。默认清除备注、备用页、隐藏块、路径、元数据和未引用图片，物理裁掉 imageCrop 外区域。再检查正文、图像、Logo 和其他位置引用的完整原图。请从副本导出 PDF 或 PPTX。
+
+~~~powershell
+noteslide import-pptx talk.pptx --mode bento -o arranged.noteslide
+noteslide import-pptx talk.pptx --mode native -o positioned.noteslide
+noteslide sanitize arranged.noteslide -o public.noteslide
+~~~
+
+[便携版下载](https://github.com/Elcosion/NoteSlide/releases/download/v4.0.0/NoteSlide-Portable-4.0.0-x64.exe) · [安装版下载](https://github.com/Elcosion/NoteSlide/releases/download/v4.0.0/NoteSlide-Setup-4.0.0-x64.exe) · [校验清单](artifacts/v4.0/SHA256SUMS.txt)
 
 ## 直接使用
 
-- **单文件便携版**　只需复制「release/NoteSlide-Portable-3.2.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\3.2.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
-- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-3.2.0-x64.exe」。选择当前用户可写的安装目录，按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
+- **单文件便携版**　只需复制「release/NoteSlide-Portable-4.0.0-x64.exe」。首次运行会解压到 %LOCALAPPDATA%\NoteSlide-Portable\4.0.0\ 下的独立构建目录，再次启动复用缓存。不会主动注册文件关联。不要单独发送解压目录里的 NoteSlide.exe。
+- **安装版**　关闭已打开的 NoteSlide，运行「release/NoteSlide-Setup-4.0.0-x64.exe」。选择当前用户可写的安装目录，安装向导默认勾选将 noteslide 命令加入当前用户 PATH，可取消。按需勾选桌面快捷方式和 .noteslide、.nstpl 双文件关联。Windows 已有默认应用时可用“打开方式”切换。通过“已安装的应用”卸载，个人文稿和设置保留。两个分发包均未签名。
 - **单文件网页版**　在 Chrome 或 Edge 打开「dist/index.html」，无需联网。浏览器会尝试恢复上次暂存的文稿。网页使用本机字体，备份轮换和打开本地目录仅桌面端提供。
 - **打开工程**　按 Ctrl+O 选择 .noteslide 或历史工程 JSON。也可将 .noteslide 拖到便携版图标上，或通过命令行传入带引号的路径。
 
 ~~~powershell
-.\release\NoteSlide-Portable-3.2.0-x64.exe ".\artifacts\v3.2\dark_keynote_showcase.noteslide"
+.\release\NoteSlide-Portable-4.0.0-x64.exe ".\artifacts\v3.4\decay.noteslide"
 ~~~
 
-## 3.2 的母版与演示工具
+## 3.6 AI 协作
 
-「文件 → 从官方母版新建」会打开独立的新稿。也可在右栏「风格母版」切换现有文稿，Ctrl+Z 恢复。切换会使用对应的推荐字体，仍可在「全稿字体」改动。
+在桌面右键锁定页面或便签后，AI 修改会遵守只读限制。外部改动可在审阅面板并排比较，勾选应用后可一次撤销。点击「忽略」后请核对磁盘版本再手动保存。文件菜单支持导出 Markdown，网页含图时下载 ZIP。请保留原始工程以便继续编辑精确版式。
+
+## 在同一份文稿上持续协作
+
+1. 先用 `noteslide_inspect_deck` 读取 `deckRevision`、slideId、cardId、elementId 和 aiLock。页号仅用于展示。可在源稿声明 slideKey、cardKey 供查找，重名时改用 ID。整页替换会重建内部对象，优先改动单个元素。
+2. 每次写入前先带 expectedRevision 和 dryRun 预演，查看 changes、diagnostics、outputs.previews。预演只写临时预览图。正式应用时使用同一份原始版本号，写入成功后才使用新 deckRevision。若返回 CONFLICT_REVISION，重新读取并对比人工改动。遇到 AI_LOCKED 请保留锁定内容。不要通过整稿重建规避保护。
+3. MCP 使用 noteslide_update_text 改正文或公式，noteslide_update_table 改表格，noteslide_set_cell 改一格，noteslide_add_annotation 追加标注。blockIndex、row、col 从 1 开始，highlightRows 从 0 开始。用 noteslide_set_layout 调权重，noteslide_move_card 停靠或交换，noteslide_change_theme 调母版。参数以 tools/list 为准。
+4. 大改前用 noteslide_snapshot 保存命名快照，noteslide_diff 比较 deck 和 other，noteslide_restore 按 name 恢复。快照在原稿旁的 .noteslide-snapshots 目录，移动文稿时请一并保留。桌面打开中的文稿可逐项审阅外部修改。连续编辑复用同一个 MCP 连接，或用 noteslide --daemon 在标准输入逐行发送 JSON-RPC execute 请求。空闲 5 分钟退出，关闭标准输入即可结束。
+5. 先预览 noteslide_fix_layout 的 beforeDiagnostics 和 diagnostics，核对图幅、遮挡、表格密度、字号突变及公式边界。保留原工程，用 noteslide_export_markdown 导回文字、公式、表格、稳定 ID 和独立图片。Markdown 不保存全部手工视觉细节。
+
+~~~powershell
+noteslide inspect talk.noteslide
+noteslide patch talk.noteslide --slide-id S_ID --card-id C_ID --replace-image plot.png --expected-revision REV --dry-run
+noteslide fix talk.noteslide --layout-only -o adjusted.noteslide
+noteslide export-md adjusted.noteslide -o adjusted.md --assets-dir figures
+~~~
+
+常驻输入示例（每行一条）
+
+~~~json
+{"jsonrpc":"2.0","id":1,"method":"execute","params":{"argv":["check","talk.noteslide"]}}
+~~~
+
+## 3.5 科研图与排版
+
+- 右栏「全稿设置」集中管理母版、配色与默认逐卡显现。单页可独立开关或恢复跟随。选择文本、图片、表格、便签或多选自由元素时，顶部工具会跟着变化。
+- 桌面版用文件选择框或拖放插入本地图片时，工程同时保留嵌入副本与原图链接。重新打开、切回窗口或点击「检查实验图更新」后，可查看列表并一次刷新。Ctrl+Z 撤销整批操作。找不到文件会继续使用副本。新来源可能需要确认读取。
+- 手动换图可分别选择保留裁切、缩放和标注。粘贴覆盖、链接刷新和 AI 换图默认保留，比例偏差超过 8% 会提示复核。更新前后坐标轴有变化时，仍需自行核对标注。
+- 本地 PDF 单页直接置入，多页显示选页窗口。PDF.js 按 300 DPI 转成无损 PNG 并尝试裁去白边。Markdown 用 `![](figure.pdf#page=2)`，JSON 用 `"image": "figure.pdf", "pdfPage": 2`，省略页号使用第 1 页。网页版保留嵌入图，不能监听本地路径。
+- 选择图片后点「放大镜」，在图上拖出采样区。可选矩形或圆形，拖动两框调整位置，拖动控制点调大小。可开关连线、按 Delete 移除、Ctrl+Z 撤销。放大清晰度受原图像素限制。
+- 表格可开柔和斑马纹、紧凑行高与小数点或 ± 对齐。AI 用 `striped: true` 和 `colAligns` 中的 `decimal`。全稿逐卡显现字段为 `defaultRevealEnabled`，单页 `revealEnabled` 优先。
+- 工程和模板可能保存本地绝对路径及未裁切的原图。暂停链接仍会保留路径。公开分享时建议使用检查过的 PDF 或 PNG。
+- 稳定命令位于 `%LOCALAPPDATA%\NoteSlide\bin\noteslide.cmd`。升级后启动一次桌面程序以更新转发入口。若终端找不到命令，在「设置 → AI 接入」注册并重开终端。修复失效旧技能时会备份旧文件。
+
+## 3.4 本地 AI 接入与 Markdown 写稿
+
+按 Ctrl+, 打开设置，进入「AI 接入」。桌面版可检查全局命令、注册当前用户的 PATH、安装或更新 Codex 技能、复制 MCP 配置和提示词。注册后请新开终端。技能写入当前用户的 `.codex/skills/noteslide/SKILL.md`，调用路径绑定到本机主程序。安装后新开 Codex 会话即可使用。网页版提供语法速查。
+
+本地命令与 MCP 服务都可使用桌面版内置的运行环境，无需另外安装 Node.js。未注册命令时，在安装目录用 `.\NoteSlide.exe --cli` 代替下方的 `noteslide`。MCP 客户端直接启动 `NoteSlide.exe --mcp`。以下示例在仓库根目录运行。
+
+~~~powershell
+noteslide build ai/examples/decay.md -o output/demo.noteslide --contact-sheet output/review.png
+noteslide check output/demo.noteslide
+noteslide patch output/demo.noteslide --slide 2 --set-notes "比较两条曲线的斜率" -o output/revised.noteslide
+noteslide render output/revised.noteslide --contact-sheet output/final.png --cols 3 --thumb-width 480 --pdf output/talk.pdf --include-backup
+~~~
+
+- [Markdown 样稿](ai/examples/decay.md) 用独立的 `---` 换页、`###` 分卡。支持 SVG、表格、高亮行、公式与备注。图片路径相对稿件目录，也可指定 --base。
+- 拼图默认包含所有备用页。红色页码对应体检告警。检查 diagnostics 中的页号、卡号、溢出行数和建议字数，精简后重新运行 check。严重溢出会暂停正式导出，仍能查看拼图。
+- patch 一次只做一件事。可选 `--slide 2 --file page.md` 换页、`--slide 2 --card 1 --replace-image figure.png --auto-trim` 换图、`--slide 2 --set-notes "备注"` 或 `--append-file extra.md` 追加页。页号按文件顺序从 1 开始。省略 -o 会原地修改，先保存并关闭正在编辑的文稿。
+- MCP 用 noteslide_create_deck 的 source、markdown 或 input 建稿，再用 noteslide_render_contact_sheet 查看全稿、noteslide_patch_slide 局部调整。详见 [技能说明](ai/skill/SKILL.md)。
+
+查看[可编辑工程](artifacts/v3.4/decay.noteslide)、[六页 PDF](artifacts/v3.4/decay.pdf) 与[拼图](artifacts/v3.4/contact_sheet.png)。
+
+## 3.3 自由图层与 PowerPoint
+
+- 顶栏「＋ 便签」旁的三个图标分别插入自由文本、图片和表格。自由元素可以互相叠放，也可以盖在便签上。拖动边框移动，拖控制点缩放，按 Alt 暂停磁吸。图片默认等比缩放，按 Shift 拖角点解除。右键可调图层顺序、复制或删除。
+- 新稿默认隐藏彩线，首张预设是只有正文的空白便签。右栏「当前选中」跟随选区，「全稿设置」集中管理彩线、字体、Logo、页脚、进度条与过场。历史文稿保留原有设置。
+- 表格首行默认加底色。拖选相邻单元格后可合并，再拆分可恢复各格原文。右键可调整行列、行高和列对齐。卡内图片与表格也能从右键菜单转成自由元素。
+- 放映时 Ctrl+Z 可撤回本页笔迹或 E 清空操作，Ctrl+Y 或 Ctrl+Shift+Z 重做。退出放映即清空笔迹。
+- 「文件 → 导出 → 导出为 PowerPoint」生成可编辑的宽屏演示文稿，保留表格、文本、图片、层次与演讲者备注。公式输出为高清透明图片，裁切和标注合成到图片。跨机字体替换可能改变换行。保留 .noteslide 源稿便于继续编辑公式和标注。
+- 「文件 → 从 PPTX 提取模板」生成 .nstpl 并打开三页新预览。可识别主题色、背景、近似字体、统一页脚及母版或版式边角的小 Logo。复杂母版、渐变和非标准占位符可能需要手动调整。两个命令也可用 Ctrl+K 搜索。
+
+查看[合成光谱演示](artifacts/v3.3/optics.pptx)、[提取的模板](artifacts/v3.3/optics.nstpl)与[3.3 更新摘要](docs/archive/v3.3_更新摘要.md)。
+
+## 母版与演示工具
+
+「文件 → 从模板新建 → 官方母版」会打开独立的新稿。也可在右栏「全稿设置 → 风格母版」切换现有文稿，Ctrl+Z 恢复。切换会使用对应的推荐字体，仍可在「全稿字体」改动。
 
 | 母版 | 使用场景 | 模板 |
 |---|---|---|
 | Apple 浅色 Bento | 白底圆角卡片，通用汇报 | [apple-light](ai/templates/apple-light.nstpl) |
 | 暗夜 Keynote | 暗光报告厅、黑底波形图 | [dark-keynote](ai/templates/dark-keynote.nstpl) |
+| Pure White | 无边框、无底色、无投影的纯白页面 | [pure-white](ai/templates/pure-white.nstpl) |
 | 学术纸感 | 暖白细线框和衬线字体，适合理论推导 | [swiss-paper](ai/templates/swiss-paper.nstpl) |
 
 试用[模拟光谱工程](artifacts/v3.2/dark_keynote_showcase.noteslide)，对照[暗夜 PDF](artifacts/v3.2/dark_keynote_showcase.pdf) 与[纸感 PDF](artifacts/v3.2/swiss_paper_showcase.pdf)。
@@ -30,7 +115,7 @@
 - **文字和表格**　选中内容块，按需要选择自动、顶、中或底。自动模式让稀疏内容略偏上居中，填充率达到 72% 时顶齐，同步组统一对齐。指针靠近表格列缝即可拖宽，双击恢复均分。
 - **强调与引用**　单击单元格后，在表格浮条或右栏点「高亮此行」。右键便签可切换「微底色强调」。在右栏填写「本页文献来源」，再单击画布上的来源文字设置斜体、上标。清空后收回来源占位。
 - **放映**　右栏「翻页动效」可选无、淡入、轻推。画框或箭头后保持按下约 350 ms，笔迹可矫正为圆角框或对称箭头。画箭头时在笔尖向后斜拉一小段。
-- **批量去白边**　在文件菜单或 Ctrl+K 搜索「全稿图片一键自动去白边」。处理正文和备用页的可编辑未裁切位图，跳过已有裁切、锁定图和 SVG，保留原件，Ctrl+Z 一步还原。
+- **批量去白边**　在设置、全稿设置或 Ctrl+K 搜索「全稿图片一键自动去白边」。处理正文和备用页的可编辑未裁切位图，跳过已有裁切、锁定图和 SVG，保留原件，Ctrl+Z 一步还原。
 
 ## 从示例试用
 
@@ -45,7 +130,7 @@
 
 [示例稿](artifacts/v3.1/ai_generated.noteslide)使用模拟数据，附 [正文](artifacts/v3.1/ai_generated.pdf)、[讲义](artifacts/v3.1/ai_handout.pdf) 和 [逐页 PNG](artifacts/v3.1/ai_generated_pngs/)。内容由调用者提供，排版和诊断由本地 Chromium 完成，无需账号或 API 密钥。
 
-Windows x64 使用 Node.js 22，在项目根目录运行。先执行 node package.mjs 或将 NOTESLIDE_EXE 指向安装后的 NoteSlide.exe。直接调用时使用 NoteSlide.exe --cli 加相同子命令。外层便携包用于交互启动，脚本需使用安装后或拆分目录内的主程序。
+下列源码调用方式使用 Node.js 22，在项目根目录运行。先执行 node package.mjs 或将 NOTESLIDE_EXE 指向安装后的 NoteSlide.exe。直接调用时使用 NoteSlide.exe --cli 加相同子命令。外层便携包用于交互启动，脚本需使用安装后或拆分目录内的主程序。
 
 ~~~powershell
 node bin/noteslide-cli.mjs schema
@@ -53,17 +138,20 @@ node bin/noteslide-cli.mjs build ai/examples/demo_ai_deck.json --template ai/tem
 node bin/noteslide-cli.mjs inspect output/talk.noteslide
 node bin/noteslide-cli.mjs check output/talk.noteslide
 node bin/noteslide-cli.mjs render output/talk.noteslide --slides 2,3 --png-dir output/selected --scale 3
+node bin/noteslide-cli.mjs build ai/examples/layers.json -o output/layers.noteslide
+node bin/noteslide-cli.mjs render output/layers.noteslide --pptx output/layers.pptx
+node bin/noteslide-cli.mjs extract-template output/layers.pptx -o output/layers.nstpl
 ~~~
 
 - build 可加 --open 启动编辑器。默认导出正文，--include-backup 包含备用页，--slides 从 1 起指定页号。--template 相对当前工作目录，JSON 内图片和模板相对 JSON 文件目录。仅使用已授权的本地路径。导出到新目录可避免覆盖同名文件。
 - 读取 stdout 的 JSON，检查 ok、diagnostics 和 outputs。溢出时仍保留工程以便修改，并暂停超界页面所在范围的导出。缩短文字或拆页，复查后再分享。check 和 inspect 使用可携带的工程包，早期相对路径 JSON 请在桌面打开并另存工程。
-- MCP 客户端按 [配置示例](ai/mcp/mcp-config.example.json) 修改本地绝对路径，启动 node ai/mcp/server.mjs。接口按 10 组提供 11 个具名工具，删除和重排分开。编辑类工具默认写回文稿，保留原稿时请指定新的 output。避免与桌面编辑器同时修改同一文件。见 [AI 技能](ai/skill/SKILL.md)、[输入规范](ai/schema/ai-deck.schema.json) 和 [可运行示例](ai/examples/demo_ai_deck.json)。
+- MCP 客户端按 [配置示例](ai/mcp/mcp-config.example.json) 修改本地绝对路径，启动 NoteSlide.exe --mcp。也可使用 node ai/mcp/server.mjs。两种入口提供相同的 28 个工具，包括 noteslide_export_pptx 和 noteslide_extract_template。编辑类工具默认写回文稿，保留原稿时请指定新的 output。并发修改请携带 expectedRevision。见 [AI 技能](ai/skill/SKILL.md)、[输入规范](ai/schema/ai-deck.schema.json) 和 [可运行示例](ai/examples/demo_ai_deck.json)。
 
-**兼容性提醒**　v1–v3 工程打开时迁移至 v4。Ctrl+S 会以 v4 写回，需要保留旧稿时请先 Ctrl+Shift+S。程序不读写 PPTX。
+**兼容性提醒**　v1–v3 工程打开时迁移至 v4。Ctrl+S 会以 v4 写回，需要保留旧稿时请先 Ctrl+Shift+S。PPTX 支持双向转换和独立提取外观。提取模板不会导入原文件的整页正文。
 
 ## 工作区与排版
 
-- 左栏顶行负责文件、保存与撤销，右栏顶行负责导出。顶端标签栏右侧可搜索、放映或切换大画布。画布上方的「＋ 便签」和「字体」与文字控件共用一行。大画布按钮收起两侧栏，两侧图钉独立固定或自动隐藏。鼠标移至最左或最右 12 px 打开抽屉，适应窗口时画布同步缩小并居中。回画布约 280 ms 后收回。非输入状态按 `\` 切换专注模式，按 `?` 显示快捷键。
+- 顶端左侧为文件菜单，左栏顶行负责保存、撤销与重做，右栏顶行负责导出。顶端标签栏右侧可搜索、放映或切换大画布。画布上方常驻插入组，其余工具随选区切换。大画布按钮收起两侧栏，两侧图钉独立固定或自动隐藏。鼠标移至最左或最右 12 px 打开抽屉，适应窗口时画布同步缩小并居中。回画布约 280 ms 后收回。非输入状态按 `\` 切换专注模式，按 `?` 显示快捷键。
 - 适配状态在画布上滚轮翻页，非输入状态也可按 PageUp / PageDown。放大后滚轮上下平移。Ctrl+滚轮或底部百分比控件在 50%–250% 间缩放，放大后按住空格拖动平移，Ctrl+0 回正。
 - 右侧「全稿字体」选择中英搭配。格式栏「字体」可更改选区或当前段落，支持恢复默认。
 - 新模板自动测量文字与公式高度，纯文字块均分余量，图文混排优先留给图片或表格。同组按各槽位最大需求分配。手动拖药丸锁定比例，Alt 只改一张，双击恢复自动。旧稿打开时保留原几何。
@@ -119,20 +207,20 @@ node bin/noteslide-cli.mjs render output/talk.noteslide --slides 2,3 --png-dir o
 
 - Ctrl+K 或顶栏搜索，输入标题、页码、中文、英文或拼音首字母。例如「zjgd」新建章节页、「table」插入表格卡。用 ↑ ↓、Enter、Esc 选择、执行、关闭。先在文字中放置光标，再搜索 sigma 等符号。
 - F5 从首张正文放映，Shift+F5 从当前页开始。滚轮、方向键、空格或 PageUp/PageDown 翻页，Home/End 跳首尾，页码加 Enter 直跳。正常翻页跳过备用页，末页停驻。用左下角控制条或演讲者视图进入备用页。
-- 右键在普通指针和激光笔之间切换。两种模式下，左键按住至少 200 ms 且移动达到 10 px 就开始画临时红笔，松手即停，原地长按不会翻页。L 切换激光笔，P 可手动切换红笔，E 清除本页笔迹，B/W 黑白屏。笔迹按页临时保留，退出即清除。
+- 右键在普通指针和激光笔之间切换。两种模式下，左键按住至少 200 ms 且移动达到 10 px 就开始画临时红笔，松手即停，原地长按不会翻页。L 切换聚光灯，P 可手动切换红笔，E 清除本页笔迹，B/W 黑白屏。笔迹按页临时保留，退出即清除。
 - 普通指针单击、激光笔双击可放大实验图。大图下滚轮可在 100%–300% 间缩放，画笔按下期间不翻页。再点或 Esc 缩回，继续按 Esc 退出放映。
 - 点放映旁的下拉箭头，选排练视图查看当前页、下一页、备注、时钟与正倒计时。Windows 扩展显示器接通后可选双屏放映并互换主副屏。网页版在单屏排练，浏览器拒绝全屏时会在窗口内放映。
-- 右栏顶行的 2× 和 3× 直接导出当前页 PNG。也可右键缩略图导出指定页。右键便签可单独复制高清卡片。「文件 → 导出全部页为 PNG」可选择倍率和是否包含备用页，桌面版输出到文件夹并避开同名文件，网页版下载 ZIP。
+- 右栏顶行的 2× 和 3× 直接导出当前页 PNG。也可右键缩略图导出指定页。右键便签可单独复制高清卡片。「文件 → 导出 → 导出全部页为 PNG」可选择倍率和是否包含备用页，桌面版输出到文件夹并避开同名文件，网页版下载 ZIP。
 
 ## 存盘与 PDF
 
-Ctrl+S 在桌面端原子保存。桌面端默认在编辑停止 2.5 秒后自动保存有路径的 .noteslide，可在文件菜单关闭。未命名稿不会自动覆盖磁盘。按工程路径在 backups 下保留最近五版，打开后首次覆盖、手动保存或距上次备份满 10 分钟时记点。「文件 → 恢复此前保存的版本」在新标签页打开副本，可对照后另存。备份包含原图，分享或迁移电脑时请留意本地副本。「文件 → 关于 NoteSlide」可打开备份目录或清理 Chromium 临时缓存。清理缓存保留项目、备份和设置。
+Ctrl+S 在桌面端原子保存。桌面端默认在编辑停止 2.5 秒后自动保存有路径的 .noteslide，可在设置的「通用与外观」中关闭。未命名稿不会自动覆盖磁盘。按工程路径在 backups 下保留最近五版，打开后首次覆盖、手动保存或距上次备份满 10 分钟时记点。「文件 → 恢复此前保存的版本」在新标签页打开副本，可对照后另存。备份包含原图，分享或迁移电脑时请留意本地副本。「设置 → 数据与备份」可打开备份目录或清理 Chromium 临时缓存。清理缓存保留项目、备份和设置。
 
 异常恢复副本放在 Electron 用户数据目录的 `recovery`，通常是 `%APPDATA%\NoteSlide\recovery`。正常启动可选择恢复，再另存。正常保存或关闭时释放快照。启动时异步清理超过七天且进程已退出的快照与符合专用命名的过期临时文件。带文件参数启动时优先打开该文件。网页版通过下载保存工程，IndexedDB 尝试自动恢复多标签工作区。清除浏览器数据、移动 HTML 或隐私模式可能导致暂存失效，请保留正式工程副本。
 
 点击「放映」检查分页。若提示文字超界，请先拖条分配空间或精简内容。Ctrl+P 或「导出 PDF」默认输出正文。有备用页时点亮「+备用」可导出全部，关闭后只导出正文。桌面端只需选位置。网页版选择另存为 PDF、缩放 100%、无边距，关闭页眉页脚并启用背景图形。
 
-「文件 → 导出讲义 PDF（含备注）…」按文稿顺序包含备用页，A4 竖排，每张纸最多两页幻灯片，长备注可续页。分享前请检查备注内容。若需要从讲义中精确复制中文，建议使用桌面版，浏览器系统字体可能将个别汉字映射为外形相同的部首字符。
+「文件 → 导出 → 导出讲义 PDF（含备注）…」按文稿顺序包含备用页，A4 竖排，每张纸最多两页幻灯片，长备注可续页。分享前请检查备注内容。若需要从讲义中精确复制中文，建议使用桌面版，浏览器系统字体可能将个别汉字映射为外形相同的部首字符。
 
 ## 离线重建
 
@@ -151,38 +239,36 @@ node tools/pe-check.mjs --all
 - `package.mjs` 自动执行构建，校验 `resources/runtime/electron.zip` 的 SHA-256 后装配应用。`resources/app/` 内有独立的 `index.html`、`app.css`、`app.js`、`fonts/` 与 `assets/`，请勿单独移动入口文件。关闭桌面应用再用 `node package.mjs --refresh` 可重新展开所有运行库文件。
 - 打包直接更新 PE 图标组和版本资源。`tools/pe-check.mjs` 对最终 EXE 提取图标并核对像素。离线工具来源、许可与 `node installer.mjs --test` 的隔离安装范围见 [分发说明](resources/packaging/README.md)。
 - 发行包不再内置历史实验图。导入旧文件请优先使用包含原图的 .noteslide 包。只有相对路径的早期 JSON 如缺图，需重新置入。
-- 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会更新 artifacts/v3.2 和 output 下的同名测试结果。测试使用桌面窗口，请串行运行。便携版测试使用独立配置与空目录，自动化仅操作该测试进程的保存框。运行隔离安装验证前需获准使用项目临时文件和独立的 HKCU 测试子键。
+- 测试使用可解析 Playwright 的 Node、Chrome、Edge 和装有 pypdf、pypdfium2、Pillow 的 Python。在项目根目录运行。脚本会更新 artifacts/v4.0 和 output 下的同名测试结果。测试使用桌面窗口，请串行运行。便携版测试使用独立配置与空目录，自动化仅操作该测试进程的保存框。运行隔离安装验证前需获准使用项目临时文件和独立的 HKCU 测试子键。
 
 ~~~powershell
 node tools/controls.mjs
 npx tsc --noEmit
-node tools/audit.mjs
-node --test tests/*.test.cjs
-node tools/masters.cjs
-node bin/noteslide-cli.mjs build ai/examples/spectrum.json --template ai/templates/dark-keynote.nstpl -o artifacts/v3.2/dark_keynote_showcase.noteslide --pdf artifacts/v3.2/ai_dark_build.pdf --png-dir output/v32/dark --scale 2
-node tools/surfaces32.cjs
-node tools/table32.cjs
-node tools/talk32.cjs --web
-node tools/talk32.cjs --desktop
-node tools/m8-mcp.mjs --surfaces
-node bin/noteslide-cli.mjs build ai/examples/spectrum.json --template ai/templates/swiss-paper.nstpl -o output/v32/swiss.noteslide --png-dir output/v32/swiss --scale 3
-node bin/noteslide-cli.mjs render artifacts/v3.2/dark_keynote_showcase.noteslide --png-dir output/v32/dark3 --scale 3
-node bin/noteslide-cli.mjs render artifacts/v3.1/ai_generated.noteslide --pdf output/v32/previous.pdf
-python tools/check_v32.py
-node tools/performance.cjs
-node tools/performance.cjs --sustained
-# 若本机还保留 release/NoteSlide-win32-x64-3.1.0，可加跑同机基线和交替测试
-# node tools/performance.cjs --baseline
-# node tools/performance.cjs --baseline --sustained
-# node tools/performance.cjs --paired
-node tools/performance.cjs --report
-node installer.mjs --verify
+node --require ./tools/synthetic-only.cjs --test tests/*.test.cjs
+node tools/smoke34.mjs
+node tools/smoke36.mjs
+node tools/figures-smoke.cjs
+node tools/pptx-import40.cjs --web
+node tools/privacy-smoke.cjs
+node tools/privacy-mirrors.cjs
+node tools/presentation40.cjs
+node tools/v40-web.cjs
+node tools/perf40.cjs
+node tools/autosave40.cjs
+node installer.mjs
 node tools/pe-check.mjs --all
 node tools/portable.cjs
-node tools/delivery.mjs
+node tools/delivery.mjs --smoke
+python tools/verify-wizard.py
+node tools/pages.mjs output/v4.0/_site
+node tools/pages40.cjs
+python tools/evidence40.py
 ~~~
 
-另见 [3.2 交付与自检报告](docs/v3.2_交付与自检报告.md) 和 [发行文件校验值](artifacts/v3.2/SHA256SUMS.txt)。
+另见 [4.0 验收报告](docs/v4.0_交付与自检报告.md)、[3.6 更新摘要](docs/archive/v3.6_更新摘要.md)、[3.5 更新摘要](docs/archive/v3.5_更新摘要.md)、[3.4 更新摘要](docs/archive/v3.4_更新摘要.md)、[3.3 更新摘要](docs/archive/v3.3_更新摘要.md) 和 [3.2 历史报告](docs/archive/v3.2_交付与自检报告.md)。
+
+- PDF 图导入内置 PDF.js 4.10.38，使用同包 Worker，按需初始化。见 [Apache 2.0 许可](src/vendor/pdfjs-LICENSE.txt)。
+- PowerPoint 导出内置 PptxGenJS 4.0.1 和 JSZip 3.10.1，采用 MIT 许可。见 [许可文本](src/vendor/pptxgen-LICENSE.txt)。
 
 ## 依赖与许可
 

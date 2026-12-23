@@ -9,14 +9,21 @@ main>#tabTools {display:none}
 #tabTools button:hover:not(:disabled) {background:#e6e7ed}
 #tabTools #preview {padding:0 8px 0 10px;border-radius:var(--pill-radius) 0 0 var(--pill-radius)}
 #tabTools #showMenu {padding:0 4px 0 1px;width:22px;border-radius:0 var(--pill-radius) var(--pill-radius) 0}
-#tabTools :is(#sideMode,#search) {padding:0;width:29px;border-radius:var(--pill-radius)}
+#tabTools :is(#sideMode,#search,#settings) {padding:0;width:29px;border-radius:var(--pill-radius)}
 #tabTools #sideMode[aria-pressed=true] {background:#dfeaff;color:var(--blue)}
 #tabBar .logo {flex:none;width:20px;height:20px;border-radius:6px;margin:0 7px 0 1px}
 #tabBar .logo i {width:12px;height:10px;border-radius:2px;box-shadow:-2px 2px #fff7}
 #tabBar .logo i:before {width:6px;height:2px;margin:2px}
 #tabBar :is(.tabList,.docTab,.windowButtons,button),button,input,select,textarea,[popover] {-webkit-app-region:no-drag}
 .tabList {display:flex;align-items:center;height:100%;min-width:0;overflow:auto hidden;scrollbar-width:none;scroll-padding-inline:18px}
-.tabList.fadeEnd {mask-image:linear-gradient(to left,transparent,#000 20px)}
+.tabList.fadeStart {--start-fade:20px}
+.tabList.fadeEnd {--end-fade:20px}
+.tabList:is(.fadeStart,.fadeEnd) {mask-image:linear-gradient(to right,transparent,#000 var(--start-fade,0px),#000 calc(100% - var(--end-fade,0px)),transparent)}
+#fileMenu {height:28px;padding-inline:9px;font-size:13px;flex:none}
+body:has(#filePanel:popover-open) #fileMenu {background:#e6e7ed}
+main>#fileMenu {display:none}
+.tabDivider {flex:none;height:16px;border-left:1px solid #d6d7dd;margin-inline:3px}
+#tabBar .docTab:focus-visible {outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){.tabList {scroll-behavior:smooth}}
 .docTab {
   flex:none;width:clamp(145px,14vw,207px);cursor:default;position:relative;
@@ -43,7 +50,4 @@ main>#tabTools {display:none}
 #tabMenu {inset:auto;margin:0;background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 40px #18214b22;padding:6px}
 #tabMenu button {display:flex;width:100%;justify-content:flex-start}
 .tabHint {position:fixed;pointer-events:none;z-index:999;background:#242428ec;color:white;padding:6px 12px;font-size:12px;border-radius:14px}
-@media screen {
-  #filePanel {inset:78px auto auto 12px}
-}
 @media print {#tabBar,#tabMenu,.tabHint {display:none!important}}

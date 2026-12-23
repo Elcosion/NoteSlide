@@ -1,0 +1,22 @@
+.sheet>.freeElement{z-index:8}
+.sheet>:is(.meeting,.number,.citation){z-index:11}
+.freeElement.slot>.picture{border-radius:inherit;overflow:hidden}
+.freeElement.freeLocked>*{pointer-events:none}
+.freeElement.freeLocked{cursor:default}
+.freeBox,.freeGuide{position:absolute;z-index:10;pointer-events:none}
+.freeGuide{background:#007affb8}
+.freeBox{outline:calc(1.4px * var(--inverse,1)) solid #007aff}
+.freeBox.locked{outline:1pt dashed #8d98a8}
+.freeBox .freeEdge,.freeBox .freeHandle{position:absolute;touch-action:none;pointer-events:auto;cursor:move}
+.freeBox .freeEdge{--hit:calc(8px * var(--inverse,1));z-index:1}
+.freeBox .freeEdge:is(.top,.bottom){left:0;right:0;height:var(--hit);transform:translateY(-50%)}
+.freeBox .freeEdge:is(.left,.right){top:0;bottom:0;width:var(--hit);transform:translateX(-50%)}
+.freeBox .freeEdge.bottom{top:100%}
+.freeBox .freeEdge.right{left:100%}
+.freeBox .freeEdge.grip{bottom:100%;left:50%;transform:translate(-50%,-75%) scale(var(--inverse,1));height:16px;width:48px}
+.freeEdge.grip:before{content:"";position:absolute;inset:5px;background:#007aff;border-radius:6px;box-shadow:0 0 0 1px white}
+.freeBox .freeHandle{width:16px;height:16px;transform:translate(-50%,-50%) scale(var(--inverse,1));z-index:2}
+.freeHandle:before{content:"";position:absolute;inset:4px;background:white;box-shadow:0 0 0 1.4px #007aff;border-radius:50%}
+.freeHandle:hover:before{background:#007aff}
+:is(.preview,.cropping,.annotationMode) .freeBox,.mini .freeBox{display:none}
+@media print{.freeBox,.freeGuide{display:none}}

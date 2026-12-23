@@ -1,0 +1,30 @@
+#spotMask{position:absolute;pointer-events:none;z-index:15}
+#presentation[data-tool=spot] :is(#showCurrent,#zoomSheet),
+#presentation[data-tool=spot] :is(#showCurrent,#zoomSheet) *{cursor:none!important}
+#presentation :is(#presentSpot,#showSpot)[aria-pressed=true]{color:#101214;background:#ffe099}
+#presentation .speakerBottom{flex-wrap:wrap;gap:6px}
+#presentation .speakerBottom button{padding-inline:10px}
+#presentation .qaBackdrop{position:absolute;inset:0;background:#03050a66;display:grid;place-items:center;z-index:2147483647}
+#presentation .qaPanel{width:min(620px,92vw);border:1px solid #ffffff2e;background:#23242af7;color:#f5f5f7;box-shadow:0 20px 70px #0005;border-radius:21px;overflow:hidden;backdrop-filter:blur(16px)}
+.qaTop{padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #ffffff21}
+#presentation #qaSearch{font-size:19px;background:transparent;color:white;border:none;box-shadow:none;outline:0;flex:1}
+#qaSearch::placeholder{color:#a4a5af}
+#presentation .qaTop button{background:#ffffff18;color:#d1d1db;padding:5px 10px}
+.qaResults{max-height:55vh;overflow:auto;padding:8px;scrollbar-width:thin}
+#presentation .qaResults button{display:grid;align-items:center;width:100%;grid-template-columns:40px 112px minmax(0,1fr);gap:14px;background:transparent;color:white;border-radius:12px;padding:10px;text-align:left}
+#presentation .qaResults button:hover{background:#ffffff0c}
+#presentation .qaResults button[aria-selected=true]{background:#1968c9}
+.qaThumb{position:relative;width:112px;height:63px;overflow:hidden;border-radius:4px;pointer-events:none}
+#presentation .qaThumb>.sheet{transform:scale(.0875)!important;transform-origin:top left;left:0;top:0}
+.qaNumber{text-align:center;font-weight:600;font-size:15px}
+.qaResults button>div:last-child :is(strong,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qaResults button>div:last-child strong{font-size:16px}
+.qaResults button>div:last-child small{color:#f4f6fc;font-size:13px;opacity:.9;margin-top:6px}
+.qaFooter,.qaResults>p{padding:11px 18px;font-size:13px;color:#cacbd3}
+.qaFooter{border-top:1px solid #ffffff1c}
+#showCheck{width:min(440px,94vw);padding:22px}
+#showCheck h2{margin:0 0 14px;font-size:20px}
+.checkList>div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #80809029;font-size:14px}
+.checkList .attention b{color:#bd6200}
+html[data-ui-theme=dark] .checkList .attention b{color:#ffc579}
+#showCheck .dialogActions{margin-top:15px}

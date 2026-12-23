@@ -33,7 +33,7 @@
   .preview #ribbon {display:none}
   .leading,.leading .files,.leading .history,#pngGroup,.exports {display:flex;align-items:center;gap:3px}
   .leading {padding-bottom:8px;border-bottom:1px solid var(--rule);font-size:13px;margin-bottom:9px}
-  .leading .history {padding-left:6px;border-left:1px solid var(--rule)}
+  .leading .history {margin-left:6px;gap:6px;padding-left:10px;border-left:1px solid var(--rule)}
   .leading :is(.files,.history) button {padding:0 9px;height:30px}
   .leading .history button {font:20px/1 Arial;min-width:29px;padding:0 5px}
   .leading .pin,.actions .pin {margin-left:auto}
@@ -135,7 +135,7 @@
   #swatches {margin:11px 4px}
   #scope {margin-top:10px}
   #colorHint {margin:6px 0 0;line-height:1.55}
-  @media(max-width:875px){
+  @media(max-width:1040px){
     :root{--side:204px;--inspector:249px}
     nav h2 span {font-size:0}
     nav h2 small {font-size:12px}

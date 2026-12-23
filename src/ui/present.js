@@ -57,7 +57,9 @@ const Present=(()=>{
       });
       trigger.popoverTargetElement=menu;
       const item=(label,value)=>{button(menu,'',label,label,()=>{
-        menu.hidePopover();slideTo(value==='return'?show.returnPage:+value);
+        menu.hidePopover();
+        if(value==='return'&&show.history.at(-1)?.index===show.returnPage)restoreJump();
+        else jump(value==='return'?show.returnPage:+value);
       }).value=value};
       if(show.body.length)item('返回正文','return');
       show.backup.forEach(i=>item(label(i)+' · '+slideTitle(project.slides[i]),String(i)));
@@ -172,7 +174,7 @@ const Present=(()=>{
     if(xy)show.point=xy;
     cancelPress();
     cancelAnimationFrame(frame);
-    hint({pointer:'普通指针',laser:'激光笔',pen:'临时红笔 · 按 E 清除'}[name]);
+    hint({pointer:'普通指针',laser:'激光笔',spot:'聚光灯 · 滚轮调节光圈',pen:'临时红笔 · 按 E 清除'}[name]);
     sync();
   }
   function dot(xy){
@@ -193,7 +195,7 @@ const Present=(()=>{
   }
   function sync(){
     if(!show)return;
-    const {index,tool,point,blank,zoom,magnification,step}=show;
+    const {index,tool,point,blank,zoom,magnification,step,radius}=show;
     root.dataset.tool=tool;
     for(const id of ['presentLaser','showLaser'])$(id).setAttribute('aria-pressed',String(tool==='laser'));
     for(const id of ['presentPen','showPen'])$(id).setAttribute('aria-pressed',String(tool==='pen'));
@@ -201,7 +203,10 @@ const Present=(()=>{
     $('blankView').hidden=!blank||display();
     $('presentBlank').textContent=blank==='black'?'观众黑屏':blank?'观众白屏':'';
     dot(!blank&&tool==='laser'&&point);
-    if(dual())host.screen('state',{index,tool,point,blank,zoom,magnification,step});
+    QA.spot(root,show,currentBounds());
+    for(const id of ['showSpot','presentSpot'])$(id).setAttribute('aria-pressed',String(tool==='spot'));
+    $('previousJump').hidden=!show.history.length;
+    if(dual())host.screen('state',{index,tool,point,blank,zoom,magnification,step,radius});
   }
   // The page and each enlarged figure have separate, temporary ink planes.
   // Points are normalized to their content, independent of display DPI.
@@ -209,6 +214,7 @@ const Present=(()=>{
   function layoutOverlays(){
     const ink=$('showInk'),box=currentBounds(),base=root.getBoundingClientRect();
     if(!box.width)return;
+    QA.spot(root,show,box);
     Object.assign(ink.style,{left:box.left-base.left+'px',top:box.top-base.top+'px',width:box.width+'px',height:box.height+'px'});
     show.inkHeight=show.zoom?960/Number($('zoomSheet').dataset.ratio):540;
     ink.setAttribute('viewBox','0 0 960 '+show.inkHeight);
@@ -228,7 +234,8 @@ const Present=(()=>{
   }
   function paintInk(stroke){
     if(stroke.erase){
-      for(const key of show.ink.keys())if(key.startsWith(show.index+':'))show.ink.delete(key);
+      if(!audience())show.inkHistory.clear(show.index,show.ink);
+      else for(const key of show.ink.keys())if(key.startsWith(show.index+':'))show.ink.delete(key);
       cancelPress();
       $('showInk').replaceChildren();
     }else{
@@ -238,6 +245,7 @@ const Present=(()=>{
       const start=stroke.begin||!lines.length;
       if(start)lines.push({points:[],threshold:stroke.threshold});
       const line=lines.at(-1);
+      if(start&&!audience())show.inkHistory.begin(show.index,key,line);
       line.snap=stroke.snap;
       line.points.push(...stroke.points);
       drawStroke(line,start);
@@ -248,10 +256,20 @@ const Present=(()=>{
     Reveal.show($('showCurrent').firstElementChild,show.reveals[show.step-1]||0);
     $('presentBack').disabled=neighbour(-1)==null&&!show.step;
   }
-  function slideTo(index,back=false){
+  function jump(index){
+    if(index===show.index||!project.slides[index])return;
+    show.history.push({index:show.index,step:show.step});
+    slideTo(index);
+  }
+  function restoreJump(){
+    const last=show.history.pop();
+    if(last)slideTo(last.index,false,last.step);
+    else hint('暂无临时跳页记录');
+  }
+  function slideTo(index,back=false,step=0){
     if(index==null||!project.slides[index])return;
     if(!project.slides[index].isBackup)show.returnPage=index;
-    show.index=index;show.zoom=null;show.step=back?Reveal.steps(project.slides[index]).length:0;
+    show.index=index;show.zoom=null;show.step=back?Reveal.steps(project.slides[index]).length:step;
     show.digits='';
     hint('');
     render();sync();
@@ -271,7 +289,7 @@ const Present=(()=>{
     if(!show)return;
     if(audience())return remoteApi.audience('input',{key:'Escape'});
     const index=show.index;
-    cancelPress();
+    QA.close();cancelPress();
     show=null;
     $('showInk').replaceChildren();
     $('zoomSheet').replaceChildren();
@@ -300,7 +318,9 @@ const Present=(()=>{
       sync();
       host.screen('state',{ink:[...show.ink]});return;
     }
+    if(QA.active())return;
     if(input.stroke)return paintInk(input.stroke);
+    if(input.spotDelta!=null){show.radius=clamp(show.radius-input.spotDelta*.08,40,180);sync();return}
     if(input.zoomDelta&&show.zoom){
       if(show.press)return;
       show.magnification=clamp((show.magnification||1)*Math.exp(-input.zoomDelta*.002),1,3);
@@ -309,14 +329,23 @@ const Present=(()=>{
     if('zoom' in input)return zoom(input.zoom);
     const key=input.key?.toLowerCase();
     if(!key){
-      if(show.tool!=='laser'||!input.point)return;
+      if(!['laser','spot'].includes(show.tool)||!input.point)return;
       show.point=input.point;
-      dot(show.blank?null:show.point);
+      if(show.tool==='spot')QA.spot(root,show,currentBounds());else dot(show.blank?null:show.point);
       if(dual())host.screen('state',{point:show.point});
       return;
     }
     cancelPress();
+    if(key==='undoink'||key==='redoink'){
+      if(show.inkHistory.step(show.index,show.ink,key==='redoink')){
+        layoutOverlays();
+        if(dual())host.screen('state',{ink:[...show.ink]});
+      }
+      return;
+    }
+    if(key==='q')return QA.search(root,show,i=>{show.blank='';jump(i)});
     if(show.blank){show.blank='';sync();return}
+    if(key==='backspace')return restoreJump();
     if(/^\d$/.test(key)){
       show.digits=(show.digits+key).slice(-5);
       const i=+show.digits-show.body.length-1;
@@ -326,15 +355,16 @@ const Present=(()=>{
     if(key==='enter'&&show.digits){
       const index=[...show.body,...show.backup][+show.digits-1];
       show.digits='';$('showDigits').textContent='';
-      return index==null?hint('页码超出范围'):slideTo(index);
+      return index==null?hint('页码超出范围'):jump(index);
     }
     show.digits='';$('showDigits').textContent='';
     if(key==='escape')return show.zoom?zoom(null):stop();
     if(['arrowright','arrowdown',' ','pagedown'].includes(key))return advance(1);
     if(['arrowleft','arrowup','pageup'].includes(key))return advance(-1);
-    if(key==='home')return slideTo(show.body[0]??0);
-    if(key==='end')return slideTo(show.body.at(-1)??pages.length-1);
-    if(key==='cycle'||key==='l')return tool(show.tool==='laser'?'pointer':'laser',input.point);
+    if(key==='home')return jump(show.body[0]??0);
+    if(key==='end')return jump(show.body.at(-1)??pages.length-1);
+    if(key==='l')return tool(show.tool==='spot'?'pointer':'spot',input.point);
+    if(key==='cycle')return tool(show.tool==='laser'?'pointer':'laser',input.point);
     if(key==='p')return tool(show.tool==='pen'?'pointer':'pen');
     if(key==='e')return paintInk({erase:true});
     if(key==='b'||key==='w'){hint('');show.blank=key==='b'?'black':'white'}
@@ -349,18 +379,23 @@ const Present=(()=>{
       return;
     }
     e.stopImmediatePropagation();
+    if(QA.active())return QA.keyboard(e);
     if(e.target===$('targetTime')&&e.key!=='Escape'){
       if(e.key==='Enter')eventElement(e).blur();
       return;
     }
     e.preventDefault();
+    if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){
+      if(!e.repeat)command({key:e.shiftKey||e.key.toLowerCase()==='y'?'redoink':'undoink'});
+      return;
+    }
     if(!e.repeat||e.key.startsWith('Arrow'))command({key:e.key,point:show.lastPointer});
   }
   function location(e,r=currentBounds()){
     return [clamp((e.clientX-r.x)/r.width,0,1),clamp((e.clientY-r.y)/r.height,0,1)];
   }
   function point(e){
-    if(!show)return;
+    if(!show||QA.active())return;
     if(!audience()&&!display()&&!show.zoom&&!show.blank){
       if((e.clientX<Math.max(480,$('showCapsule').offsetWidth+42)&&e.clientY>innerHeight-100)||eventElement(e).closest('#showCapsule')){
         root.classList.add('hot');
@@ -375,7 +410,7 @@ const Present=(()=>{
     }
     if(!eventElement(e).closest('#showCurrent,#zoomSheet'))return;
     const xy=show.lastPointer=location(e);
-    if(show.tool!=='laser')return;
+    if(!['laser','spot'].includes(show.tool))return;
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>command({point:xy}));
   }
@@ -505,11 +540,12 @@ const Present=(()=>{
       '<button id="swapScreen">互换主副屏</button><button id="audienceMode">观众视图</button><button id="endShow">结束放映</button></div>'+
       '<div class="showStage" id="showCurrent"></div><div id="nextPanel"><div id="showNextTitle"></div><div class="showStage" id="showNext"></div></div>'+
       '<div class="notesPanel"><div>演讲者备注<button id="notesSmaller">A−</button><button id="notesLarger">A＋</button></div><div id="showNotes"></div></div>'+
-      '<div class="speakerBottom"><button id="presentBack">‹</button><b id="presentCount"></b><button id="presentForward">›</button><span id="presentJump"></span><button id="presentLaser">激光笔 L</button><button id="presentPen">红笔 P</button><button id="blackout">黑屏 B</button><button id="whiteout">白屏 W</button></div>'+
-      '<div id="showZoom" hidden><div id="zoomSheet"></div></div><svg id="showInk" preserveAspectRatio="none"></svg><div id="presentHint"></div><i id="laser" hidden></i><div id="blankView" hidden></div>'+
-      '<div id="showCapsule"><b id="showCount"></b><span id="showJump"></span><button id="showLaser">激光笔</button><button id="showPen">红笔</button><button id="speakerMode">演讲者视图</button><button id="quitShow">退出</button></div>'+
+      '<div class="speakerBottom"><button id="presentBack" aria-label="上一页"></button><b id="presentCount"></b><button id="presentForward" aria-label="下一页"></button><span id="presentJump"></span><button id="answerSearch">答疑 Q</button><button id="previousJump" title="返回刚才页 Backspace">返回刚才页</button><button id="presentSpot">聚光灯 L</button><button id="presentLaser">激光笔</button><button id="presentPen">红笔 P</button><button id="blackout">黑屏 B</button><button id="whiteout">白屏 W</button></div>'+
+      '<div id="spotMask" hidden></div><div id="showZoom" hidden><div id="zoomSheet"></div></div><svg id="showInk" preserveAspectRatio="none"></svg><div id="presentHint"></div><i id="laser" hidden></i><div id="blankView" hidden></div>'+
+      '<div id="showCapsule"><b id="showCount"></b><span id="showJump"></span><button id="showQA">答疑 Q</button><button id="showSpot">聚光灯 L</button><button id="showLaser">激光笔</button><button id="showPen">红笔</button><button id="speakerMode">演讲者视图</button><button id="quitShow">退出</button></div>'+
       '<div id="showDigits"></div>';
-    for(const [id,key] of Object.entries({presentBack:'ArrowLeft',presentForward:'ArrowRight',presentLaser:'l',showLaser:'l',showPen:'p',presentPen:'p',blackout:'b',whiteout:'w'}))
+    iconText($('presentBack'),'back');iconText($('presentForward'),'right');
+    for(const [id,key] of Object.entries({presentBack:'ArrowLeft',presentForward:'ArrowRight',presentLaser:'cycle',showLaser:'cycle',answerSearch:'q',showQA:'q',previousJump:'Backspace',showSpot:'l',presentSpot:'l',showPen:'p',presentPen:'p',blackout:'b',whiteout:'w'}))
       $(id).onclick=()=>command({key});
     $('showCurrent').onclick=$('showZoom').onclick=$('blankView').onclick=click;
     for(const el of [$('showCurrent'),$('showZoom')]){
@@ -520,10 +556,11 @@ const Present=(()=>{
     window.addEventListener('blur',cancelPress);
     const step=wheelNavigator();
     root.addEventListener('wheel',e=>{
-      if(!show||eventElement(e).closest('.notesPanel,.jumpList,input'))return;
+      if(!show||QA.active()||eventElement(e).closest('.notesPanel,.jumpList,input'))return;
       e.preventDefault();
       if(show.press||show.blank)return;
       const delta=wheelPixels(e);
+      if(show.tool==='spot')return command({spotDelta:delta});
       if(show.zoom)return command({zoomDelta:delta});
       const dir=step(delta);
       if(dir)command({key:dir>0?'PageDown':'PageUp'});
@@ -557,8 +594,8 @@ const Present=(()=>{
     construct();
     const body=[],backup=[];
     project.slides.forEach((s,i)=>(s.isBackup?backup:body).push(i));
-    show={index,step:0,body,backup,returnPage:project.slides[index].isBackup?body.at(-1):index,
-      digits:'',point:[.5,.5],tool:'pointer',zoom:null,ink:new Map(),blank:'',font:24,
+    show={index,step:0,history:[],radius:90,body,backup,returnPage:project.slides[index].isBackup?body.at(-1):index,
+      digits:'',point:[.5,.5],tool:'pointer',zoom:null,ink:new Map(),inkHistory:createInkHistory(),blank:'',font:24,
       dual:mode==='dual',speaker:['presenter','dual'].includes(mode)};
     jumpMenus();
     root.hidden=false;
@@ -622,7 +659,9 @@ const Present=(()=>{
         if(data.stroke)return paintInk(data.stroke);
         if(data.ink){show.ink=new Map(data.ink);layoutOverlays();return}
         if(!('index' in data)){
-          show.point=data.point;dot(show.blank?null:show.point);return;
+          show.point=data.point;
+          if(show.tool==='spot')QA.spot(root,show,currentBounds());else dot(show.blank?null:show.point);
+          return;
         }
         const change=show.index!==data.index,zoomChanged=show.zoom!==data.zoom;
         Object.assign(show,data);
@@ -655,6 +694,7 @@ const Present=(()=>{
         });
       }
     }
+    button(menu,'showPreflight','放映前检查','放映前检查…',()=>{menu.hidePopover();QA.preflight()});
     window.addEventListener('keydown',keyboard,true);
     document.addEventListener('fullscreenchange',()=>{
       if(!show||host.desktop||document.fullscreenElement)return;
@@ -672,10 +712,11 @@ function splitControl(primary,id,label){
   primary.before(wrap);wrap.append(primary);
   const menu=element(document.body,'div','outputMenu editOnly');
   menu.popover='auto';menu.id=id+'Panel';
-  const trigger=button(wrap,id,label,'▾',()=>{
+  const trigger=button(wrap,id,label,'',()=>{
     const r=trigger.getBoundingClientRect();
     menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(4,innerWidth-r.right)+'px';
     menu.togglePopover();
   });
+  iconText(trigger,'down');
   return {menu,trigger};
 }

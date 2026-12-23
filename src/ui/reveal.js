@@ -5,8 +5,9 @@ const Reveal=(()=>{
   const cards=s=>Object.values(s.cards).sort((a,b)=>
     Number(a.variant==='banner')-Number(b.variant==='banner')||
     a.rect.y-b.rect.y||a.rect.x-b.rect.x);
+  function enabled(s){return !fixedPage(s)&&!!(s.revealEnabled??project.defaultRevealEnabled)}
   function steps(s){
-    return s.revealEnabled?[...new Set(cards(s).map((c,i)=>c.revealStep??i+1).filter(n=>n>0))].sort((a,b)=>a-b):[];
+    return enabled(s)?[...new Set(cards(s).map((c,i)=>c.revealStep??i+1).filter(n=>n>0))].sort((a,b)=>a-b):[];
   }
   function show(stage,step){
     for(const el of stage.querySelectorAll('.card[data-reveal]')){
@@ -15,17 +16,26 @@ const Reveal=(()=>{
     }
   }
   function bind(){
+    $('inheritReveal').onclick=()=>{
+      record('','恢复跟随全稿');
+      delete slide().revealEnabled;
+      paint(current);
+    };
+    $('defaultRevealEnabled').onchange=()=>{
+      record('','全稿默认逐卡显现');
+      project.defaultRevealEnabled=$('defaultRevealEnabled').checked;
+      redraw();
+    };
     $('revealEnabled').onchange=()=>{
       const s=slide();
       record('','逐卡显现');
       s.revealEnabled=$('revealEnabled').checked;
-      if(s.revealEnabled)cards(s).forEach((c,i)=>c.revealStep??=i+1);
       paint(current);
     };
     $('helpButton').onclick=showShortcuts;
   }
   function badges(s){
-    if(!s.revealEnabled)return;
+    if(!enabled(s))return;
     const list=cards(s);
     for(const [i,c] of list.entries()){
       const el=nodeEl(c),step=c.revealStep??i+1;
@@ -52,7 +62,7 @@ const Reveal=(()=>{
       badge.className='editOnly revealBadge';
     }
   }
-  return {steps,show,bind,badges};
+  return {enabled,steps,show,bind,badges};
 })();
 
 function captionControls(s){
@@ -84,7 +94,7 @@ function captionControls(s){
           });
         });
       }else if(next&&next.type!=='image')continue;
-      const btn=button(nodeEl(image),'','添加图注','＋ 图注',()=>{
+      const btn=button(nodeEl(image),'','添加图注','图注',()=>{
         if(cropping||preview||isLocked(image))return;
         const b=caption||makeBlock('caption',image.rect.w,30);
         if(!caption){
@@ -93,6 +103,7 @@ function captionControls(s){
         }
         Bento.openCaption(b,true);paint(current);enterText(b);
       });
+      iconText(btn,'plus','图注');
       btn.className='addCaption editOnly';
       btn.hidden=!!caption?.rect.h;
     }

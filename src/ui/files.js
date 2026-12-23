@@ -1,13 +1,9 @@
 'use strict';
 function bindFileTools(api,history,restore){
   const panel=$('filePanel');
-  panel.append($('about'));
+  bindSettings(api);
+  bindFileMenu(panel);
   const show=id=>{panel.hidePopover();$(id).showModal()};
-  $('about').onclick=()=>{
-    $('aboutIcon').src=requireValue(document.querySelector('link[rel=icon]')).getAttribute('href')||'';
-    $('maintenanceStatus').textContent='';
-    show('aboutDialog');
-  };
   $('batchPNG').onclick=()=>{
     $('batchBackupRow').hidden=!project.slides.some(s=>s.isBackup);
     $('batchBackup').checked=true;
@@ -18,15 +14,7 @@ function bindFileTools(api,history,restore){
     PNGExport.all(scale,$('batchBackup').checked);
   };
   if(!api)return;
-  $('maintenanceActions').hidden=$('historyFiles').hidden=false;
-  for(const action of ['folder','cache']){
-    $(action).onclick=async()=>{
-      try{
-        await api.maintenance(action);
-        $('maintenanceStatus').textContent=action==='folder'?'已打开备份目录。':'已清理 Chromium 临时缓存。文稿与备份已保留。';
-      }catch(e){$('maintenanceStatus').textContent=e.message}
-    };
-  }
+  $('recentOptions').hidden=$('historyFiles').hidden=false;
   $('historyFiles').onclick=()=>{
     panel.hidePopover();
     host.run(async()=>{
@@ -49,9 +37,9 @@ function bindFileTools(api,history,restore){
 // Timers and in-flight jobs stay outside tab payloads. A moved tab starts a
 // fresh timer in its new owner. A stale completion may never clear a newer edit.
 function fileScheduler(api,{tabs,remember,title,statusOf}){
-  const jobs=new WeakMap();
+  const jobs=new WeakMap(),commits=new WeakMap();
   let enabled=true;
-  function auto(t){return enabled&&/\.noteslide$/i.test(t.filePath||'')}
+  function auto(t){return enabled&&!t.external&&!t.writePaused&&/\.noteslide$/i.test(t.filePath||'')}
   function cancel(t){
     const job=jobs.get(t);
     if(job){clearTimeout(job.timer);jobs.delete(t)}
@@ -70,10 +58,14 @@ function fileScheduler(api,{tabs,remember,title,statusOf}){
       await storage.hydrate(t.project);
       if(!valid())return;
       const files=archive.parts(t.project,'deck',true);
-      await api.background(t.tabId,'begin');
+      const prior=commits.get(t),assets=new Map();
+      for(const [name,content] of Object.entries(files))if(typeof content==='string')assets.set(name,content);
+      const reuse=prior?[...assets.keys()].filter(name=>assets.get(name)===prior.assets.get(name)):[];
+      const kept=await api.background(t.tabId,'begin',prior?.token,reuse);
       let committed=false;
       try{
         for(const [name,content] of Object.entries(files)){
+          if(kept&&reuse.includes(name))continue;
           const chunk=typeof content==='string'?512*1024:384*1024;
           for(let offset=0;offset<content.length;offset+=chunk){
             if(!valid())return;
@@ -85,9 +77,11 @@ function fileScheduler(api,{tabs,remember,title,statusOf}){
         if(!valid())return;
         committed=true;
         const result=await api.background(t.tabId,save?'save':'snapshot');
+        if(result?.cacheToken)commits.set(t,{token:result.cacheToken,assets});
         if(!valid())return;
         if(!result){changed(t);return}
         if(save){
+          savedVersion(t);
           t.dirty=false;
           api.dirty(t.tabId,false);
           title();
@@ -120,8 +114,83 @@ function fileScheduler(api,{tabs,remember,title,statusOf}){
     $('autoSave').hidden=false;
     $('autoSave').onclick=async()=>{
       try{await api.automatic(!enabled)}
-      catch{message('无法保存自动保存偏好。')}
+      catch{$('settingsStatus').textContent='无法保存自动保存偏好。'}
     };
   }
   return {changed,cancel,setup,update,settle:t=>jobs.get(t)?.running};
+}
+
+function bindFileMenu(panel){
+  const trigger=$('fileMenu');
+  const opened=el=>el.matches(':popover-open');
+  const items=menu=>[...menu.querySelectorAll('button')].filter(b=>b.closest('.fileList')===menu&&!b.hidden&&!b.disabled);
+  let hover=0;
+  function place(menu,invoker){
+    const box=invoker.getBoundingClientRect(),root=menu===panel;
+    const x=root?box.left:panel.getBoundingClientRect().right+2;
+    menu.style.left=clamp(x,4,innerWidth-menu.offsetWidth-4)+'px';
+    menu.style.top=clamp(root?box.bottom+5:box.top-6,4,innerHeight-menu.offsetHeight-4)+'px';
+  }
+  function watch(menu,invoker){
+    // Native nested popovers handle light-dismiss and closing the entire chain.
+    menu.addEventListener('beforetoggle',e=>{
+      clearTimeout(hover);
+      const opening=e.newState==='open';
+      invoker.setAttribute('aria-expanded',String(opening));
+      if(!opening)return;
+      menu.scrollTop=0;
+      const buttons=items(menu);
+      for(const b of buttons)b.setAttribute('role','menuitem');
+      requestAnimationFrame(()=>{
+        if(!opened(menu))return;
+        place(menu,invoker);
+        if(invoker.matches(':focus-visible'))buttons[0]?.focus();
+      });
+    });
+    invoker.addEventListener('keydown',e=>{
+      if(e.key!==(menu===panel?'ArrowDown':'ArrowRight'))return;
+      e.preventDefault();e.stopPropagation();
+      if(!opened(menu))menu.showPopover();
+      items(menu)[0]?.focus();
+    });
+    menu.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+      const btns=items(menu),i=btns.indexOf(e.target);
+      if(e.key==='ArrowLeft'||e.key==='Escape'){
+        menu.hidePopover();invoker.focus();
+      }else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+        const n=btns.length;
+        const next={Home:0,End:n-1,ArrowDown:(i+1)%n,ArrowUp:(i+n-1)%n};
+        btns[next[e.key]]?.focus();
+      }else if(e.key!=='ArrowRight')return;
+      e.preventDefault();e.stopPropagation();
+    });
+  }
+  watch(panel,trigger);
+  for(const b of panel.querySelectorAll(':scope > button')){
+    const child=b.popoverTargetElement;
+    if(child){
+      b.setAttribute('aria-haspopup','menu');
+      b.popoverTargetAction='show';
+      watch(child,b);
+    }
+    b.onpointerenter=e=>{
+      if(e.pointerType!=='mouse')return;
+      clearTimeout(hover);
+      hover=window.setTimeout(()=>{
+        if(!opened(panel)||!b.matches(':hover'))return;
+        const previous=panel.querySelector(':popover-open');
+        if(previous&&previous!==child)previous.hidePopover();
+        if(child&&!opened(child))child.showPopover();
+      },180);
+    };
+  }
+  panel.onscroll=()=>{
+    const active=panel.querySelector(':scope > button[aria-expanded=true]');
+    if(!active)return;
+    const child=active.popoverTargetElement,box=active.getBoundingClientRect(),r=panel.getBoundingClientRect();
+    if(box.bottom<=r.top||box.top>=r.bottom)child.hidePopover();
+    else place(child,active);
+  };
+  window.addEventListener('resize',()=>{if(opened(panel))panel.hidePopover()});
 }

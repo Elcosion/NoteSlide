@@ -101,12 +101,12 @@ function showShortcuts(){
   if(!help){
     help=element(document.body,'dialog','editOnly');help.id='shortcuts';
     const header=element(help,'div','helpTitle','键盘快捷键');
-    button(header,'','关闭','×',()=>help.close());
+    iconText(button(header,'','关闭','',()=>help.close()),'close');
     for(const [group,entries] of [
       ['编辑',[['撤销 / 重做','Ctrl Z / Y'],['拷贝 / 粘贴样式','Ctrl Shift C / V'],['查找 / 替换','Ctrl F / H'],['插入公式','Alt =']]],
       ['画布',[['缩放','Ctrl 滚轮'],['平移放大画布','空格 + 拖动'],['最佳适配','Ctrl 0'],['专注模式','\\']]],
-      ['文稿',[['指令面板','Ctrl K'],['看片台','Ctrl G'],['新建 / 关闭标签','Ctrl T / W'],['保存 / 导出 PDF','Ctrl S / P']]],
-      ['放映',[['从头 / 从当前页','F5 / Shift F5'],['激光 / 红笔 / 擦除','L / P / E'],['黑屏 / 白屏','B / W'],['退出放大或放映','Esc']]]
+      ['文稿',[['设置','Ctrl ,'],['指令面板','Ctrl K'],['看片台','Ctrl G'],['新建 / 关闭标签','Ctrl T / W'],['保存 / 导出 PDF','Ctrl S / P']]],
+      ['放映',[['从头 / 从当前页','F5 / Shift F5'],['答疑搜索','Q'],['返回讲解进度','Backspace'],['聚光灯','L'],['激光笔','右键'],['红笔 / 擦除','P / E'],['黑屏 / 白屏','B / W'],['退出放大或放映','Esc']]]
     ]){
       const list=element(help,'div','helpList');
       element(list,'strong','',String(group));
@@ -139,15 +139,14 @@ async function dropFigure(file,index){
   // Decode first. Failure or a tab switch must not leave an empty slide.
   const target=project;
   await host.run(async()=>{
-    const src=sanitizeSvgSource(await asDataURL(file));
-    const img=new Image();img.src=src;await img.decode();
-    if(target!==project||!img.naturalWidth||!img.naturalHeight)return;
-    const s=createSlide('single-figure-conclusion'),id=uid();
+    const {asset,source,trim}=await FigureLinks.decode(file);
+    if(target!==project)return;
+    const s=createSlide('single-figure-conclusion');
     const card=allCards(s).find(b=>b.type==='image');
-    card.imageAssetId=id;card.imageTransform=original();
+    FigureModel.apply(card,asset,source,trim);
     s.elements.find(n=>n.role==='page-title').doc=rich(file.name.replace(/\.[^.]+$/,''));
     mutate(()=>{
-      project.assets[id]={id,src,filename:file.name,mimeType:file.type,width:img.naturalWidth,height:img.naturalHeight};
+      project.assets[asset.id]=asset;
       project.slides.splice(index,0,s);current=index;
     },'拖入图片新建页面');
   });
@@ -169,13 +168,25 @@ function bindSmartMenu(){
   },true);
   $('deck').addEventListener('contextmenu',e=>{
     const card=eventElement(e).closest('.card')?.nodeModel;
-    if(!card||!host.idle()||preview||cropping||annotating)return;
+    const atom=/** @type {HTMLElement | null} */(eventElement(e).closest('.math'));
+    const floating=eventElement(e).closest('.freeElement')&&byCard(e.target)||
+      (eventElement(e).closest('.freeBox')&&selected);
+    if((!card&&!floating&&!atom)||!host.idle()||preview||cropping||annotating)return;
     if(eventElement(e).closest('[contenteditable=true]')&&editing&&!requireValue(getSelection()).isCollapsed)return;
     e.preventDefault();
     const img=eventElement(e).closest('.slot')?.nodeModel;
     menu.replaceChildren();
-    if(img){
+    if(atom)MaterialLibrary.menu(menu,'formula',{latex:atom.dataset.latex,displayMode:atom.dataset.display==='true'});
+    else if(img?.imageAssetId)MaterialLibrary.menu(menu,'image',img);
+    else if(card)MaterialLibrary.menu(menu,'card',card);
+    if(img?.imageAssetId)item('menuPlotAlign','对齐多图绘图区',()=>PlotTools.align());
+    if(floating){
+      select(floating);
+      Free.menu(menu,floating);
+      if(img?.imageAssetId)item('menuOriginal','导出原始图片…',()=>exportOriginal(img));
+    }else if(img){
       select(img);
+      item('menuFloat','转为自由浮动',()=>Free.float(),isLocked(img));
       const blank=!project.assets[img.imageAssetId??''];
       item('menuPaste','粘贴替换',()=>host.clipboard(img));
       item('menuUpload','上传本地图片…',()=>chooseFile(img));
@@ -183,7 +194,7 @@ function bindSmartMenu(){
       item('menuAnnotate','标注',()=>startAnnotations(img),blank);
       item('menuOriginal','导出原始图片…',()=>exportOriginal(img),blank);
       item('menuClear','清空图片',()=>clearImage(img),blank);
-    }else{
+    }else if(card){
       if(!picked.includes(card)||owner)select(card);
       const cards=cardTargets();
       item('menuTint',card.tinted?'取消微底色强调':'微底色强调',()=>setTint(!card.tinted,cards));
@@ -195,6 +206,11 @@ function bindSmartMenu(){
       item('menuSync','设为同步',()=>groupAction(true),!Bento.canSync(cards));
       item('menuUnlink','取消同步',()=>groupAction(false),!cards.some(c=>c.syncGroupId));
       item('menuDelete',cards.length>1?'删除所选便签':'删除便签',()=>removePicked(true));
+    }
+    if(card&&!floating){
+      const targets=picked.includes(card)?cardTargets():[card];
+      const lock=!targets.every(c=>c.aiLock?.locked);
+      item('cardAILock',lock?'AI 只读锁定':'解除 AI 只读锁定',()=>toggleAILock(targets,lock));
     }
     menu.showPopover();
     menu.style.left=clamp(e.clientX,6,innerWidth-menu.offsetWidth-6)+'px';
@@ -214,7 +230,7 @@ function bindSmartMenu(){
     }else{
       const tile=eventElement(e).closest('.thumb');
       let index=tile?thumbs.findIndex(t=>tile.contains(t))+(e.clientY>tile.getBoundingClientRect().top+tile.offsetHeight/2?1:0):pages.length;
-      for(const f of files)if(['image/png','image/jpeg','image/webp','image/svg+xml'].includes(f.type)){
+      for(const f of files)if(['image/png','image/jpeg','image/webp','image/svg+xml','application/pdf'].includes(f.type)||/\.pdf$/i.test(f.name)){
         const count=pages.length;await dropFigure(f,index);if(pages.length>count)index++;
       }
     }

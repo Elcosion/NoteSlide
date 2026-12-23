@@ -45,9 +45,10 @@ test('wide CF_HDROP includes every item and malformed offsets are ignored',()=>{
   assert.deepEqual(paths(bytes,true),names);assert.deepEqual(paths(body,false),names);
   bytes.writeUInt32LE(2);assert.deepEqual(paths(bytes,true),[]);
 });
-for(const [file,count] of [['src/project.json',3],['src/cee.json',9],['tools/fixtures/m2b_free_demo.json',13],['tools/fixtures/m5_showcase.json',19]]){
-  test('immutable v4 migration '+file,()=>{
-    const doc=JSON.parse(fs.readFileSync(file)),original=structuredClone(doc);
+const synthetic=require('./synthetic-deck.cjs');
+for(const [version,count] of [[1,3],[2,9],[3,13],[4,19]]){
+  test('immutable v4 migration from synthetic v'+version,()=>{
+    const doc=synthetic(context,version,count),original=structuredClone(doc);
     const v4=context.migrate(doc);assert.deepEqual(doc,original);
     assert.equal(v4.slides.length,count);assert.equal(v4.schemaVersion,4);
     for(const page of v4.slides){
@@ -58,7 +59,7 @@ for(const [file,count] of [['src/project.json',3],['src/cee.json',9],['tools/fix
   });
 }
 test('Bento topology, signature and copy independence',()=>{
-  const page=context.migrate(require('../src/cee.json')).slides[2];
+  const page=context.migrate(synthetic(context)).slides[2];
   const cards=Object.values(page.cards),[a,b]=cards;
   assert(B.canSync([a,b]));assert(B.sync(page,[a,b]));
   assert(B.canSync([a,B.copy(a)]));assert(!B.canSync([a,{...b,variant:'banner'}]));
@@ -87,7 +88,7 @@ test('minimal thank-you slide keeps its default title and subtitle after seriali
   }
 });
 test('13 templates have consistent v4 geometry and identities after a save round trip',()=>{
-  const doc=context.migrate(require('../src/cee.json'));
+  const doc=context.migrate(synthetic(context));
   for(const name of Object.keys(read('layouts'))){
     const s=B.createSlide(name,false,doc),t=round(s);
     const ids=Object.keys(t.cards);
@@ -150,7 +151,7 @@ test('history labels and no-op restore',()=>{
 });
 
 test('legacy config guards reject invalid ratios, stale weights and repeated IDs',()=>{
-  const legacy=context.legacyProject(structuredClone(require('../src/cee.json')));
+  const legacy=context.legacyProject(structuredClone(synthetic(context)));
   const validate=s=>{
     const ids=new Set();
     context.validateLegacySlide(s,{

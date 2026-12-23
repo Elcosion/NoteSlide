@@ -67,7 +67,7 @@ function bindSegments(){
         item.setAttribute('aria-pressed',String(input.value===item.value));
         item.disabled=input.disabled;
       }
-      if(spacing)$('lineChoice').textContent=(input.value||'行距')+' ▾';
+      if(spacing)iconText($('lineChoice'),'down',input.value||'行距');
       if(input.title)root.setAttribute('title',input.title);
     }
     for(const item of options)item.onclick=()=>{
@@ -89,7 +89,7 @@ function bindRibbon(){
   bindSegments();
   bindDrawers();
   $('pdfBackup').onclick=()=>updatePDFSwitch(!pdfIncludesBackup());
-  const ribbon=$('ribbon'),tools=$('tools'),more=$('moreFormat'),panel=$('morePanel');
+  const ribbon=$('ribbon'),tools=$('textGroup'),more=$('moreFormat'),panel=$('morePanel');
   const controls=Array.from(tools.children).filter(el=>el!==more&&el!==panel);
   const batches=['[data-list],#lineControl','[data-mark=underline],[data-mark=sup],[data-mark=sub]','[data-align]','#resetSize,#decrease,#increase','#symbolsBtn,#formula','[data-mark],#textColor','#size','#painter','#fontChoice'];
   // Cache thresholds per density. During a rail animation only move controls
@@ -109,6 +109,7 @@ function bindRibbon(){
   }
   let adaptedCount;
   function adapt(){
+    if($('tools').dataset.mode!=='text')return;
     const room=ribbon.clientWidth-16;
     if(room<=0)return;
     const compact=room<720;
@@ -119,7 +120,7 @@ function bindRibbon(){
     while(count<=batches.length){
       if(limits[count]==null){
         arrange(count);
-        limits[count]=tools.offsetWidth;
+        limits[count]=$('tools').offsetWidth;
         adaptedCount=count;
       }
       if(limits[count]<=room||count===batches.length)break;
@@ -134,10 +135,7 @@ function bindRibbon(){
     const box=more.getBoundingClientRect();
     panel.style.right=Math.max(4,innerWidth-box.right)+'px';panel.style.top=box.bottom+5+'px';
   });
-  $('fileMenu').addEventListener('click',()=>{
-    const box=$('fileMenu').getBoundingClientRect();
-    $('filePanel').style.left=box.left+'px';$('filePanel').style.top=box.bottom+6+'px';
-  });
+  ContextBar.bind(adapt);
   const observer=new ResizeObserver(adapt);
   observer.observe(ribbon);
   adapt();

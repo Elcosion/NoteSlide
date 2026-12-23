@@ -73,7 +73,7 @@ function projectPills(page,candidate,positions,gap,byId,pills){
         const [x,y,w,h]=fitRect(block,r.width,r.height);
         applyRect(block.querySelector('.cropView'),{x,y,w,h});
       }
-      if(b.annotations?.length)projectAnnotations(block,b);
+      if(b.annotations?.length||b.magnifiers?.length)projectAnnotations(block,b);
     });
   }
   positions.forEach((g,j)=>pills[j]&&movePill(pills[j],g));

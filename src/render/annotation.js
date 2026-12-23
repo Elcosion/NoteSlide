@@ -26,8 +26,8 @@ function drawOverlay(area,block,draft,annotating,drawAnnotation){
   if(!area)return;
   const editing=annotating?.area===area;
   const asset=area.closest('.sheet').doc.assets[block.imageAssetId];
-  const list=block.annotations||[];
-  if(!asset||!editing&&!list.length){area.querySelector('.annotationLayer')?.remove();return}
+  const list=block.annotations||[],lenses=block.magnifiers||[];
+  if(!asset||!editing&&!list.length&&!lenses.length){area.querySelector('.annotationLayer')?.remove();return}
   const picture=area.querySelector('.picture');
   let frame=picture.querySelector('.framed');
   if(!frame){
@@ -78,6 +78,7 @@ function drawOverlay(area,block,draft,annotating,drawAnnotation){
     }
   }
   for(const a of list)if(a.id!==draft?.id)draw(a);
-  if(draft)draw(draft);
+  if(draft?.type)draw(draft);
+  if(lenses.length||draft?.source)renderInsets(svg,asset,crop,w,h,lenses,draft?.source?draft:null,editing?annotating:null,area.closest('.sheet').doc.theme.palette[0]);
   svg.onpointerdown=editing?drawAnnotation:null;
 }

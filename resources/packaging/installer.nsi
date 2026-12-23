@@ -5,14 +5,14 @@ SetFont "Microsoft YaHei UI" 9
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 Name "NoteSlide"
-BrandingText "NoteSlide 3.2.0"
+BrandingText "NoteSlide 4.0.0"
 OutFile "@OUT@"
 !define MUI_ICON "@APPICON@"
 !define MUI_UNICON "@APPICON@"
-VIProductVersion "3.2.0.0"
+VIProductVersion "4.0.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "NoteSlide"
-VIAddVersionKey /LANG=1033 "ProductVersion" "3.2.0"
-VIAddVersionKey /LANG=1033 "FileVersion" "3.2.0.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "4.0.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "4.0.0.0"
 VIAddVersionKey /LANG=1033 "FileDescription" "NoteSlide Setup"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "NoteSlide"
 !include "x64.nsh"
@@ -56,6 +56,18 @@ ShowInstDetails nevershow
   !endif
 !macroend
 
+; The packaged helper reads the unexpanded user Path, without NSIS string limits.
+!macro commandPath Action
+  !ifndef ISOLATED
+    ClearErrors
+    ExecWait '"$INSTDIR\NoteSlide.exe" --${Action}-command' $0
+    ${If} ${Errors}
+    ${OrIf} $0 != 0
+      MessageBox MB_ICONEXCLAMATION "无法更新用户 PATH。请检查 Windows PowerShell 和账户权限后重试。" /SD IDOK
+    ${EndIf}
+  !endif
+!macroend
+
 !macro requireClosed
   ${If} ${FileExists} "$INSTDIR\NoteSlide.exe"
     ; OPEN_EXISTING, exclusive write handle. Never create or truncate this file.
@@ -72,6 +84,8 @@ ShowInstDetails nevershow
 Var PathBox
 Var DesktopBox
 Var AssociateBox
+Var CommandBox
+Var CommandEnabled
 Var LaunchBox
 Var DesktopLink
 Var Associate
@@ -88,6 +102,7 @@ Function .onInit
   ReadRegStr $Previous HKCU "${APPKEY}" "InstallLocation"
   StrCpy $DesktopLink 1
   StrCpy $Associate 1
+  StrCpy $CommandEnabled 1
   ${If} $Previous != ""
     StrCpy $INSTDIR $Previous
     ; v3.0.0 always created both and stored no option flags.
@@ -103,6 +118,11 @@ Function .onInit
     ${EndIf}
     StrCpy $DesktopLink $HadShortcut
     StrCpy $Associate $HadAssociation
+    ClearErrors
+    ReadRegDWORD $CommandEnabled HKCU "${APPKEY}" "Command"
+    ${If} ${Errors}
+      StrCpy $CommandEnabled 1
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
@@ -129,12 +149,15 @@ Function preferences
   ${NSD_CreateLabel} 0 44u 100% 11u "仅为当前用户安装，至少需要 @MB@ MB 可用空间。"
   Pop $1
   SetCtlColors $1 0x62656C 0xF0F0F0
-  ${NSD_CreateCheckbox} 0 73u 100% 14u "创建桌面快捷方式"
+  ${NSD_CreateCheckbox} 0 63u 100% 14u "创建桌面快捷方式"
   Pop $DesktopBox
   ${NSD_SetState} $DesktopBox $DesktopLink
-  ${NSD_CreateCheckbox} 0 94u 100% 14u "将 .noteslide 文稿和 .nstpl 模板关联到 NoteSlide"
+  ${NSD_CreateCheckbox} 0 83u 100% 14u "将 .noteslide 文稿和 .nstpl 模板关联到 NoteSlide"
   Pop $AssociateBox
   ${NSD_SetState} $AssociateBox $Associate
+  ${NSD_CreateCheckbox} 0 103u 100% 14u "将 noteslide 命令添加到 PATH（供 Codex / AI 终端直接调用）"
+  Pop $CommandBox
+  ${NSD_SetState} $CommandBox $CommandEnabled
   nsDialogs::Show
 FunctionEnd
 
@@ -152,6 +175,7 @@ Function savePreferences
   ${NSD_GetText} $PathBox $1
   ${NSD_GetState} $DesktopBox $DesktopLink
   ${NSD_GetState} $AssociateBox $Associate
+  ${NSD_GetState} $CommandBox $CommandEnabled
   StrCpy $2 $1 2 1
   StrLen $3 $1
   ${If} $2 != ":\"
@@ -298,7 +322,7 @@ Section "NoteSlide"
   CreateShortcut "${MENU}\NoteSlide.lnk" "$INSTDIR\NoteSlide.exe" "" "$INSTDIR\${APPICO}" 0
 
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "NoteSlide"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "3.2.0"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "4.0.0"
   WriteRegStr HKCU "${APPKEY}" "Publisher" "NoteSlide"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\NoteSlide.exe,0"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
@@ -320,6 +344,12 @@ Section "NoteSlide"
   !insertmacro notifyShell
 success:
   WriteRegDWORD HKCU "${APPKEY}" "Associate" $Associate
+  WriteRegDWORD HKCU "${APPKEY}" "Command" $CommandEnabled
+  ${If} $CommandEnabled == 1
+    !insertmacro commandPath register
+  ${ElseIf} $Previous != ""
+    !insertmacro commandPath unregister
+  ${EndIf}
   IfSilent done
   EnableWindow $LaunchBox 1
   Goto done
@@ -334,6 +364,9 @@ SectionEnd
 
 Section "Uninstall"
   !insertmacro requireClosed
+  ${If} ${FileExists} "$INSTDIR\NoteSlide.exe"
+    !insertmacro commandPath unregister
+  ${EndIf}
   ReadRegDWORD $1 HKCU "${APPKEY}" "Associate"
   ${If} $1 == 1
     !insertmacro detach

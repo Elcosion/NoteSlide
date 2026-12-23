@@ -11,6 +11,8 @@ function button(parent,id,title,text,click) {
   b.title=title;
   b.setAttribute('aria-label',title);
   b.onclick=click;
+  if(title==='更多表格操作')iconText(b,'more');
+  if(title==='放大图片')iconText(b,'plus');
   return b;
 }
 if(sample.slides.length){project=migrate(sample);current=Math.min(1,project.slides.length-1)}

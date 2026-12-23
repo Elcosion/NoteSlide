@@ -5,7 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {unzipSync}=createRequire(import.meta.url)('./src/vendor/fflate.js');
-const dest='release/NoteSlide-win32-x64-3.2.0/';
+const dest='release/NoteSlide-win32-x64-4.0.0/';
 const app=dest+'resources/app/';
 const raw=fs.readFileSync('resources/runtime/electron.zip');
 const sha='995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
@@ -20,8 +20,20 @@ for(const [name,data] of Object.entries(files)){
   if(name!=='electron.exe')fs.writeFileSync(target(name),data);
 }
 fs.mkdirSync(app,{recursive:true});
-for(const name of fs.readdirSync('electron').filter(name=>name.endsWith('.js')||name==='package.json')) fs.copyFileSync('electron/'+name,app+name);
+for(const name of fs.readdirSync('electron').filter(name=>/\.m?js$/.test(name)||name==='package.json')) fs.copyFileSync('electron/'+name,app+name);
 desktop(app);
+fs.mkdirSync(dest+'bin',{recursive:true});
+fs.copyFileSync('bin/noteslide.cmd',dest+'bin/noteslide.cmd');
+fs.copyFileSync('src/core/md-deck-parser.js',app+'md-deck-parser.js');
+fs.copyFileSync('ai/mcp/server.mjs',app+'server.mjs');
+fs.copyFileSync('ai/skill/SKILL.md',app+'SKILL.md');
+for(const dir of ['examples','templates']){
+  fs.mkdirSync(app+'ai/'+dir,{recursive:true});
+  for(const file of fs.readdirSync('ai/'+dir)){
+    if(/^[a-z0-9_-]+\.(?:md|svg|json|nstpl)$/i.test(file))
+      fs.copyFileSync('ai/'+dir+'/'+file,app+'ai/'+dir+'/'+file);
+  }
+}
 for(const ext of ['png','ico'])fs.copyFileSync('dist/NoteSlide.'+ext,app+'NoteSlide.'+ext);
 fs.copyFileSync('dist/NoteSlide.ico',app+'assets/app.ico');
 for(const type of ['doc','tpl'])fs.copyFileSync('dist/'+type+'.ico',app+'assets/'+type+'.ico');
@@ -35,7 +47,9 @@ for(const font of ['NotoSerifSC','NotoSerif','Inter','JetBrainsMono']){
   fs.copyFileSync('resources/fonts/'+license,dest+license);
 }
 for(const where of [dest,'dist/']){
+  fs.copyFileSync('src/vendor/pdfjs-LICENSE.txt',where+'pdfjs-LICENSE.txt');
   fs.copyFileSync('src/vendor/LICENSE',where+'KaTeX-LICENSE.txt');
+  fs.copyFileSync('src/vendor/pptxgen-LICENSE.txt',where+'pptxgen-LICENSE.txt');
   fs.copyFileSync('src/vendor/fflate-LICENSE.txt',where+'fflate-LICENSE.txt');
 }
 console.log(dest+'NoteSlide.exe');

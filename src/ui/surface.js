@@ -6,7 +6,7 @@ function masterOptions(grid,choosePreset){
     const sample=element(b,'span','surfaceDemo');
     sample.style.backgroundColor=t.canvasBg;
     sample.style.setProperty('--card',t.cardBg);
-    sample.style.setProperty('--radius',id==='swiss-paper'?'2px':'5px');
+    sample.style.setProperty('--radius',Math.min(5,t.cardRadiusPt/3)+'px');
     sample.style.color=t.inkPrimary;
     element(sample,'i');element(sample,'i');
     element(b,'span','',t.title);
@@ -26,11 +26,12 @@ function officialProject(id){
 }
 function syncTint(){
   const cards=cardTargets();
-  $('tintOption').hidden=!cards.length;
+  $('tintOption').hidden=!cards.length||project.theme.surface?.presetId==='pure-white';
   $('tinted').checked=!!cards.length&&cards.every(c=>c.tinted);
 }
 function setTint(on,cards=cardTargets()){
   if(!cards.length)return;
+  if(project.theme.surface?.presetId==='pure-white')return message('Pure White 母版不显示便签底色。');
   record('','微底色强调');
   for(const card of cards)card.tinted=on;
   repaintColors(false);syncTint();

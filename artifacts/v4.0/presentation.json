@@ -1,0 +1,32 @@
+{
+  "display": "simulated second display, actual two Electron renderers",
+  "errors": [],
+  "axes": [
+    {
+      "box": {
+        "x": 0.1153125,
+        "y": 0.14301075268817204,
+        "w": 0.7465625,
+        "h": 0.6897849462365592
+      },
+      "top": 439.05599664610367,
+      "bottom": 596.156774478425,
+      "contained": true
+    },
+    {
+      "box": {
+        "x": 0.2015625,
+        "y": 0.08172043010752689,
+        "w": 0.7459375,
+        "h": 0.6897849462365592
+      },
+      "top": 439.0558868888975,
+      "bottom": 596.1566769599199,
+      "contained": true
+    }
+  ],
+  "preflight": "当前屏幕\n2560 × 1440\n外接屏幕\n已连接\n图片\n已就绪\n字体\n已就绪\n排版超界\n未发现\n文稿状态\n已保存\n备用页\n1 页",
+  "spotlight": "radial-gradient(circle at 27% 64.5%, transparent 122px, rgba(0, 0, 0, 0.58) 138px)",
+  "jump": "B1 → 01, both cards revealed",
+  "audience": "unchanged during query"
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "channel": "chrome",
+    "errors": [],
+    "external": [],
+    "results": [
+      438459,
+      3,
+      5,
+      true
+    ],
+    "ink": [
+      "rgb(255, 255, 255)",
+      "rgb(72, 72, 74)"
+    ],
+    "slides": 5,
+    "overflows": []
+  },
+  {
+    "channel": "msedge",
+    "errors": [],
+    "external": [],
+    "results": [
+      438459,
+      3,
+      5,
+      true
+    ],
+    "ink": [
+      "rgb(255, 255, 255)",
+      "rgb(72, 72, 74)"
+    ],
+    "slides": 5,
+    "overflows": []
+  }
+]

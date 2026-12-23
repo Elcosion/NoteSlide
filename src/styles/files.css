@@ -1,15 +1,27 @@
-#filePanel #autoSave span {color:#007aff;font-weight:bold}
-#filePanel #autoSave[aria-checked=false] span {visibility:hidden}
-#filePanel #about {margin-top:5px;border-top:1px solid var(--rule)}
 .filePopup {width:min(450px,92vw);text-align:center}
 .filePopup h2 {margin:10px 0;font-size:21px;letter-spacing:-.4px}
 .filePopup p,.filePopup small {color:#676771;line-height:1.7;font-size:13px}
 .filePopup button {background:#f0f2f6;padding:8px 14px;height:auto}
 .filePopup form {position:absolute;right:12px;top:12px}
 .filePopup form button {border-radius:50%;width:26px;height:26px;padding:0;font-size:17px}
-.filePopup #aboutIcon {border-radius:19px;box-shadow:0 5px 12px #0b6adc24}
-.filePopup #maintenanceActions {display:flex;gap:6px;justify-content:center;margin-top:20px}
-.filePopup #maintenanceStatus {display:block;margin-top:8px;color:#1266cb}
 #versionList button {display:flex;align-items:center;justify-content:space-between;width:100%;margin:5px 0}
 #batchDialog label {display:block;margin:14px auto}
 #batchDialog>button {font-weight:600;margin:4px;color:#0567c9;background:#edf5ff}
+
+.fileList {
+  inset:auto;margin:0;padding:5px;border:var(--panel-edge);border-radius:var(--island-radius);
+  color:var(--ink-ui);background:#fffffffa;box-shadow:var(--overlay-shadow);font-size:13px;
+  width:min(263px,calc(100vw - 8px));overflow:auto;max-height:50dvh;overscroll-behavior:contain;
+  scrollbar-width:thin
+}
+.fileList>button {justify-content:space-between;width:100%;height:clamp(24px,calc(4.16dvh - 3px),31px);padding:0 10px}
+.fileList button:focus-visible:not(#stage),.fileList button[aria-expanded=true] {background:var(--selected);outline-offset:-2px;color:var(--blue)}
+.fileList>button[popovertarget]::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:3px}
+.fileList small {color:var(--muted);font-size:12px}
+.fileList>small {display:block;padding:5px 9px}
+.fileList hr {margin:3px 6px;border:none;border-top:1px solid var(--rule)}
+#recent {width:min(312px,calc(100vw - 8px))}
+#recent button {display:block;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#masterGrid button {gap:6px;padding:6px 3px;font-size:12px}
+#trimGlobal {color:var(--blue);background:var(--selected);width:100%;margin-bottom:8px}
+#trimGlobal:hover {background:#deedff}

@@ -8,7 +8,7 @@ for(const file of ['core/schema','core/sync','core/bento','core/layouts','core/m
   vm.runInContext(fs.readFileSync(path,'utf8'),env,{filename:path});
 }
 const {Bento:B,Seams}=vm.runInContext('({Bento,Seams})',env);
-const fixture=()=>env.migrate(require('../src/cee.json'));
+const fixture=()=>env.migrate(require('./synthetic-deck.cjs')(env));
 test('the three switches compose without overwriting authored accents',()=>{
   const a={visible:true,slot:4,customColor:'#BF1111'};
   for(const hideAllAccents of [true,false])for(const hideAccents of [true,false]){
@@ -22,7 +22,7 @@ test('the three switches compose without overwriting authored accents',()=>{
   assert.equal(B.accentShown({},{visible:true},{}),true);
   assert.equal(B.accentShown({},undefined,{}),false);
 });
-test('CEE inline titles and step labels reclaim their own stripe width, all nine slides restore',()=>{
+test('Synthetic inline titles and step labels reclaim their own stripe width, all nine slides restore',()=>{
   const project=fixture();
   let titles=0,steps=0;
   for(const s of project.slides){
@@ -50,7 +50,7 @@ test('CEE inline titles and step labels reclaim their own stripe width, all nine
   }
   assert(titles&&steps);
 });
-test('a hidden top row yields to the body across reflow and dragging, overlaid CEE figure remains unchanged',()=>{
+test('a hidden top row yields to the body across reflow and dragging, overlaid synthetic figure remains unchanged',()=>{
   const s=fixture().slides[2],c=Object.values(s.cards)[0];
   B.removeBlock(c,c.title);
   B.layout(s);

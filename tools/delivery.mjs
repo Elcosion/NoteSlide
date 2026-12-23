@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const out='output/v3.2/',art='artifacts/v3.2/',root='release/NoteSlide-win32-x64-3.2.0/';
+const out='output/v4.0/',art='artifacts/v4.0/',root='release/NoteSlide-win32-x64-4.0.0/';
 const json=f=>JSON.parse(fs.readFileSync(out+f+'.json','utf8').replace(/^\uFEFF/,''));
 const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-const setup=json('package/release'),isolated=json('package/isolated'),tested=json('package/tested');
+const smoke=process.argv.includes('--smoke');
+const setup=json('package/release'),isolated=smoke?null:json('package/isolated'),tested=smoke?null:json('package/tested');
 const portable=json('package/portable'),pe=json('pe'),launch=json('portable');
 const version=JSON.parse(fs.readFileSync('package.json')).version;
 assert.equal(version,pe.fields.ProductVersion);
@@ -19,14 +20,17 @@ const cache=path.join(launch.root,'Local Data','NoteSlide-Portable',version,port
 for(const pkg of [setup,portable]){
   assert.equal(pkg.hash,hash(pkg.file));
   assert.equal(pkg.hash,pe.wrappers.find(x=>x.file.endsWith(pkg.file.split('\\').at(-1))).sha256);
-  assert.deepEqual(pkg.manifest,isolated.manifest);
+  assert.deepEqual(pkg.manifest,setup.manifest);
+  if(isolated)assert.deepEqual(pkg.manifest,isolated.manifest);
 }
-assert.equal(tested.setupHash,isolated.hash);
-assert.equal(tested.previousProgId,'restored');
-assert.equal(tested.previousTemplateProgId,'restored');
-assert(tested.optOut&&tested.launchOption&&tested.customPath&&tested.blockedWhenLocked===2);
-assert(!fs.existsSync(tested.folder));
-assert.equal(tested.files,Object.keys(setup.manifest).length);
+if(!smoke){
+  assert.equal(tested.setupHash,isolated.hash);
+  assert.equal(tested.previousProgId,'restored');
+  assert.equal(tested.previousTemplateProgId,'restored');
+  assert(tested.optOut&&tested.launchOption&&tested.customPath&&tested.blockedWhenLocked===2);
+  assert(!fs.existsSync(tested.folder));
+  assert.equal(tested.files,Object.keys(setup.manifest).length);
+}
 let total=0;
 for(const [file,expected] of Object.entries(setup.manifest)){
   assert.equal(hash(root+file),expected,file);
@@ -37,7 +41,7 @@ assert.equal(setup.uncompressedBytes,total);
 assert.deepEqual(fs.readdirSync(root+'locales').sort(),['en-US.pak','zh-CN.pak']);
 assert.equal(hash(root+'NoteSlide.exe'),pe.sha256);
 assert.equal(hash(art+'exe_icon_extracted.png'),hash('dist/NoteSlide.png'));
-for(const image of ['wizard','wizard_finished']){
+if(!smoke)for(const image of ['wizard','wizard_finished']){
   const file=out+'package/'+image+'.png';
   assert(fs.statSync(file).size>6000,'Blank installer screenshot');
   fs.copyFileSync(file,art+image+'.png');
@@ -55,6 +59,6 @@ for(const [i,row] of lines.entries()){
   assert.equal(name,downloads[i]);
   assert.equal(digest,files[name].sha256);
 }
-const report={files,packageFiles:tested.files,verifiedCacheFiles:Object.keys(portable.manifest).length,uncompressedBytes:total,stamp:portable.stamp,setupBytes:setup.bytes,portableBytes:portable.bytes};
+const report={files,installerRoundTrip:!smoke,packageFiles:Object.keys(setup.manifest).length,verifiedCacheFiles:Object.keys(portable.manifest).length,uncompressedBytes:total,stamp:portable.stamp,setupBytes:setup.bytes,portableBytes:portable.bytes};
 fs.writeFileSync(out+'delivery.json',JSON.stringify(report,null,2));
-console.log('Verified package files',tested.files,'unpacked',total,'setup',setup.bytes,'portable',portable.bytes,'stamp',portable.stamp);
+console.log('Verified payload files',report.packageFiles,'unpacked',total,'setup',setup.bytes,'portable',portable.bytes,'stamp',portable.stamp);

@@ -622,6 +622,7 @@ const Bento=(()=>{
     for(const b of c.blocks){
       assign(b);
       for(const a of b.annotations||[])assign(a);
+      for(const z of b.magnifiers||[])assign(z);
     }
     walk(c.contentTree,assign);
   }
@@ -634,6 +635,11 @@ const Bento=(()=>{
   function rekey(s){
     const ids=new Map(),assign=n=>{const id=uid();ids.set(n.id,id);n.id=id};
     assign(s);
+    for(const n of s.freeElements||[]){
+      assign(n);if(n.type==='free-table')assign(n.table);
+      for(const a of n.annotations||[])assign(a);
+      for(const z of n.magnifiers||[])assign(z);
+    }
     const groups=new Map();
     for(const n of [...s.elements,...(s.stash||[]),...(s.hiddenHeader||[]),s.stashedFooterCard].filter(Boolean)){
       if(n.type==='card'){

@@ -1,0 +1,18 @@
+[
+  {
+    "channel": "chrome",
+    "modes": [
+      "bento",
+      "native"
+    ],
+    "errors": []
+  },
+  {
+    "channel": "msedge",
+    "modes": [
+      "bento",
+      "native"
+    ],
+    "errors": []
+  }
+]

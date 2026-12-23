@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "title": "光谱测量 · 模拟实验",
+    "meetingAndDate": "SPECTRUM LAB    /    研究方法示例"
+  },
+  "theme": {
+    "surfacePreset": "dark-keynote",
+    "hideAllAccents": false
+  },
+  "footer": {
+    "text": "SPECTRUM LAB     /     研究方法示例",
+    "pageNumberFormat": "number-total"
+  },
+  "slides": [
+    {
+      "layout": "blank",
+      "title": "光谱仪的积分时间如何影响读数？",
+      "notes": "所有读数均为演示用模拟数据。比较两次测量的峰值计数。",
+      "freeElements": [
+        {
+          "type": "free-table",
+          "zIndex": 1,
+          "rect": {
+            "x": 46,
+            "y": 117,
+            "w": 510,
+            "h": 255
+          },
+          "table": [
+            [
+              "积分时间",
+              "峰值计数",
+              "",
+              "状态"
+            ],
+            [
+              "",
+              "第一次",
+              "第二次",
+              ""
+            ],
+            [
+              "5 ms",
+              "312",
+              "309",
+              "偏弱"
+            ],
+            [
+              "20 ms",
+              "1240",
+              "1251",
+              "适中"
+            ],
+            [
+              "80 ms",
+              "4095",
+              "4095",
+              "饱和"
+            ]
+          ],
+          "merges": [
+            {
+              "row": 0,
+              "col": 0,
+              "rowSpan": 2,
+              "colSpan": 1
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "rowSpan": 1,
+              "colSpan": 2
+            },
+            {
+              "row": 0,
+              "col": 3,
+              "rowSpan": 2,
+              "colSpan": 1
+            }
+          ],
+          "highlightRows": [
+            3
+          ]
+        },
+        {
+          "type": "free-image",
+          "zIndex": 2,
+          "rect": {
+            "x": 580,
+            "y": 134,
+            "w": 334,
+            "h": 201
+          },
+          "border": true,
+          "shadow": true,
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 240\" width=\"400\" height=\"240\"><rect width=\"400\" height=\"240\" fill=\"#1c1c1e\"/><path d=\"M35 21V205H380\" stroke=\"#999\" fill=\"none\"/><path d=\"M40 194Q120 194 139 184C190 150 172 52 206 52S216 180 269 189L376 195\" stroke=\"#54d4ff\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"206\" cy=\"52\" r=\"6\" fill=\"#ffdb62\"/></svg>"
+        },
+        {
+          "type": "free-text",
+          "zIndex": 3,
+          "rect": {
+            "x": 762,
+            "y": 135,
+            "w": 147,
+            "h": 38
+          },
+          "text": "**20 ms**",
+          "defaultFontSizePt": 15
+        },
+        {
+          "type": "free-text",
+          "zIndex": 4,
+          "rect": {
+            "x": 46,
+            "y": 391,
+            "w": 864,
+            "h": 67
+          },
+          "text": "**选用 20 ms**，峰值信号约为 5 ms 时的 4 倍，且未达到饱和上限。",
+          "defaultFontSizePt": 20
+        }
+      ]
+    }
+  ]
+}

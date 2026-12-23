@@ -1,0 +1,28 @@
+@media screen {
+  .aiReadOnly {display:inline-flex;align-items:center;justify-content:center;color:#516278}
+  .aiReadOnly svg {width:14px;height:14px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .card>.aiReadOnly {position:absolute;right:6pt;top:4pt;transform-origin:right top;transform:scale(var(--inverse,1));border-radius:50%;padding:3px;background:#eef4fbdf;z-index:3;pointer-events:none}
+  #deck .card:has(.syncLink,.revealBadge)>.aiReadOnly {right:calc(6pt + var(--inverse,1) * 24px)}
+  #deck .card:has(.syncLink):has(.revealBadge)>.aiReadOnly {right:calc(6pt + var(--inverse,1) * 54px)}
+  .cropping .aiReadOnly,.annotationMode .aiReadOnly {display:none}
+  .reviewNotice {position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:210;
+    display:flex;align-items:center;gap:4px;padding:6px 8px 6px 16px;border-radius:var(--island-radius);
+    background:#f8fbfffa;box-shadow:var(--overlay-shadow);border:1px solid #d5e6fc;font-size:13px}
+  .reviewNotice span {margin-right:8px}
+  #aiReview {width:min(1320px,95vw)}
+  #aiReview h2 button {margin-left:auto}
+  .reviewBody {display:grid;grid-template-columns:clamp(226px,23vw,290px) minmax(0,1fr);gap:16px}
+  .reviewList,.reviewViewer {background:var(--soft);border-radius:var(--item-radius);padding:8px;overflow:auto;max-height:65vh;scrollbar-width:thin}
+  .reviewList>div {display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--button-radius)}
+  .reviewList>div.current {background:#dceaff;color:#0753a9}
+  .reviewList button {min-width:0;flex:1;display:block;white-space:normal;text-align:left;font-size:13px}
+  .reviewList small {display:block;color:#935106}
+  .reviewViewer {padding:16px}
+  .reviewPages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .reviewPages .mini {margin-top:8px;display:grid;place-items:center}
+  .reviewFocus {outline:4pt solid #1682f5;outline-offset:2pt}
+  .reviewDetail {color:var(--muted);font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+  .reviewDetail strong {color:var(--ink-ui)}
+  .reviewDetail p {white-space:pre-wrap;color:var(--ink-ui)}
+  #rejectReview {margin-right:auto}
+}

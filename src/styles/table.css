@@ -1,13 +1,29 @@
-.tableGrid {display:grid;position:relative;border-block:.8pt solid var(--ns-rule,#d2d2d7)}
-.priorSurface .tableGrid {border-block-color:#d2d2d7}
-.tableGrid .cell {min-width:0;position:relative;padding:0 6pt;line-height:1.22;letter-spacing:normal;text-indent:0}
+.tableGrid {display:grid;position:relative;container-type:size;--cell-y:9pt;--cell-x:12pt}
+.tableGrid.compact {--cell-y:5pt;--cell-x:9pt}
+.tableGrid .cell {min-width:0;min-height:0;position:relative;line-height:1.22;letter-spacing:normal;text-indent:0;
+  font-variant-numeric:tabular-nums;padding-inline:var(--cell-x);
+  padding-block:clamp(0pt,(100cqh / var(--table-rows) - 1lh - 1pt) / 2,var(--cell-y))}
+.tableGrid .numberAligned > .para {text-align:left;text-indent:var(--number-inset)}
 .tableGrid .cell:not(.tableLast) {border-bottom:.5pt solid var(--ns-rule,#e5e5ea)}
-.tableHead {background:var(--ns-th,#f5f5f7)}
-.tableGrid .rowEmphasis {
+.tableGrid .cell.stripedCell {background:rgba(0,0,0,.02)}
+.sheet[data-surface=dark-keynote] .cell.stripedCell {background:rgba(255,255,255,.025)}
+.tableGrid .cell.tableHead[data-col='0'] {border-radius:5pt 0 0 5pt}
+.tableGrid .cell.tableHead.endCell {border-top-right-radius:5pt;border-bottom-right-radius:5pt}
+.sheet {--table-primary:var(--accent)}
+.tableGrid .cell.tableHead {
+  background:color-mix(in srgb,var(--table-primary,var(--accent)) 8%,transparent);
+  border-bottom:1pt solid var(--ns-rule,#d2d2d7);
+  font-weight:600!important;
+}
+.sheet[data-surface="dark-keynote"] .cell.tableHead {
+  background:rgba(255,255,255,.08);
+  color:#f5f5f7!important;
+}
+.tableGrid .cell.rowEmphasis {
   background:color-mix(in srgb,var(--ns-accent,var(--accent)) 9%,transparent);
   font-weight:600!important;
 }
-.sheet[data-surface="dark-keynote"] .tableGrid .rowEmphasis {
+.sheet[data-surface="dark-keynote"] .tableGrid .cell.rowEmphasis {
   background:color-mix(in srgb,var(--ns-accent,var(--accent)) 18%,transparent);
   color:var(--ns-primary,#f5f5f7)!important;
 }
@@ -15,10 +31,15 @@
 .rowEmphasis.endCell {border-start-end-radius:4pt;border-end-end-radius:4pt}
 @media screen {
  #deck .tableGrid .cell:focus {outline-offset:0;z-index:1}
+ /* Merged cells own the covered column separators. */
+ #deck .tableGrid .cell.tableSpanned {z-index:9}
  #deck .tableGrid .cell.blank::before {text-align:inherit;padding-inline:6pt}
  #alignBlock .segments button {padding-inline:4px}
- #highlightRow {width:100%;margin-bottom:8px;font-size:13px;background:var(--soft);padding:6px;border-radius:9px}
- #highlightRow[aria-pressed=true] {background:#eaf3ff;color:#007aff}
+ .tableCommands {display:flex;gap:4px;margin:6px 0}
+ .tableCommands button {flex:1;font-size:12px;background:var(--soft);padding:6px 0;border-radius:9px}
+ .tableCommands [aria-pressed=true],#smartMenu [aria-pressed=true] {background:#eaf3ff;color:#007aff}
+ #smartMenu:has([data-action=merge]) {max-height:calc(100vh - 20px);overflow:auto}
+ #deck .dataTable:is(.selected,.blockSelected,:focus-within) .cell.tablePicked {box-shadow:inset 0 0 0 2px #007aff,inset 0 0 0 2000px #007aff1a}
  .columnTrack,.tableActions {position:absolute;z-index:8;touch-action:none}
  .columnTrack {
    width:calc(20px * var(--inverse,1));height:100%;top:0;transform:translateX(-50%);

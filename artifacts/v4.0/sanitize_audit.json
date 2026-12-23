@@ -1,0 +1,71 @@
+{
+  "before": {
+    "notes": 1,
+    "backups": 1,
+    "crops": 1,
+    "paths": 2,
+    "metadata": 1,
+    "orphans": 1,
+    "author": 3,
+    "hidden": 1
+  },
+  "after": {
+    "notes": 0,
+    "backups": 0,
+    "crops": 0,
+    "paths": 0,
+    "metadata": 0,
+    "orphans": 0,
+    "author": 0,
+    "hidden": 0
+  },
+  "selected": {
+    "notes": true,
+    "backups": true,
+    "crops": true,
+    "paths": true,
+    "metadata": true,
+    "orphans": true,
+    "author": true,
+    "hidden": true
+  },
+  "slides": 1,
+  "images": 1,
+  "sourceUnchanged": true,
+  "overwriteRejected": true,
+  "croppedAnnotationRemapped": true,
+  "independentPixelCheck": {
+    "before": {
+      "sha256": "2ba54f7ac7b3381cc5a6678ded305924253f9af1302a61d85daa2fe987d03021",
+      "images": 2,
+      "size": [
+        1024,
+        768
+      ],
+      "exifTags": 1,
+      "privatePixels": 344064,
+      "markers": [
+        "HIDDEN_STAGE_NOTES",
+        "HIDDEN_BACKUP",
+        "HIDDEN_AUTHOR",
+        "HIDDEN_FILENAME",
+        "PRIVATE_METADATA",
+        "HIDDEN_EXIF",
+        "localPath",
+        "imageSource",
+        "orphan.png"
+      ]
+    },
+    "after": {
+      "sha256": "b2e1c5758d519064995ae69d859879881b1c28a40fa89f0f666625d13bee1649",
+      "images": 1,
+      "size": [
+        768,
+        576
+      ],
+      "exifTags": 0,
+      "privatePixels": 0,
+      "markers": []
+    }
+  }
+}

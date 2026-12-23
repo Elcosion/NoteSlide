@@ -40,8 +40,11 @@ const TabStore=(()=>{
     requireValue(document.querySelector('main')).before(row);
     const logo=element(row,'span','logo');element(logo,'i');
     logo.title='NoteSlide';
+    row.append($('fileMenu'));
+    element(row,'i','tabDivider');
     const list=element(row,'div','tabList');list.setAttribute('role','tablist');
     function fade(){
+      list.classList.toggle('fadeStart',list.scrollLeft>1);
       list.classList.toggle('fadeEnd',list.scrollWidth-list.clientWidth>list.scrollLeft+1);
     }
     new ResizeObserver(fade).observe(list);
@@ -57,7 +60,7 @@ const TabStore=(()=>{
       destination=clamp(destination+e.deltaY*(e.deltaMode===1?18:1),0,max);
       list.scrollTo({left:destination});
     };
-    button(row,'newTab','新建标签页 Ctrl+T','＋',()=>act('new'));
+    iconText(button(row,'newTab','新建标签页 Ctrl+T','',()=>act('new')),'plus');
     row.append($('tabTools'));
     const hint=element(document.body,'div','tabHint','松手独立为新窗口');
     hint.hidden=true;
@@ -68,11 +71,9 @@ const TabStore=(()=>{
     if(api){
       row.classList.add('native');
       const buttons=element(row,'div','windowButtons');
-      button(buttons,'minWindow','最小化','─',()=>api.window('min'));
-      expand=button(buttons,'maxWindow','最大化','□',()=>api.window('max'));
-      button(buttons,'closeWindow','关闭窗口','×',()=>api.window('close'));
-      const move=button($('filePanel'),'moveTab','移至新窗口','移至新窗口',()=>act('move',active));
-      $('tutorial').before(move);
+      iconText(button(buttons,'minWindow','最小化','',()=>api.window('min')),'minus');
+      expand=button(buttons,'maxWindow','最大化','',()=>api.window('max'));iconText(expand,'maximize');
+      iconText(button(buttons,'closeWindow','关闭窗口','',()=>api.window('close')),'close');
     }
     function menuFor(e,t){
       e.preventDefault();
@@ -128,27 +129,35 @@ const TabStore=(()=>{
       const changed=active!==chosen;
       active=chosen;
       count=tabs.length;
-      if(api)$('moveTab').disabled=count<2;
+      const existing=new Map([...list.children].map(el=>[el.session,el]));
       const items=tabs.map(t=>{
-        let el=[...list.children].find(c=>c.session===t);
+        let el=existing.get(t);
         if(!el){
           el=document.createElement('div');
           el.session=t;
           el.className='docTab';
           el.setAttribute('role','tab');
-          el.tabIndex=0;
           el.oncontextmenu=e=>menuFor(e,t);
           el.onpointerdown=e=>gesture(e,t,el);
           el.onkeydown=e=>{
-            if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act('activate',t)}
+            if(e.target!==el||e.ctrlKey||e.metaKey||e.altKey)return;
+            const next={ArrowLeft:el.previousElementSibling||list.lastElementChild,
+              ArrowRight:el.nextElementSibling||list.firstElementChild,
+              Home:list.firstElementChild,End:list.lastElementChild,Enter:el,' ':el}[e.key];
+            if(!next)return;
+            e.preventDefault();e.stopPropagation();
+            act('activate',next.session);
+            next.focus({preventScroll:true});
           };
           element(el,'span','tabTitle');
-          button(el,'','关闭标签页 Ctrl+W','×',()=>act('close',t));
+          iconText(button(el,'','关闭标签页 Ctrl+W','',()=>act('close',t)),'close');
         }
+        el.tabIndex=t===chosen?0:-1;
+        el.lastElementChild.tabIndex=el.tabIndex;
         el.setAttribute('aria-selected',String(t===chosen));
         el.classList.toggle('unsaved',t.dirty);
         el.title=(t.dirty?'* ':'')+(t.filePath||name(t));
-        el.firstChild.textContent=name(t);
+        if(el.firstChild.textContent!==name(t))el.firstChild.textContent=name(t);
         return el;
       });
       const reordered=items.length!==list.children.length||items.some((el,i)=>list.children[i]!==el);
@@ -160,7 +169,7 @@ const TabStore=(()=>{
       }
     }
     function maximized(yes){
-      expand.textContent=yes?'❐':'□';
+      iconText(expand,yes?'restore':'maximize');
       expand.title=yes?'还原':'最大化';
       expand.setAttribute('aria-label',expand.title);
     }

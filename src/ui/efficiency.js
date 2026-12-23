@@ -219,9 +219,9 @@ const deckFinder=(()=>{
     const hidden=footer<0;
     if(hidden)footer=0;
     project.slides.forEach((s,i)=>{
-      for(const item of s.elements){
+      for(const item of [...s.elements,...(s.freeElements||[]).map(b=>b.table||b)]){
         for(const n of item.type==='card'?item.blocks:[item]){
-          if(n.type==='text')richMatches(i,n,n.doc);
+          if(n.type==='text'||n.type==='free-text')richMatches(i,n,n.doc);
           if(n.type==='table')n.rows.forEach((r,row)=>r.forEach((d,col)=>richMatches(i,n,d,row,col)));
         }
       }
@@ -419,15 +419,17 @@ const deckFinder=(()=>{
     bar.id='findBar';bar.hidden=true;
     bar.setAttribute('role','search');
     bar.innerHTML='<div class="findLine">'+
-      '<button id="toggleReplace" aria-label="展开替换">›</button>'+
+      '<button id="toggleReplace" aria-label="展开替换"></button>'+
       '<input type="text" id="findQuery" placeholder="查找全稿" aria-label="查找全稿" spellcheck="false">'+
       '<output id="findCount" aria-live="polite"></output>'+
-      '<button id="findPrev" title="上一处 · Shift+Enter">↑</button><button id="findNext" title="下一处 · Enter">↓</button>'+
-      '<button id="closeFind" title="关闭 · Esc">×</button></div>'+
+      '<button id="findPrev" title="上一处 · Shift+Enter"></button><button id="findNext" title="下一处 · Enter"></button>'+
+      '<button id="closeFind" title="关闭 · Esc"></button></div>'+
       '<div class="findLine" id="replaceRow"><input type="text" id="replaceInput" placeholder="替换为" aria-label="替换为" spellcheck="false">'+
       '<button id="replaceCurrent">替换当前</button><button id="replaceAll">全部替换</button></div>'+
       '<div class="findLine findOptions"><label><input id="findCase" type="checkbox">区分大小写</label>'+
       '<label><input id="findNotes" type="checkbox">含备注</label><span id="findScope"></span></div><div id="findExcerpt" hidden></div>';
+    iconText($('findPrev'),'upArrow');iconText($('findNext'),'downArrow');
+    iconText($('toggleReplace'),'right');iconText($('closeFind'),'close');
     $('findPrev').onclick=()=>stepBy(-1);
     $('findNext').onclick=()=>stepBy(1);
     $('closeFind').onclick=close;

@@ -4,10 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_pro
 const {createHash}=require('node:crypto'),{fileURLToPath}=require('node:url');
 const {watch,ready,field,errors,external}=require('./verify.cjs');
 const {unzipSync}=require('../src/vendor/fflate.js');
-const join=path.join,work=path.resolve('output/v3.2');
+const join=path.join,work=path.resolve('output/v4.0');
 fs.mkdirSync(work,{recursive:true});
 const root=fs.mkdtempSync(join(work,'portable-'));
-const name='NoteSlide-Portable-3.2.0-x64.exe',empty=join(root,'空白 目录'),exe=join(empty,name),local=join(root,'Local Data');
+const name='NoteSlide-Portable-4.0.0-x64.exe',empty=join(root,'空白 目录'),exe=join(empty,name),local=join(root,'Local Data');
 const project=join(root,'独立 测试.noteslide'),pdf=join(root,'独立 测试.pdf'),title='单文件便携版 · 隔离保存';
 const template=join(root,'独立 模板.nstpl'),derived=join(root,'派生 新稿.noteslide');
 const hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -32,7 +32,7 @@ async function run(i){
   await p.waitForSelector('body[data-ready]',{timeout:20000});
   const ms=Date.now()-start;
   const page=fileURLToPath(p.url());
-  const cache=join(local,'NoteSlide-Portable','3.2.0',log.stamp);
+  const cache=join(local,'NoteSlide-Portable','4.0.0',log.stamp);
   assert.equal(page,join(cache,'resources','app','index.html'));
   const runtime=join(cache,'NoteSlide.exe');
   const state={pid,ms,title:await p.title(),cacheModified:fs.statSync(runtime).mtimeMs,readyModified:fs.statSync(join(cache,'ready-'+log.stamp)).mtimeMs};
@@ -47,6 +47,16 @@ async function run(i){
   }
   if(!i){
     assert.match(await p.title(),/快速上手教程/);
+    await p.keyboard.press('Control+,');
+    await p.click('#aiTab');
+    await p.waitForFunction(()=>document.querySelector('#register').title.endsWith('NoteSlide.exe'));
+    assert.equal(await p.getAttribute('#register','title'),runtime);
+    log.command=await p.textContent('#pathStatus');
+    await p.click('#dataTab');
+    await p.waitForFunction(()=>document.querySelector('#cacheSize').textContent.includes('MiB'));
+    await p.click('#aboutTab');
+    assert((await p.innerText('#settingsDialog')).includes('v'+require('../package.json').version));
+    await p.keyboard.press('Escape');
     await field(p,'.field[contenteditable=true]',title);
     await save(()=>p.keyboard.press('Control+s'),project);
     const zip=unzipSync(fs.readFileSync(project));
@@ -55,6 +65,13 @@ async function run(i){
     assert.equal(JSON.parse(Buffer.from(zip['manifest.json']).toString()).kind,'deck');
     await save(()=>p.click('#export'),pdf);
     assert.equal(fs.readFileSync(pdf).subarray(0,4).toString(),'%PDF');
+    await p.click('#fileMenu');
+    await p.click('#exportOptions');
+    const pptx=join(root,'导出演示.pptx');
+    await save(()=>p.click('#exportPptx'),pptx);
+    const slides=unzipSync(fs.readFileSync(pptx));
+    assert(slides['ppt/slides/slide5.xml']);
+    log.pptx=pptx;
     await p.click('#fileMenu');
     await save(()=>p.click('#templateSave'),template);
     const tpl=unzipSync(fs.readFileSync(template));
@@ -85,7 +102,7 @@ async function run(i){
   fs.mkdirSync(empty);fs.mkdirSync(local);
   assert.deepEqual(fs.readdirSync(empty),[]);
   fs.copyFileSync(join('release',name),exe,fs.constants.COPYFILE_EXCL);
-  const {stamp,hash:expected}=JSON.parse(fs.readFileSync('output/v3.2/package/portable.json'));
+  const {stamp,hash:expected}=JSON.parse(fs.readFileSync('output/v4.0/package/portable.json'));
   Object.assign(log,{stamp,sha256:hash(exe),project,pdf});
   assert.equal(log.sha256,hash(join('release',name)));
   assert.equal(log.sha256,expected);

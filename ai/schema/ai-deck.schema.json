@@ -53,7 +53,8 @@
           "enum": [
             "apple-light",
             "dark-keynote",
-            "swiss-paper"
+            "swiss-paper",
+            "pure-white"
           ]
         }
       },
@@ -203,6 +204,10 @@
         "fade",
         "push"
       ]
+    },
+    "defaultRevealEnabled": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [
@@ -285,6 +290,18 @@
             "step": {
               "type": "integer",
               "minimum": 0
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "cardId": {
+              "$ref": "#/$defs/id"
+            },
+            "cardKey": {
+              "$ref": "#/$defs/id"
+            },
+            "aiLock": {
+              "$ref": "#/$defs/aiLock"
             }
           },
           "required": [
@@ -345,6 +362,56 @@
               }
             }
           ]
+        },
+        "freeElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/freeElement"
+          }
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "slideId": {
+          "$ref": "#/$defs/id"
+        },
+        "slideKey": {
+          "$ref": "#/$defs/id"
+        },
+        "aiLock": {
+          "$ref": "#/$defs/aiLock"
+        },
+        "hideTitle": {
+          "type": "boolean"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "enum": [
+                  "row",
+                  "col"
+                ]
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "autoLayout": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "direction",
+              "weights"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -375,7 +442,8 @@
           "type": "string"
         },
         "image": {
-          "type": "string"
+          "type": "string",
+          "description": "Local PNG, JPEG, WebP, SVG or PDF path"
         },
         "svg": {
           "type": "string"
@@ -420,6 +488,119 @@
             "minimum": 0
           },
           "description": "Zero-based row indices including header row 0"
+        },
+        "merges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "col": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rowSpan": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "colSpan": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "row",
+              "col",
+              "rowSpan",
+              "colSpan"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hasHeaderRow": {
+          "type": "boolean",
+          "default": true
+        },
+        "compact": {
+          "type": "boolean"
+        },
+        "colWeights": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "colAligns": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "left",
+              "center",
+              "right",
+              "decimal"
+            ]
+          }
+        },
+        "pdfPage": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based PDF page number"
+        },
+        "striped": {
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "cardId": {
+          "$ref": "#/$defs/id"
+        },
+        "cardKey": {
+          "$ref": "#/$defs/id"
+        },
+        "aiLock": {
+          "$ref": "#/$defs/aiLock"
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "enum": [
+                  "row",
+                  "col"
+                ]
+              },
+              "weights": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "autoLayout": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "direction",
+              "weights"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "extraBlocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Additional image, table or body block attached to the same card."
+          }
         }
       },
       "required": [],
@@ -585,6 +766,265 @@
           "additionalProperties": false
         }
       ]
+    },
+    "freeElement": {
+      "type": "object",
+      "required": [
+        "type",
+        "rect"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "free-text",
+            "free-image",
+            "free-table"
+          ]
+        },
+        "rect": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        },
+        "zIndex": {
+          "type": "number"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        },
+        "backgroundColor": {
+          "pattern": "^(transparent|#[a-fA-F0-9]{6})$",
+          "type": "string"
+        },
+        "paddingPt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "defaultFontSizePt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radiusPt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "border": {
+          "type": "boolean"
+        },
+        "shadow": {
+          "type": "boolean"
+        },
+        "body": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string",
+          "description": "Local PNG, JPEG, WebP, SVG or PDF path"
+        },
+        "svg": {
+          "type": "string"
+        },
+        "autoTrim": {
+          "type": "boolean"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          },
+          "minItems": 0
+        },
+        "table": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "minItems": 1
+        },
+        "merges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "col": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rowSpan": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "colSpan": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "row",
+              "col",
+              "rowSpan",
+              "colSpan"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hasHeaderRow": {
+          "type": "boolean",
+          "default": true
+        },
+        "compact": {
+          "type": "boolean"
+        },
+        "colWeights": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "colAligns": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "left",
+              "center",
+              "right",
+              "decimal"
+            ]
+          }
+        },
+        "highlightRows": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Zero-based row indices including header row 0"
+        },
+        "verticalAlign": {
+          "enum": [
+            "auto",
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "pdfPage": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based PDF page number"
+        },
+        "striped": {
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "elementId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "free-table"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "table"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "free-image"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "svg"
+                ]
+              },
+              {
+                "required": [
+                  "image"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+    },
+    "aiLock": {
+      "type": "object",
+      "properties": {
+        "locked": {
+          "type": "boolean"
+        },
+        "lockLayout": {
+          "type": "boolean"
+        },
+        "lockText": {
+          "type": "boolean"
+        },
+        "lockImage": {
+          "type": "boolean"
+        },
+        "lockAnnotations": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

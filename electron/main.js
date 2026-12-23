@@ -1,15 +1,26 @@
 'use strict';
-if(process.argv.slice(1).includes('--cli'))require('./cli').run();
+if(process.argv[1]==='--mcp'){
+  const mcpApp=require('electron').app;
+  mcpApp.commandLine.appendSwitch('disable-background-networking');
+  mcpApp.commandLine.appendSwitch('disable-component-update');
+  mcpApp.setPath('userData',require('node:path').join(mcpApp.getPath('temp'),'NoteSlide-MCP'));
+  const server='./server.mjs';
+  mcpApp.whenReady().then(()=>import(server)).then(()=>mcpApp.exit(0),err=>{console.error(err.message);mcpApp.exit(1)});
+}
+else if(['--register-command','--unregister-command'].includes(process.argv[1]))require('./integration').setupCommand(process.argv[1]);
+else if(process.argv[1]==='--headless-worker')require('./cli').run(true);
+else if(process.argv.slice(1).includes('--cli'))require('./cli').run();
 else{
 const {bindBackground,atomic,stamp}=require('./background');
 const {app,BrowserWindow,dialog,ipcMain,session,clipboard,ClipboardItem,Menu,screen}=require('electron');
 const path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
+const {watchDeck,external}=require('./watch-deck');
 const {maintain,orphan}=require('./maintenance');
 const entry=pathToFileURL(path.join(__dirname,'index.html')).href;
 const assets=JSON.parse(fs.readFileSync(path.join(__dirname,'assets.json'),'utf8'));
-const allowed=new Set(['app.js','app.css',...assets.map(f=>'assets/'+f),
+const allowed=new Set(['app.js','app.css','pptx-read.js','pptx-write.js','pdf-read.js',...assets.map(f=>'assets/'+f),
   ...fs.readdirSync(path.join(__dirname,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>'fonts/'+f)]
   .map(f=>new URL(f,entry).href));
 allowed.add(entry);
@@ -58,6 +69,11 @@ function lookup(client,id){
   if(!tab||tab.client!==client) throw Error('工程未绑定到此窗口');
   return tab;
 }
+function observe(id,tab){
+  watchDeck(tab,stamp=>{
+    if(sessions.get(id)===tab&&!tab.client.win.isDestroyed())notify(tab.client.win,'outside',{id,stamp});
+  });
+}
 function register(client,file='',recovered=false,version=null){
   if(/\.nstpl$/i.test(file))file='';
   if(file&&!recovered&&focusExisting(file)) throw Error('文件已在其他标签页打开');
@@ -65,7 +81,7 @@ function register(client,file='',recovered=false,version=null){
   if(recovered) fs.renameSync(file,recovery);
   const filePath=recovered?'':file;
   sessions.set(id,{client,file:filePath,recovery,dirty:recovered,stamp:filePath?version:null});
-  if(filePath) setFile(filePath);
+  if(filePath){setFile(filePath);observe(id,sessions.get(id))}
   return {tabId:id,recoveryId:id,filePath};
 }
 function canonical(file){
@@ -221,6 +237,8 @@ function bindPresentation(){
   });
 }
 function bind(){
+  require('./figures').bindFigures(handle,dialog);
+  require('./integration').bindIntegration({app,shell:require('electron').shell,clipboard,handle});
   // A temporary buffer shared only by NoteSlide windows in this user profile.
   const dir=app.getPath('userData'),ttl=30*60*1000;
   let owned,expiry;
@@ -290,13 +308,25 @@ function bind(){
     client.candidate=null;
     return register(client,file,recovered,version);
   });
+  require('./library').bindLibrary({handle,destination,atomic,app});
+  handle('ui-theme',(_,mode)=>{
+    if(['dark','light','system'].includes(mode))require('electron').nativeTheme.themeSource=mode;
+  });
+  require('./markdown').bindMarkdown({handle,destination,atomic});
+  handle('external',(client,id,expected,action)=>external(lookup(client,id),expected,action,read));
   handle('discard',async(client,id)=>{
     const tab=lookup(client,id);
     await tab.pending?.catch(()=>{});
-    clean(tab.recovery);sessions.delete(id);
+    tab.stopWatch?.();clean(tab.recovery);sessions.delete(id);
   });
   handle('confirm',confirmChanges);
   const overwrite=require('./versions').bindFiles({app,dialog,shell:require('electron').shell,handle,lookup,read});
+  handle('pptx',async({win},data)=>{
+    validate(data);
+    const file=await destination(win,'pptx','导出为 PowerPoint','演示文稿.pptx');
+    if(!file)return false;
+    atomic(file,data);return true;
+  });
   handle('template',async({win},data)=>{
     validate(data);
     const file=await destination(win,'nstpl','另存为 NoteSlide 模板','演示模板.nstpl');
@@ -315,10 +345,10 @@ function bind(){
     if(!file) return;
     if(lookup(client,id)!==tab||focusExisting(file,id))throw Error('文件已在其他标签页打开，无法覆盖');
     const same=tab.file&&path.resolve(file).toLowerCase()===path.resolve(tab.file).toLowerCase();
-    if(same)overwrite(file,()=>atomic(file,data,as?null:tab.stamp));
+    if(same)overwrite(file,()=>atomic(file,data,tab.stamp));
     else atomic(file,data);
     tab.file=file;tab.stamp=stamp(file);tab.lastBackup=same?Date.now():null;
-    setFile(file);
+    observe(id,tab);setFile(file);
     clean(tab.recovery);
     return {filePath:file,name:path.basename(file)};
   });
@@ -400,7 +430,7 @@ function bind(){
         moves.delete(token);
         target.incoming=null;
         ok=ok&&sessions.get(id)===tab&&tab.client===client&&!target.win.isDestroyed();
-        if(ok)tab.client=target;
+        if(ok){tab.client=target;observe(id,tab)}
         else if(fresh&&!target.win.isDestroyed())target.win.destroy();
         resolve(ok);return ok;
       }
@@ -442,7 +472,7 @@ function createWindow(incoming,point){
   win.on('closed',()=>{
     closeProjector(client);
     windows.delete(id);
-    for(const [key,t] of sessions)if(t.client===client)sessions.delete(key);
+    for(const [key,t] of sessions)if(t.client===client){t.stopWatch?.();sessions.delete(key)}
     for(const m of moves.values())if(m.target===client||m.client===client)m.finish(false);
   });
   win.once('ready-to-show',()=>{if(!args.includes('--headless-test')) win.show()});
@@ -470,6 +500,7 @@ else app.whenReady().then(()=>{
   app.setAppUserModelId('com.noteslide.desktop');
   bind();
   bindPresentation();
+  setImmediate(()=>require('./integration').refreshLauncher(app));
   createWindow();
   app.on('second-instance',(_,argv,cwd)=>{
     const file=argv.find(f=>!f.startsWith('-')&&/\.(noteslide|nstpl)$/i.test(f));

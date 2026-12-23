@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import zip from '../src/vendor/fflate.js';
+const layers=process.argv.includes('--layers');
 const surfaces=process.argv.includes('--surfaces');
-const art=path.resolve('artifacts/v3.1'),work=path.resolve(surfaces?'output/v3.2/mcp':'output/m8/mcp'),base=path.resolve('ai/examples');
+const art=path.resolve('artifacts/v3.1'),work=path.resolve(layers?'output/v3.3/mcp':surfaces?'output/v3.2/mcp':'output/m8/mcp'),base=path.resolve('ai/examples');
 fs.mkdirSync(work,{recursive:true});
 const proc=spawn(process.execPath,['ai/mcp/server.mjs'],{windowsHide:true,stdio:['pipe','pipe','inherit']});
 const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
@@ -40,9 +41,23 @@ try{
   const hello=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'NoteSlide-acceptance',version:'1'}});
   assert.equal(hello.protocolVersion,'2025-06-18');
   send('notifications/initialized',{},false);
-  const list=await rpc('tools/list',{});assert.equal(list.tools.length,11);
+  const list=await rpc('tools/list',{});assert.equal(list.tools.length,28);
   const {layouts,schema}=await invoke('get_schema',{});assert.equal(layouts.length,13);
-  if(surfaces){
+  if(layers){
+    assert(schema.$defs.slide.properties.freeElements&&schema.$defs.card.properties.merges);
+    const deck=path.join(work,'sample.noteslide'),source=path.join(work,'layers.pptx'),output=path.join(work,'layers.nstpl');
+    const input=JSON.parse(fs.readFileSync(path.join(base,'layers.json')));
+    assert.deepEqual((await invoke('create_deck',{input,base,output:deck})).diagnostics,[]);
+    const view=await invoke('inspect_deck',{deck});
+    assert.equal(view.slides[0].freeElements[0].table.merges.length,3);
+    assert.equal((await invoke('export_pptx',{deck,output:source})).outputs.pptx,source);
+    const page=Buffer.from(zip.unzipSync(fs.readFileSync(source))['ppt/slides/slide1.xml']).toString();
+    for(const mark of ['<a:tbl>','gridSpan="2"','rowSpan="2"','<p:pic>','20 ms'])assert(page.includes(mark),mark);
+    assert.equal((await invoke('extract_template',{source,output})).outputs.template,output);
+    const template=await invoke('inspect_deck',{deck:output});
+    assert.equal(template.slideCount,3);assert.equal(template.surfacePreset,'dark-keynote');
+    fs.writeFileSync(path.join(work,'transcript.json'),JSON.stringify(trace,null,2));
+  }else if(surfaces){
     assert(schema.properties.theme.properties.surfacePreset.enum.includes('dark-keynote'));
     assert(schema.$defs.slide.properties.citation&&schema.$defs.card.properties.highlightRows);
     const input=JSON.parse(fs.readFileSync(path.join(base,'spectrum.json')));

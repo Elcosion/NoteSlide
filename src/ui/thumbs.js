@@ -17,18 +17,25 @@ const ThumbSet=(()=>{
     mark(group.map((_,i)=>at+i));
   }
   function menu(context,backup){
+    const favorite=button(context,'pageFavorite','收藏到个人素材库','收藏到个人素材库',()=>{});
+    const ai=button(context,'pageAILock','','',()=>{});
     const duplicate=button(context,'bulkCopy','','',()=>{context.hidePopover();copy()});
     const remove=button(context,'bulkRemove','','',()=>{context.hidePopover();deletePages()});
     return target=>{
       if(!pageSet.includes(target))pickPage({},target);
       const indices=pageSet.slice(),many=indices.length>1;
+      favorite.hidden=many;
+      favorite.onclick=()=>{context.hidePopover();MaterialLibrary.save('page',project.slides[target])};
       const n=many?' ('+indices.length+')':'';
       const enable=!indices.every(i=>project.slides[i].isBackup);
       backup.textContent=(enable?'设为备用页':'恢复为正文页')+n;
       backup.onclick=()=>{context.hidePopover();setBackup(indices,enable)};
+      const lock=!indices.every(i=>project.slides[i].aiLock?.locked);
+      ai.textContent=(lock?'AI 只读锁定':'解除 AI 只读锁定')+n;
+      ai.onclick=()=>{context.hidePopover();toggleAILock(indices.map(i=>project.slides[i]),lock)};
       duplicate.textContent='批量复制'+n;
       remove.textContent='批量删除'+n;
-      for(const btn of [backup,duplicate,remove])btn.setAttribute('aria-label',btn.textContent);
+      for(const btn of [ai,backup,duplicate,remove])btn.setAttribute('aria-label',btn.textContent);
       duplicate.hidden=remove.hidden=!many;
       for(const btn of context.querySelectorAll('[data-png]'))btn.hidden=many;
     };

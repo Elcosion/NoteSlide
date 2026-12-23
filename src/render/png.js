@@ -7,7 +7,7 @@ function asDataURL(file){
     reader.readAsDataURL(file);
   });
 }
-async function rasterSlide(index,scale,card,{sheet,original,project,host,nodeEl,css}){
+async function rasterSlide(index,scale,card,{sheet,original,project,host,nodeEl,css,review=false}){
   let w=960,h=540;
   if(card){
     const el=[...sheet.querySelectorAll('.card')].find(n=>n.dataset.card===card.id);
@@ -18,7 +18,7 @@ async function rasterSlide(index,scale,card,{sheet,original,project,host,nodeEl,
     Object.assign(sheet.style,{width:w+'pt',height:h+'pt'});
     el.style.left=el.style.top=pad+'pt';
   }
-  if((card?nodeEl(card):original).querySelector('.overflow,.outside'))throw Error('这一页有内容超出边界，请先调整。');
+  if(!review&&(card?nodeEl(card):original).querySelector('.overflow,.outside'))throw Error('这一页有内容超出边界，请先调整。');
   if(project.logo?.enabled&&!project.assets[project.logo.assetId])throw Error('Logo 文件缺失。');
   await host.hydrate();
   await Promise.all([...sheet.querySelectorAll('img')].map(async img=>{

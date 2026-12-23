@@ -1,0 +1,16 @@
+#inspectorTabs {display:flex;margin:10px 14px 3px;background:var(--soft,#f5f5f7);border-radius:12px;padding:3px}
+#inspectorTabs button {flex:1;font-weight:550;border-radius:9px;padding:7px 0;color:#66666c}
+#inspectorTabs [aria-pressed=true] {color:#1d1d1f;background:white;box-shadow:0 1px 5px #19202e1a}
+aside:not([data-mode=global]) :is(#mastersPanel,#colors,#typeSettings,#progressSettings,#footerPanel,#logoPanel,#globalOptions),
+aside:not([data-mode=page]) #pageOptions,
+aside:not([data-mode=card],[data-mode=page]) #arrange,
+aside:not([data-mode=image]) #images,
+aside:not([data-mode=table]) #tablePanel,
+aside:not([data-mode=text]) #freeOptions,
+aside[data-mode=global] #issues {display:none!important}
+#cardAdd {margin-bottom:12px}
+#arrange #custom {margin-top:12px}
+#floatBlock {width:100%;background:#f0f5fd;color:#0368ce}
+#ribbon #insert button:not(#addCard) {padding:4px;width:27px;height:28px;font-size:16px}
+#ribbon #insert button svg {width:17px;height:17px}
+@media(max-width:1320px){#ribbon #insert{gap:1px}#ribbon #insert button:not(#addCard){width:24px}}

@@ -8,8 +8,8 @@ import zip from './src/vendor/fflate.js';
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const pkg='resources/packaging';
-const out=path.resolve('output/v3.2/package');
-const source=path.resolve('release/NoteSlide-win32-x64-3.2.0');
+const out=path.resolve('output/v4.0/package');
+const source=path.resolve('release/NoteSlide-win32-x64-4.0.0');
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
 if(process.platform!=='win32')throw Error('Run the Windows installer build on Windows.');
 const tool=fs.readFileSync(pkg+'/nsis-3.11.zip');
@@ -34,7 +34,7 @@ function enumerate(dir=''){
     const relative=path.join(dir,entry.name);
     if(!/^[\w\-\.]+$/.test(entry.name)||entry.isSymbolicLink())throw Error('Unexpected package entry: '+relative);
     if(entry.isDirectory())continue;
-    if(!entry.isFile()||!/\.(bin|svg|css|dat|dll|exe|html|ico|jpe?g|js|json|pak|png|txt|woff2)$|^(LICENSE|version)$/i.test(relative))throw Error(relative);
+    if(!entry.isFile()||!/\.(bin|cmd|md|mjs|nstpl|svg|css|dat|dll|exe|html|ico|jpe?g|js|json|pak|png|txt|woff2)$|^(LICENSE|version)$/i.test(relative))throw Error(relative);
     if(/\.test\.|\.spec\.|^locales\\(?!zh-CN\.pak$|en-US\.pak$)/i.test(relative))throw Error('Unexpected release file: '+relative);
     check.push('  IfFileExists "$INSTDIR\\'+relative+'" 0 unpack');
     const bin=fs.readFileSync(path.join(source,relative));
@@ -54,11 +54,11 @@ if(Object.keys(manifest).some(file=>/^resources[\\/]app[\\/]assets[\\/]image\d*\
 for(const file of ['dist/index.html',path.join(source,'resources/app/app.js')]){
   if(/"cee-\d+-\d+"/i.test(fs.readFileSync(file,'utf8')))throw Error('Unexpected sample assets in '+file);
 }
-if(JSON.parse(fs.readFileSync(path.join(source,'resources/app/package.json'))).version!=='3.2.0')
+if(JSON.parse(fs.readFileSync(path.join(source,'resources/app/package.json'))).version!=='4.0.0')
   throw Error('Unexpected packaged Electron version');
 const icon=path.join('resources/app/assets/app.ico');
-const required=['NoteSlide.exe',icon,'resources/app/assets/doc.ico','resources/app/assets/tpl.ico',
-  'resources/app/cli.js','resources/app/ai-deck.schema.json','resources/app/main.js','resources/app/index.html','resources/app/preload.js',
+const required=['NoteSlide.exe','bin/noteslide.cmd','resources/app/server.mjs','resources/app/md-deck-parser.js','resources/app/SKILL.md',icon,'resources/app/assets/doc.ico','resources/app/assets/tpl.ico',
+  'resources/app/cli-input.js','resources/app/integration.js','resources/app/command-path.js','resources/app/ai/examples/decay.md','resources/app/cli.js','resources/app/ai-deck.schema.json','resources/app/main.js','resources/app/index.html','resources/app/preload.js',
   'resources/app/clipboard.js','resources/app/app.css','resources/app/app.js','resources/app/package.json'];
 if(required.some(file=>!manifest[path.normalize(file)])||Object.keys(manifest).length<100)throw Error('Build the complete desktop release first.');
 for(const dir of [...dirs].filter(Boolean).sort((a,b)=>b.length-a.length))remove.push('  RMDir "$INSTDIR\\'+dir+'"');
@@ -70,7 +70,7 @@ async function compile(kind){
   const key='Software\\NoteSlide.InstallTest.'+id;
   const names=test?{HOME:path.join(dir,'默认安装'),CUSTOM:path.join(dir,'测试 安装'),DESK:path.join(dir,'Desktop'),MENU:path.join(dir,'Start Menu'),REG:key}:
     {HOME:'$LOCALAPPDATA\\Programs\\NoteSlide',DESK:'$DESKTOP',MENU:'$SMPROGRAMS',REG:'Software'};
-  const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-'+(portable?'Portable':'Setup')+'-3.2.0-x64.exe');
+  const dest=test?path.join(out,'test-installer.exe'):path.resolve('release/NoteSlide-'+(portable?'Portable':'Setup')+'-4.0.0-x64.exe');
   const args={...names,OUT:dest,MB:Math.ceil(bytes/1e6),STAMP:stamp,CHECK:check.join('\n'),FILES:files.join('\n'),REMOVE:remove.join('\n'),APPICON:path.join(source,icon),KIB:Math.ceil(bytes/1024)};
   const template=fs.readFileSync(pkg+(portable?'/portable.nsi':'/installer.nsi'),'utf8');
   const script=template.replace(/@([A-Z]+)@/g,(_,name)=>args[name]??'');

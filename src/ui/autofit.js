@@ -86,6 +86,10 @@ const AutoFit=(()=>{
         if(b.type==='table')for(const el of nodeEl(b).querySelectorAll('.cell'))add(el,'cell',n,index);
       });
     }
+    for(const n of s.freeElements||[]){
+      if(n.type==='free-text')add(nodeEl(n),'body',null,0);
+      if(n.type==='free-table')for(const el of nodeEl(n.table).querySelectorAll('.cell'))add(el,'cell',null,0);
+    }
     const setSize=(i,pt)=>{
       const el=elements[i],value=pt+'pt';
       if(el.style.fontSize!==value)el.style.fontSize=value;
@@ -122,6 +126,11 @@ const AutoFit=(()=>{
         groups.get(key).push({el,target,table,prop,mode,block:b,previous:target.style[prop]});
         if(!table){el.style.alignContent='start';el.style.paddingTop=''}
       });
+    }
+    for(const n of s.freeElements||[]){
+      if(n.type!=='free-table')continue;
+      const el=nodeEl(n),target=el.firstElementChild;
+      groups.set(n,[{el,target,table:true,prop:'top',mode:n.table.verticalAlign||'auto',block:n,previous:target.style.top}]);
     }
     return groups;
   }
@@ -167,7 +176,10 @@ const AutoFit=(()=>{
       if(solve(group))dirty=true;
     }
     if(dirty)projectPills(page,s,Bento.layout(s,page.doc.theme));
+    const decimals=page.querySelectorAll('.decimalCell');
+    for(const el of decimals){el.classList.remove('numberAligned');el.style.removeProperty('--number-inset')}
     const resized=sizeText(page,s);
+    if(decimals.length)alignTableNumbers(decimals);
     return alignBlocks(alignments)||resized||dirty;
   }
   function flush(target){
@@ -184,7 +196,7 @@ const AutoFit=(()=>{
   function queue(page,delay){
     if(page.autoProjecting||page.deferred||page.doc!==project)return;
     const s=project.slides[+page.dataset.index];
-    if(!s||!s.elements.some(n=>n.type==='text'?n.doc.autoFontSize:
+    if(!s||!s.freeElements?.length&&!s.elements.some(n=>n.type==='text'?n.doc.autoFontSize:
       active(n.contentTree)||n.blocks.some(b=>b.doc?.autoFontSize||b.type==='table'||b.verticalAlign==='auto'||(b.type==='text'&&page.doc.theme.surface))))return;
     pending.add(page);
     clearTimeout(page.autoTimer);

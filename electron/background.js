@@ -13,9 +13,16 @@ function stamp(file){
   const s=fs.statSync(file,{bigint:true});
   return [s.ino,s.size,s.mtimeNs].join('/');
 }
+/** @param {string|null} [expected] File stamp from the last read, if replacing a known revision. */
 function atomic(file,data,expected=null){
-  const temp=path.join(path.dirname(file),'.noteslide-'+randomUUID()+'.tmp');
-  const fd=fs.openSync(temp,'wx');
+  const temp=expected?file+'.saving.tmp':path.join(path.dirname(file),'.noteslide-'+randomUUID()+'.tmp');
+  // The unique, exclusive staging slot is also the writer lock. Renaming it
+  // releases the slot only after the checked revision is replaced.
+  let fd;
+  try{fd=fs.openSync(temp,'wx')}catch(e){
+    if(e.code==='EEXIST')throw Error('CONFLICT_REVISION: 正在保存或有未完成的保存临时文件，请检查 '+temp);
+    throw e;
+  }
   try{
     try{fs.writeFileSync(fd,data);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
     if(expected&&expected!==stamp(file))throw Error('文件已被外部更改，请另存');
@@ -68,14 +75,16 @@ function createWriter(){
     requests.set(key,{resolve,reject});
     try{
       const transfer=new Set();
-      for(const list of job.chunks.values())for(const chunk of list)transfer.add(chunk.buffer);
+      for(const list of job.chunks.values())for(const chunk of list)if(!(chunk.buffer instanceof SharedArrayBuffer))transfer.add(chunk.buffer);
       worker.postMessage({...job,key},[...transfer]);
     }catch(e){requests.delete(key);reject(e)}
   });
 }
 function bindBackground({dir,lookup,handle,notify,windows}){
   const preference=path.join(dir,'automatic.json'),root=path.join(dir,'backups');
-  const write=createWriter();
+  // Immutable STORE blocks stay in the main process and are shared with
+  // the ZIP worker. Never reuse bytes across tabs or unconfirmed commits.
+  const write=createWriter(),cache=new WeakMap();
   let enabled=true;
   try{enabled=JSON.parse(fs.readFileSync(preference,'utf8')).enabled!==false}catch{}
   handle('automatic',(_,value)=>{
@@ -91,8 +100,15 @@ function bindBackground({dir,lookup,handle,notify,windows}){
     if(action==='cancel'){tab.staging=null;return}
     if(tab.pending)throw Error('已有后台保存任务');
     if(action==='begin'){
-      tab.staging={size:0,chunks:new Map()};
-      return;
+      const chunks=new Map(),prior=cache.get(tab);
+      const reuse=prior&&prior.token===name&&Array.isArray(bytes)&&bytes.length<=4094&&bytes.every(k=>prior.assets.has(k));
+      let size=0;
+      if(reuse)for(const key of new Set(bytes)){
+        const list=prior.assets.get(key);chunks.set(key,list);
+        for(const c of list)size+=c.length;
+      }
+      tab.staging={size,chunks};
+      return !!reuse;
     }
     const stage=tab.staging;
     if(!stage)throw Error('后台保存任务不存在');
@@ -101,6 +117,9 @@ function bindBackground({dir,lookup,handle,notify,windows}){
         ||!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>512*1024||(stage.size+=bytes.length)>max)
         throw Error('工程数据异常');
       if(!stage.chunks.has(name))stage.chunks.set(name,[]);
+      if(name.startsWith('assets/')){
+        const copy=new Uint8Array(new SharedArrayBuffer(bytes.length));copy.set(bytes);bytes=copy;
+      }
       stage.chunks.get(name).push(bytes);
       return;
     }
@@ -114,6 +133,9 @@ function bindBackground({dir,lookup,handle,notify,windows}){
     tab.pending=write({chunks:stage.chunks,file,expected:auto?tab.stamp:null,root,rotate});
     try{
       const result=await tab.pending;
+      const assets=new Map();
+      for(const [name,list] of stage.chunks)if(name.startsWith('assets/'))assets.set(name,list);
+      const token=randomUUID();cache.set(tab,{assets,token});result.cacheToken=token;
       if(auto){
         tab.stamp=result.stamp;
         if(rotate)tab.lastBackup=Date.now();

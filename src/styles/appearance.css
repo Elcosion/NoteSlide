@@ -1,0 +1,53 @@
+@media screen {
+  #materialLibrary {display:flex;align-items:center;gap:7px;flex:none;margin:6px 2px;padding:8px;background:var(--soft);color:var(--ink-ui);font-weight:550}
+  #materialLibrary:hover {background:var(--selected);color:var(--blue)}
+  #materialLibrary svg {width:15px;color:var(--blue)}
+  #uiTheme {display:flex;border-radius:11px;padding:3px;background:var(--soft)}
+  #settingsDialog #uiTheme button {padding:5px 12px;background:none;color:var(--muted);border-radius:8px;font-size:12px}
+  #settingsDialog #uiTheme [aria-pressed=true] {background:var(--elevated);box-shadow:var(--float-shadow);color:var(--ink-ui)}
+  /* The authored page, including thumbnails and print clones, owns its ink. */
+  html[data-ui-theme=dark] :is(.sheet,.mini) {
+    color-scheme:light;--blue:#086bdc;--muted:#707078;--ink-ui:#1d1d1f;--rule:#e5e5ea;--soft:#f5f5f7;--hover:#efeff4;--selected:#eaf3ff
+  }
+  @scope (html[data-ui-theme=dark]) to (.sheet,.mini,.pageLogo,.presentSlide,.previewSlide) {
+    body,#workspace,#viewport,#tabBar {background:var(--soft);color:var(--ink-ui)}
+    nav,aside,aside .actions,#ribbon #tools,#noteBar,#noteArea,#notes,.thumbTools,.settingsContent,#quick,#multi,
+    :is(dialog,[popover],.fileList,.reviewNotice,.figureDialog,#linePanel,#morePanel,#smartMenu,#tabMenu,#symbols,#settingsDialog) {
+      color:var(--ink-ui);background-color:var(--panel);border-color:var(--rule)
+    }
+    .docTab,#tabBar :is(button,.pin),.thumb,.thumbHead,.pin,.settingsRail button,#counter,#notesToggle,#noteBar button,
+    nav button,aside :is(button,label,summary,strong,h3,span),#tools button,#pngGroup button,#inspectorTabs button,#tools :is(select,input) {color:var(--ink-ui)}
+    .docTab:not([aria-selected=true]),small,.settingsContent p,.pageActions button,#tabBar .tabClose,#status,
+    aside p,#inspectorTabs button[aria-pressed=false],#settingsClose,.thumbHead b {color:var(--muted)}
+    #inspectorTabs button[aria-pressed=true],.docTab[aria-selected=true],.segments [aria-pressed=true],.segments .active,
+    #footerAlign [aria-pressed=true],#uiTheme button[aria-pressed=true],#pages .thumbHead b,.settingBadge {
+      background:var(--elevated);color:var(--ink-ui);border-color:var(--rule)
+    }
+    .settingsRail,#pngGroup,.segments,#inspectorTabs,pre,kbd,.positionRow #footerAlign,
+    input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select {
+      background-color:var(--soft);color:var(--ink-ui);border-color:var(--rule)
+    }
+    .settingsContent button:not(.primary,#autoSave),#tools #formula,#ribbon #insert #addCard,#floatBlock,
+    #settingsStatus,#settingsDialog .settingsRail [aria-selected=true],#tabTools #sideMode[aria-pressed=true],#notesToggle[aria-expanded=true] {
+      color:var(--blue);background:var(--selected)
+    }
+    :is(.fileList,[popover],dialog) :is(button,label,span,h2,h3,p,small,li):not(.primary,.danger,.failed) {color:var(--ink-ui)}
+    #tabBar button:hover:enabled,#tools button:hover:enabled,aside button:hover:enabled,nav button:hover:enabled,
+    #noteBar button:hover:enabled,dialog button:hover:enabled,[popover] button:hover:enabled,.docTab:hover {
+      color:var(--ink-ui);background-color:var(--hover)
+    }
+    :is(nav,aside,dialog,#tools,[popover]) button:disabled {color:#93969f;opacity:.7}
+    #tabBar #closeWindow:hover {color:white;background:#e81123}
+    #pages [aria-current=true] .thumbHead b,.primary,#export,#newPage,#autoSave[aria-checked=true] {background:#096bd3;color:white}
+    #themeWheel::before,#themeWheel:hover::before {background:var(--elevated)}
+    #noteBar #helpButton,#overviewTop,#overviewBottom,#quick button,#syncActions button,#multi button {color:var(--ink-ui)}
+    body:has(#filePanel:popover-open) #fileMenu,#quick button:hover,#syncActions button,#multi button,
+    #layout,#importQuick,#syncFooter,#follow,#mastersPanel .masterGrid button[aria-pressed=true],
+    #images #annotate:hover:not(:disabled),#trimGlobal:hover {background:var(--selected);color:var(--blue)}
+    #layout span,.masterGrid button[aria-pressed=true] span,#quick button span {color:inherit}
+    #themeWheel .themeRow,.themeRow span {color:var(--ink-ui)}
+    #quick button:last-child {color:#ff918b}
+    #removePage,#deleteMany,.danger {color:#ff918b}
+    :is(nav,aside,dialog,[popover]) hr {border-color:var(--rule)}
+  }
+}

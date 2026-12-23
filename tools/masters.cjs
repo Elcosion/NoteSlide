@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
   await page.goto(pathToFileURL(resolve('dist/index.html')).href);
   await page.waitForSelector('body[data-ready]',{timeout:9000});
   fs.mkdirSync('ai/templates',{recursive:true});
-  for(const id of ['apple-light','dark-keynote','swiss-paper']){
+  for(const id of ['apple-light','dark-keynote','swiss-paper','pure-white']){
    const bytes=await page.evaluate(async id=>{
     const doc=officialProject(id);
     archive.validate(doc);

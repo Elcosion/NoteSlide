@@ -3,10 +3,21 @@ function createSlide(layout,subtitle=false){return Bento.createSlide(layout,subt
 // Template application places existing content into the new geometry. Never
 // discard unmatched payloads: custom blocks reflow and surplus cards wait in
 // the slide stash until a larger template or explicit recovery is requested.
-function switchLayout(s,layout){
+function switchLayout(s,layout,doc=project){
+  // Template inference consumes geometry. Restore the uncollapsed caption
+  // slots first so a projected 0 pt caption never becomes a stored zero weight.
+  function expandCaptions(slide){
+    const hidden=allCards(slide).filter(b=>Bento.isCaption(b)&&!b.rect.h);
+    if(!hidden.length)return;
+    for(const b of hidden)Bento.openCaption(b,true);
+    try{Bento.layout(slide,doc.theme)}
+    finally{for(const b of hidden)Bento.openCaption(b,false)}
+  }
+  expandCaptions(s);
   const pool=allElements(s),surplus=[];
   for(const key of ['hiddenHeader','stashedFooterCard','stashedFooterWeight','headerConfig'])delete s[key];
-  const target=createSlide(layout,pool.some(n=>n.role==='page-subtitle'&&plain(n.doc)));
+  const target=Bento.createSlide(layout,pool.some(n=>n.role==='page-subtitle'&&plain(n.doc)),doc);
+  expandCaptions(target);
   const take=predicate=>{
     const i=pool.findIndex(predicate);
     if(i>=0) return pool.splice(i,1)[0];
@@ -20,7 +31,7 @@ function switchLayout(s,layout){
         (title(t)&&take(n=>n.type==='text'&&!n.role&&content(n)));
       if(from){
         t.id=from.id;
-      if(from.tinted!=null)t.tinted=from.tinted;
+        if(from.tinted!=null)t.tinted=from.tinted;
         t.doc=from.doc;
         for(const key of ['accentSlot']) if(key in from)t[key]=from[key];
       }
@@ -34,6 +45,7 @@ function switchLayout(s,layout){
     const pending=from?.blocks.slice()||[];
     if(from){
       t.id=from.id;
+      for(const key of ['aiLock','cardKey','tinted','revealStep'])if(from[key]!=null)t[key]=from[key];
       if(from.accent){
         for(const k of ['slot','customColor','visible']) if(k in from.accent)t.accent[k]=from.accent[k];
       }else t.accent.visible=false;
@@ -54,7 +66,9 @@ function switchLayout(s,layout){
     if(!pending.some(content)){
       // Keep custom empty placeholders available without forcing them on a
       // destination layout that has no matching slots.
-      surplus.push({...from,id:uid(),blocks:pending});
+      const extra={...from,id:uid(),blocks:pending};
+      delete extra.cardKey;
+      surplus.push(extra);
       continue;
     }
     // Custom V3 cards may have more blocks than the template. Preserve their
@@ -62,11 +76,11 @@ function switchLayout(s,layout){
     t.blocks=from.blocks;
     const room=t.rect.h-32, gap=Math.min(6,room/(2*t.blocks.length));
     const available=room-gap*(t.blocks.length-1);
-    const total=t.blocks.reduce((h,b)=>h+b.rect.h,0);
+    const total=t.blocks.reduce((h,b)=>h+Math.max(1,b.rect.h),0);
     let y=24;
     t.accent.rect={x:16,y:12,w:32,h:4};t.accent.orientation='h';
     for(const b of t.blocks){
-      const h=available*b.rect.h/total;
+      const h=available*Math.max(1,b.rect.h)/total;
       b.rect={x:16,y,w:t.rect.w-32,h};
       y+=h+gap;
     }

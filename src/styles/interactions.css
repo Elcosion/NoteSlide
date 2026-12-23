@@ -3,7 +3,7 @@
 #viewport.grab,#viewport.grab *{cursor:grab!important}
 #viewport.panning,#viewport.panning *{cursor:grabbing!important}
 #zoomButton{color:var(--muted);font-variant-numeric:tabular-nums;min-width:55px}
-#zoomButton:after{content:" ▾"}
+#zoomButton:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-bottom:3px}
 .viewMenu,#smartMenu{position:fixed;inset:auto;margin:0;padding:6px;min-width:128px;border:var(--panel-edge);background:white;border-radius:var(--island-radius);box-shadow:var(--overlay-shadow)}
 .viewMenu button,#smartMenu>button{display:block;text-align:left;width:100%;height:32px;padding:0 11px}
 #smartMenu{min-width:225px}

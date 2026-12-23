@@ -1,0 +1,74 @@
+#settingsDialog {
+  width:680px;height:480px;max-height:calc(100dvh - 28px);padding:0;
+  grid-template-columns:168px minmax(0,1fr);overflow:hidden;
+  border-radius:var(--panel-radius);background:#f5f5f7eb;backdrop-filter:blur(24px);
+  box-shadow:0 12px 70px #12244336;font-size:13px
+}
+#settingsDialog[open] {display:grid}
+#settingsDialog::backdrop {background:#10162b33}
+.settingsRail {padding:20px 11px;border-right:1px solid #0001;overflow:auto}
+.settingsRail h2 {margin:0 0 22px 11px}
+.settingsRail button {
+  display:flex;width:100%;justify-content:flex-start;gap:9px;
+  padding:8px 10px;margin-bottom:4px;letter-spacing:-.2px
+}
+.settingsRail button svg {stroke-width:1.65;color:#565963}
+.settingsRail button:is([aria-selected=true],:hover[aria-selected=true]) {background:#dceafa;color:#095dbd;font-weight:600}
+.settingsRail button[aria-selected=true] svg {color:inherit}
+#settingsClose {
+  position:absolute;top:18px;right:22px;background:var(--soft);color:#595962;
+  width:26px;height:26px;border-radius:50%;font:19px/1 Arial;z-index:1
+}
+#settingsClose:hover {background:#e8e9ec}
+.settingsContent {display:flex;flex-direction:column;min-height:0;background:white}
+#settingsTitle {margin:0;padding:20px 24px 14px;font-size:17px}
+.settingsContent [role=tabpanel] {overflow:auto;overscroll-behavior:contain;padding:6px 24px 12px;scrollbar-width:thin}
+.settingsContent h3 {font-size:14px;font-weight:600;margin:22px 0 0}
+.settingsContent p {font-size:12px;line-height:1.6;margin:4px 0 10px;color:#64646d;overflow-wrap:anywhere}
+.settingsContent strong {font-size:14px;font-weight:600}
+.settingButtons,.preference,.mdHeading {display:flex;gap:8px;align-items:center}
+.settingButtons {flex-wrap:wrap}
+.preference,.mdHeading {justify-content:space-between}
+.preference {border-bottom:1px solid var(--rule);margin:0 0 13px;padding:0 0 13px}
+#integration .preference {padding-bottom:9px;margin-bottom:9px}
+.preference p {margin-bottom:0}
+.settingsContent button {padding:6px 11px;font-size:12px;font-weight:500}
+.settingsContent button:not(.primary,#autoSave) {background:var(--soft);color:#185eb0}
+.settingsContent button:not(.primary,#autoSave):hover:enabled {background:var(--selected)}
+.settingsContent button:disabled {opacity:.6}
+.settingsContent button[aria-busy=true] {cursor:wait;opacity:.6}
+#autoSave {height:22px;padding:3px;flex:none;width:36px;border-radius:24px;background:#b9bac1;justify-content:flex-start}
+#autoSave::before {content:"";width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 4px #0002}
+#autoSave[aria-checked=true] {background:var(--blue)}
+#autoSave[aria-checked=true]::before {transform:translateX(14px)}
+.settingBadge {background:#f1f1f5;color:#65656d;font-size:11px;font-weight:500;padding:3px 7px;border-radius:var(--pill-radius);margin-left:4px;white-space:nowrap}
+.settingBadge.ready {background:#e8f7ec;color:#0a703b}
+.mdHeading {margin:8px 0 4px}
+#mdExample {
+  user-select:text;margin:0;padding:10px 13px;background:#f6f7f9;color:#363646;
+  font:12px/1.3 Consolas,monospace;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere
+}
+#copyExample {background:none;color:var(--blue);padding:3px 6px}
+#backupPath {user-select:text;font-family:Consolas,monospace}
+#settingsStatus {background:var(--selected);color:#0855a7;font-size:12px;padding:5px 24px;margin-top:auto;overflow-wrap:anywhere;max-height:80px;overflow:auto}
+#settingsStatus:empty {display:none}
+#settingsStatus.failed {background:#fff3ef;color:#a44423}
+#aboutPane {text-align:center}
+#aboutIcon {border-radius:18px;box-shadow:0 5px 16px #0b6adc24}
+#aboutIcon+h3 {margin-top:12px;font-size:20px;letter-spacing:-.5px}
+@media(prefers-reduced-motion:no-preference){
+  #autoSave::before {transition:transform .16s ease}
+  #settingsDialog[open] {transition:opacity .12s ease,transform .12s ease}
+  @starting-style {#settingsDialog[open] {opacity:0;transform:scale(.98)}}
+}
+@media(max-width:680px){
+  #settingsDialog {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .settingsRail {padding:8px 46px 8px 8px;overflow-x:auto}
+  .settingsRail h2,.settingsRail button svg {display:none}
+  .settingsRail [role=tablist] {display:flex}
+  .settingsRail button {width:auto;margin:0;padding:7px;font-size:12px}
+  #settingsClose {top:10px;right:8px}
+  #settingsTitle {padding:12px 14px}
+  .settingsContent [role=tabpanel] {padding-inline:14px}
+  .preference {flex-wrap:wrap}
+}

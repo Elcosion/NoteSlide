@@ -19,7 +19,9 @@ function drawProgress(page,s,doc){
 function updateLayoutPanel(){
   syncSurfaces();
   const s=slide(),fixed=fixedPage(s);
-  $('revealEnabled').checked=!!s.revealEnabled;
+  $('revealEnabled').checked=Reveal.enabled(s);
+  $('inheritReveal').hidden=fixed||s.revealEnabled==null;
+  $('defaultRevealEnabled').checked=!!project.defaultRevealEnabled;
   $('revealEnabled').disabled=fixed;
   $('hideAccents').checked=!!s.hideAccents;
   $('hideAllAccents').checked=!!project.theme.hideAllAccents;

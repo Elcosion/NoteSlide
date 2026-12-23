@@ -12,15 +12,14 @@ function makeBlock(kind,w,h,x=0,y=0){
     bold,color:bold?ink:bodyInk,align:kind==='caption'?'center':'left',
     verticalAlign:'auto'};
 }
-function makePaper(i){
+function makePaper(i,minimal=false){
   const [w,h]=[[276,330],[360,280],[350,256],[510,255],[288,212],[264,280],[270,178],[370,210],[640,80],[280,190],[380,220]][i];
   const n={id:uid(),type:'card',rect:{x:0,y:0,w,h},
     style:{fill:'#FFFFFF',borderColor:'#EBEBED',borderWidthPt:.5,radiusPt:i===8?13:17,shadow:true},
     accent:{visible:i!==9,slot:i%6,orientation:i===8?'v':'h',rect:i===8?{x:110,y:15,w:4,h:50}:{x:18,y:23,w:30,h:4}},blocks:/** @type {Array<ReturnType<typeof makeBlock>>} */ ([])};
   const add=(k,x,y,w,h)=>{const b=makeBlock(k,w,h,x,y);n.blocks.push(b);return b};
   if(i===0||i===5){
-    add('step',58,13,w-76,24).doc=rich('01');
-    add('title',18,43,w-36,28);
+    if(i===0)add('title',18,24,w-36,28);
     if(i===0)add('image',18,79,w-36,h-163);
     add('body',18,i===0?h-74:79,w-36,i===0?58:h-96);
   }else if(i===8){
@@ -28,7 +27,7 @@ function makePaper(i){
     add('label',18,13,86,54);add('body',130,13,w-148,54).verticalAlign='middle';
   }else if(i===9)add('body',18,24,w-36,h-42);
   else{
-    add('title',59,10,w-76,30);
+    if(!minimal||![2,3,10].includes(i))add('title',59,10,w-76,30);
     if(i===1||i===2){
       add('image',16,49,w-32,h-(i===1?100:65));
       if(i===1)add('caption',18,h-44,w-36,30);
@@ -70,7 +69,7 @@ function addBlock(kind){
   else enterText(b,true);
 }
 function paperIcon(i){
-  const n=makePaper(i),r=n.rect;
+  const n=makePaper(i,true),r=n.rect;
   const scale=Math.min(160/r.w,96/r.h),parts=[];
   const rect=(x,y,w,h,fill,rx=2)=>parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" rx="'+rx+'"/>');
   rect(0,0,r.w,r.h,'white',15);
@@ -100,13 +99,16 @@ function paperIcon(i){
 }
 function bindPresets(){
   $('addCard').onclick=()=>{
-    if(!$('cards').childElementCount)libraryNames.forEach((name,i)=>{
-      const b=button($('cards'),'',name,'',()=>{$('library').close();insertNode(makePaper(i))});
+    if(!$('cards').childElementCount)[9,0,1,2,3,4,5,6,7,8,10].forEach(i=>{
+      const name=libraryNames[i];
+      const b=button($('cards'),'',name,'',()=>{$('library').close();insertNode(makePaper(i,true))});
       b.innerHTML=paperIcon(i);element(b,'span','',name);b.dataset.preset=i;
     });
     $('library').showModal();
   };
-  for(const [k,label] of Object.entries({body:'＋ 文本',image:'＋ 图片',table:'＋ 表格',toggle:'切换结论条',copy:'复制',remove:'删除便签'})){
-    button($('quick'),'',label,label,()=>addBlock(k)).dataset.add=k;
+  for(const [k,label] of Object.entries({body:'文本',image:'图片',table:'表格',toggle:'切换结论条',copy:'复制',remove:'删除便签'})){
+    const b=button($('quick'),'',label,label,()=>addBlock(k));
+    b.dataset.add=k;
+    if(['body','image','table'].includes(k))iconText(b,'plus',label);
   }
 }

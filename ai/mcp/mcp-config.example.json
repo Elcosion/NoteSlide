@@ -1,13 +1,10 @@
 {
   "mcpServers": {
     "noteslide": {
-      "command": "node",
+      "command": "D:/CodexProjects/NoteSlide/release/NoteSlide-win32-x64-4.0.0/NoteSlide.exe",
       "args": [
-        "D:/CodexProjects/NoteSlide/ai/mcp/server.mjs"
-      ],
-      "env": {
-        "NOTESLIDE_EXE": "D:/CodexProjects/NoteSlide/release/NoteSlide-win32-x64-3.2.0/NoteSlide.exe"
-      }
+        "--mcp"
+      ]
     }
   }
 }

@@ -1,6 +1,6 @@
 :root {
   --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
-  --blue:#086bdc;--muted:#707078;--ink-ui:#1d1d1f;
+  --panel:#fff;--elevated:#fff;--blue:#086bdc;--muted:#707078;--ink-ui:#1d1d1f;
   --rule:#e5e5ea;--soft:#f5f5f7;--hover:#efeff4;--selected:#eaf3ff;
   --side:248px;--inspector:292px;
   --panel-radius:18px;--island-radius:16px;--item-radius:14px;--button-radius:10px;--pill-radius:999px;
@@ -10,4 +10,11 @@
   --edge:8px;--tabs:38px;--island:40px;
   --z-edge:200;--drawer-ease:180ms cubic-bezier(.2,.8,.2,1);
   color:var(--ink-ui);font:14px/1.55 var(--font-ui)
+}
+@media screen {
+  html[data-ui-theme=dark] {
+    color-scheme:dark;--ink-ui:#f1f2f6;--muted:#b0b3bf;--blue:#75baff;--soft:#16171b;--panel:#242529;--elevated:#36383f;
+    --hover:#393b43;--selected:#223f61;--rule:#41434b;--panel-edge:1px solid #ffffff10;
+    --float-shadow:0 2px 8px #0003;--overlay-shadow:0 10px 40px #0006;
+  }
 }

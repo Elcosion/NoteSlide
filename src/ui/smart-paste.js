@@ -6,7 +6,7 @@ function paperFromPaste(data){
   const title=block('title');
   if(kind==='images'){
     const asset=data.asset;
-    block('image').imageAssetId=asset.id;
+    FigureModel.apply(block('image'),asset,data.source,data.trim);
     title.doc=rich(asset.filename.replace(/\.[^.]+$/,'').slice(0,38));
   }else if(kind==='table'){
     title.doc=rich('实验数据');
@@ -19,17 +19,12 @@ function paperFromPaste(data){
     title.doc=rich('公式推导');
     block('body').doc={blocks:[{runs:[{type:'math',displayMode:true,latex:data.latex}]},{runs:[]}],align:'center'};
   }else{
-    if(kind==='text')block('step').doc=rich('说明');
-    title.doc=rich(data.title||(kind==='list'?'要点':'说明'));
+    if(!title&&data.title)paper.blocks.unshift({...makeBlock('title',220,28),doc:rich(data.title)});
+    if(title)title.doc=rich(data.title||(kind==='list'?'要点':'说明'));
     block('body').doc={blocks:data.lines.map(t=>rich(t).blocks[0])};
     if(kind==='list')block('body').doc.listType=data.ordered?'number':'bullet';
   }
   return paper;
-}
-async function imageAsset(file){
-  const src=sanitizeSvgSource(await asDataURL(file)),img=new Image();
-  img.src=src;await img.decode();
-  return {id:uid(),filename:file.name,src,mimeType:file.type,width:img.naturalWidth,height:img.naturalHeight};
 }
 async function smartPaste(data){
   const page=slide(),before=selected,context=owner,field=editing;
@@ -48,19 +43,20 @@ async function smartPaste(data){
     if(parsed.kind==='empty'||field&&parsed.kind!=='svg'&&parsed.kind!=='images')return;
     const images=parsed.kind==='svg'?[new File([requireValue(parsed.value)],'clipboard.svg',{type:'image/svg+xml'})]:incoming.files||[];
     if(images.length){
-      if(before?.type==='image')return await replaceImage(before,images[0],'已粘贴替换图片');
+      if(['image','free-image'].includes(before?.type))return await replaceImage(before,images[0],'已粘贴替换图片');
       if(field){
         if(!context||context.type!=='card'||isLocked(context))return message('请先选中可编辑便签再插入图片。');
         return await replaceImage(context.blocks.find(b=>b.type==='image'),images[0],'图片已粘贴');
       }
     }
     if(fixedPage(page))return message('请在内容页粘贴便签。');
-    const assets=await Promise.all(images.map(imageAsset));
+    const decoded=await Promise.all(images.map(file=>FigureLinks.decode(file)));
+    const assets=decoded.map(x=>x.asset);
     if(page!==slide()||selected!==before||editing!==field)return;
     // Stage the whole batch, including all layout constraints, before history is updated.
     const copy=structuredClone(page);
     let last;
-    const inputs=assets.length?assets.map(asset=>({kind:'images',asset})):[parsed];
+    const inputs=assets.length?decoded.map(x=>({kind:'images',...x})):[parsed];
     for(const input of inputs){
       const paper=paperFromPaste(input);
       paper.accent.slot=Object.keys(copy.cards).length%6;

@@ -2,7 +2,7 @@
 let annotating;
 function projectAnnotations(area,block,draft){drawOverlay(area,block,draft,annotating,drawAnnotation)}
 function refreshAnnotations(page){
-  for(const area of page.querySelectorAll('.slot'))if(byCard(area)?.annotations?.length)projectAnnotations(area,byCard(area));
+  for(const area of page.querySelectorAll('.slot'))if(byCard(area)?.annotations?.length||byCard(area)?.magnifiers?.length)projectAnnotations(area,byCard(area));
 }
 function annotationState(){
   const s=annotating;
@@ -45,6 +45,7 @@ function syncAnnotationTools(){
     b.hidden=s.tool==='label';
   }
   for(const b of bar.querySelectorAll('[data-ink]'))b.setAttribute('aria-pressed',String(s.color===b.dataset.ink));
+  Magnifiers.sync(s);
   const r=s.area.getBoundingClientRect();
   const top=Math.min(r.top,$('stage').getBoundingClientRect().top)-bar.offsetHeight-8;
   bar.style.top=clamp(top<4?r.bottom+8:top,4,innerHeight-bar.offsetHeight-4)+'px';
@@ -81,6 +82,7 @@ function changeAnnotation(props,key=''){
   if(!key)syncAnnotationTools();
 }
 function deleteAnnotation(){
+  if(annotating?.tool==='lens')return Magnifiers.remove();
   if(!annotationState())return;
   const s=annotating;
   record('','编辑标注');
@@ -92,6 +94,8 @@ function drawAnnotation(e){
   if(e.button||!annotating||dragging)return;
   e.preventDefault();e.stopPropagation();
   const s=annotating,svg=e.currentTarget,card=s.card;
+  if(s.tool!=='lens'&&e.target.closest('[data-lens]'))s.tool='lens';
+  if(s.tool==='lens')return Magnifiers.drag(e);
   s.area.focus({preventScroll:true});
   const asset=project.assets[card.imageAssetId],crop=cropBox(asset,card.imageCrop);
   const r=svg.getBoundingClientRect();
@@ -155,6 +159,7 @@ function bindAnnotations(){
       if(tool==='label')$('annoLabel').select();
     }).dataset.tool=tool;
   }
+  Magnifiers.bind(bar);
   const text=element(bar,'input');
   text.id='annoLabel';text.type='text';text.maxLength=80;text.placeholder='标签文字';
   text.oninput=()=>{if(annotationState()?.type==='label')changeAnnotation({text:text.value},'label-'+annotating.id)};

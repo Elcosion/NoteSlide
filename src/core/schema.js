@@ -21,7 +21,7 @@ const coverPage = s => (s.sourceTemplate??s.layout)==='cover-minimal';
 // History, archive and import traverse the same nodes, including material
 // temporarily unused by the current template.
 const allElements=s=>[...s.elements,...(s.stash||[]),...(s.hiddenHeader||[]),s.stashedFooterCard].filter(Boolean);
-const allCards=s=>s.elements?allElements(s).flatMap(n=>n.type==='card'?[n,...n.blocks]:[n]):[...s.cards,s.footerNote].filter(Boolean);
+const allCards=s=>s.elements?[...allElements(s).flatMap(n=>n.type==='card'?[n,...n.blocks]:[n]),...(s.freeElements||[]).map(n=>n.type==='free-table'?n.table:n)]:[...s.cards,s.footerNote].filter(Boolean);
 const visibleCards=s=>coverPage(s)?[]:s.cards.slice(0,s.layoutConfig?.visibleCount??s.layoutConfig?.columnWeights?.length??s.cards.length);
 function equalize(s,n){
   const cfg=s.layoutConfig??={};
@@ -46,7 +46,10 @@ const masters={
     inkMuted:'#8E8E93',dividerColor:'#38383A',tableHeaderBg:'#252528'},
   'swiss-paper':{title:'学术纸感',canvasBg:'#FAF9F6',cardBg:'#FFFFFF',cardBorderColor:'#D8D6D0',
     cardBorderWidthPt:.75,cardRadiusPt:6,cardShadow:false,inkPrimary:'#161618',inkSecondary:'#3A3A3C',
-    inkMuted:'#6E6E73',dividerColor:'#D8D6D0',tableHeaderBg:'#F2F0EA'}
+    inkMuted:'#6E6E73',dividerColor:'#D8D6D0',tableHeaderBg:'#F2F0EA'},
+  'pure-white':{title:'Pure White',canvasBg:'#FFFFFF',cardBg:'transparent',cardBorderColor:'transparent',
+    cardBorderWidthPt:0,cardRadiusPt:0,cardShadow:false,inkPrimary:'#161618',inkSecondary:'#37373A',
+    inkMuted:'#66666D',dividerColor:'#E3E4E7',tableHeaderBg:'#F6F6F7'}
 };
 function surfacePreset(presetId='apple-light'){
   if(!Object.hasOwn(masters,presetId))throw Error('未知风格母版');

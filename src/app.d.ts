@@ -1,4 +1,5 @@
 // Browser globals provided by the two offline distributions.
+declare const PptxGenJS:any;
 declare const sample: {assets:Record<string,{filename:string,src:string}>, slides:any[], schemaVersion:number};
 declare const fflate: {
   strToU8(text:string):Uint8Array;
@@ -24,7 +25,6 @@ interface ControlMap {
   annoColor: HTMLInputElement;
   annoDelete:HTMLButtonElement;
   annotate:HTMLButtonElement;
-  moveTab:HTMLButtonElement;
 }
 interface ControlMap {historyToast:HTMLElement & {timeout:ReturnType<typeof setTimeout>};overviewDelete:HTMLButtonElement;progressSettings:HTMLElement & {signature?:string}}
 interface Element {

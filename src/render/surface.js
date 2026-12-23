@@ -17,6 +17,10 @@ function paperSurface(el,card,s,theme){
   const color=surfaceAccent(theme,a?.customColor||theme.palette[a?.slot??0]);
   el.style.setProperty('--accent',color);
   el.style.setProperty('--ns-accent',Bento.accentShown(s,a,theme)?color:surfaceAccent(theme,theme.palette[0]));
+  if(t?.presetId==='pure-white'){
+    Object.assign(el.style,{backgroundColor:'transparent',borderRadius:'0',boxShadow:'none'});
+    return color;
+  }
   const banner=card.variant==='banner';
   const st=card.style,base=t?.cardBg??st.fill,border=t?.cardBorderColor??st.borderColor;
   const radius=t?banner?({'apple-light':13,'dark-keynote':12,'swiss-paper':4})[t.presetId]:t.cardRadiusPt:st.radiusPt;

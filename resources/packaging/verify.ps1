@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 # Node may inherit PowerShell 7 modules. Load the local Windows PowerShell 5.1 cmdlets.
 $env:PSModulePath="$PSHOME\Modules"
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$folder=Join-Path $project 'output\v3.2\package'
+$folder=Join-Path $project 'output\v4.0\package'
 $root=Join-Path $folder "test-$Id"
 $reg="HKCU:\Software\NoteSlide.InstallTest.$Id"
 $manifest=Get-Content -Encoding UTF8 -LiteralPath "$folder\isolated.json" -Raw|ConvertFrom-Json
@@ -27,7 +27,7 @@ function Assert-Blocked([string]$File,[string]$Options) {
   Assert-Setup ($proc.ExitCode -ne 0) "Expected $File to detect lock"
 }
 function Test-Links {
-  Assert-Setup ((Get-Item -LiteralPath $appKey).GetValue('DisplayVersion') -eq '3.2.0') 'Unexpected app version'
+  Assert-Setup ((Get-Item -LiteralPath $appKey).GetValue('DisplayVersion') -eq '4.0.0') 'Unexpected app version'
   $shell=New-Object -ComObject WScript.Shell
   foreach($file in $shortcuts){
     Assert-Setup (Test-Path -LiteralPath $file) "No shortcut at $file"
@@ -45,7 +45,7 @@ function Test-Links {
 }
 Assert-Setup (!(Test-Path -LiteralPath $root) -and !(Test-Path -LiteralPath $reg)) 'Isolation failed'
 Assert-Setup ($manifest.file -eq $source -and $manifest.hash -eq (Get-FileHash -LiteralPath $source).Hash) 'Test executable mismatch'
-foreach($path in @($project,"$project\output","$project\output\v3.2",$folder)){
+foreach($path in @($project,"$project\output","$project\output\v3.6",$folder)){
   Assert-Setup (!((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe path'
 }
 Add-Type -Path (Join-Path $PSScriptRoot 'Wizard.cs') -ReferencedAssemblies System.Drawing

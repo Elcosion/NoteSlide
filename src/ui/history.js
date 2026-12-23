@@ -87,7 +87,7 @@ function bindCommands(){
       e.preventDefault();
       return step(e.shiftKey||key==='y');
     }
-    if(key==='escape'&&editing){e.preventDefault();const card=owner;editing.blur();clearEditing();select(card);return}
+    if(key==='escape'&&editing){e.preventDefault();const card=owner||(Free.node(selected)?selected:null);editing.blur();clearEditing();select(card);return}
     if(key==='=' && e.altKey && editing){e.preventDefault();return openMath()}
     if(eventElement(e).isContentEditable || /INPUT|SELECT|TEXTAREA/.test(eventElement(e).tagName)) return;
     if(!preview && canvasKeys(e,key,mod))return;

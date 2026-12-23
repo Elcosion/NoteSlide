@@ -29,15 +29,30 @@ function createArchive(currentProject,flush){
     check(total<limit,'工程图片超过 256 MiB，请拆分文稿。');
     return {doc:result,files};
   }
+  // Remember only the latest serialized shape of each live slide. Undo,
+  // merge and asset deduplication can change a page without a UI dirty event.
+  const cachedPages=new WeakMap();
   function parts(source,kind='deck',defer=false){
     check(kind==='deck'||kind==='template','未知的文件类型');
     if(!source||source===currentProject())flush();
     const {doc,files}=state(source,defer);
-    const meta={formatVersion:1,kind,appVersion:'3.2.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
+    const meta={formatVersion:1,kind,appVersion:'4.0.0',schemaVersion:4,slideCount:doc.slides.length,savedAt:new Date().toISOString()};
     files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
     validate(doc);
-    for(const s of doc.slides)Bento.compact(s);
-    files['project.json']=fflate.strToU8(JSON.stringify(doc));
+    if(defer){
+      const {slides,...header}=doc;
+      const fragments=slides.map((s,i)=>{
+        const ref=source.slides[i],signature=JSON.stringify(s);
+        const cached=cachedPages.get(ref);
+        if(cached?.signature===signature)return cached.json;
+        const json=JSON.stringify(Bento.compact(s));
+        cachedPages.set(ref,{signature,json});return json;
+      });
+      files['project.json']=fflate.strToU8(JSON.stringify(header).slice(0,-1)+',"slides":['+fragments.join(',')+']}');
+    }else{
+      for(const s of doc.slides)Bento.compact(s);
+      files['project.json']=fflate.strToU8(JSON.stringify(doc));
+    }
     check(Object.keys(files).length<=entries,'工程包最多支持 4094 张不同图片');
     check(Object.values(files).reduce((s,f)=>s+(typeof f==='string'?Math.ceil(f.length*.75):f.length),0)+Object.keys(files).length*400+22<=limit,'工程包超过 256 MiB');
     return files;
@@ -97,6 +112,9 @@ function createArchive(currentProject,flush){
   }
   function validImage(c){
     check(!c.imageAssetId||idOK(c.imageAssetId));
+    if(c.plotBox)check(PlotBox.valid(c.plotBox),'绘图区无效');
+    if(c.magnifiers)check(Inset.valid(c.magnifiers),'无效的放大镜数据');
+    if(c.imageSource)check(FigureModel.valid(c.imageSource),'图片来源记录无效');
     if(c.annotations)check(validAnnotations(c.annotations),'图片标注数据无效');
     if(c.imageCrop){
       const {left,right,top,bottom}=c.imageCrop;
@@ -104,7 +122,7 @@ function createArchive(currentProject,flush){
         left+right<=.900000001&&top+bottom<=.900000001,'裁切区域无效');
     }
     const t=c.imageTransform;
-    if(t) check([t.zoom,t.offsetX,t.offsetY].every(Number.isFinite)&&t.zoom>=.7&&t.zoom<=1.6);
+    if(t) check([t.zoom,t.offsetX,t.offsetY].every(Number.isFinite)&&t.zoom>=(c.plotBox ? .05 : .7)&&t.zoom<=1.6);
   }
   function validAccent(c){
     check(Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&(!c.customColor||hex(c.customColor)));
@@ -141,12 +159,13 @@ function createArchive(currentProject,flush){
     const ids=new Set();
     function unique(id){check(idOK(id)&&!ids.has(id));ids.add(id)}
     check([2,3,4].includes(doc.schemaVersion)&&typeof doc.meta.title==='string'&&typeof doc.meta.meetingAndDate==='string');
+    check(doc.defaultRevealEnabled==null||typeof doc.defaultRevealEnabled==='boolean');
     check(doc.transition==null||['none','fade','push'].includes(doc.transition));
     if(doc.theme.surface){
       const t=doc.theme.surface;
       for(const [key,value] of Object.entries(surfacePreset(t.presetId))){
         if(key==='presetId')check(t[key]===value);
-        else if(typeof value==='string')check(hex(t[key]));
+        else if(typeof value==='string')check(hex(t[key])||(t.presetId==='pure-white'&&['cardBg','cardBorderColor'].includes(key)&&t[key]==='transparent'));
         else if(typeof value==='number')check(Number.isFinite(t[key])&&t[key]>=0&&t[key]<=100);
         else check(typeof t[key]==='boolean');
       }
@@ -173,6 +192,26 @@ function createArchive(currentProject,flush){
     check(typeof f.text==='string'&&['number','number-total'].includes(f.pageNumberFormat)&&
       [f.showFooterText,f.showPageNumber,f.hideOnCover].every(x=>typeof x==='boolean'));
     for(const s of doc.slides){
+      if(s.freeElements!=null){
+        check(Array.isArray(s.freeElements));
+        for(const n of s.freeElements){
+          check(n&&Number.isFinite(n.zIndex)&&(n.locked==null||typeof n.locked==='boolean'));
+          unique(n.id);validBox(n.rect);
+          if(n.type==='free-image'){
+            validImage(n);
+            for(const flag of [n.border,n.shadow])check(flag==null||typeof flag==='boolean');
+            check(n.radiusPt==null||Number.isFinite(n.radiusPt)&&n.radiusPt>=0);
+          }else if(n.type==='free-table'){
+            check(n.table?.type==='table');validateNode(n.table,false,unique);
+          }else{
+            check(n.type==='free-text'&&Number.isFinite(n.defaultFontSizePt)&&n.defaultFontSizePt>0&&n.defaultFontSizePt<=1000);
+            check(n.verticalAlign==null||['top','middle','bottom','auto'].includes(n.verticalAlign));
+            check(n.paddingPt==null||Number.isFinite(n.paddingPt)&&n.paddingPt>=0);
+            check(n.backgroundColor==null||n.backgroundColor==='transparent'||hex(n.backgroundColor));
+            validText(n.doc);
+          }
+        }
+      }
       if(s.citation!=null)validText(s.citation);
       check(s.revealEnabled===undefined||typeof s.revealEnabled==='boolean');
       check(s.hideAccents===undefined||typeof s.hideAccents==='boolean');
@@ -227,5 +266,58 @@ function createArchive(currentProject,flush){
     check(meta.kind===undefined||meta.kind==='deck'||meta.kind==='template','未知的文件类型');
     return restore(doc,files,meta.kind);
   }
-  return {pack,open,state,restore,validate,parts};
+  // Keep untouched v4 data exactly as authored. Loading a deck for layout may
+  // materialize defaults, deduplicate assets or recompute synchronized weights.
+  async function patch(raw,doc,edit){
+    if(raw[0]!==80)return pack(doc);
+    const files=unzip(raw);
+    const get=key=>JSON.parse(new TextDecoder().decode(files[key]));
+    const source=get('project.json'),meta=get('manifest.json');
+    if(source.schemaVersion!==4)return pack(doc);
+    const at=edit.index-1;
+    if(edit.action==='atomic'){
+      const old=new Map(edit.before.slides.map((s,i)=>[s.id,{slide:s,raw:source.slides[i]}]));
+      source.slides=doc.slides.map(s=>{
+        const match=old.get(s.id);
+        return match&&JSON.stringify(s)===JSON.stringify(match.slide)?match.raw:Bento.compact(structuredClone(s));
+      });
+      for(const k of ['theme','typography'])if(JSON.stringify(doc[k])!==JSON.stringify(edit.before[k]))source[k]=doc[k];
+    }else if(edit.action==='notes')source.slides[at].notes=edit.notes;
+    else if(edit.action==='append'){
+      for(const slide of doc.slides.slice(source.slides.length))source.slides.push(Bento.compact(structuredClone(slide)));
+    }else if(edit.action==='upsert')source.slides[at]=Bento.compact(structuredClone(doc.slides[at]));
+    else if(edit.action==='image'){
+      const block=aiCards(doc.slides[at])[edit.cardIndex-1].blocks.find(b=>b.type==='image');
+      let found=false;
+      function replace(n){
+        if(!n||typeof n!=='object')return;
+        if(n.id===block.id&&n.type==='image'){
+          for(const k of ['imageAssetId','imageCrop','imageTransform','annotations','imageSource','magnifiers'])n[k]=block[k];
+          found=true;return;
+        }
+        for(const child of Object.values(n))replace(child);
+      }
+      replace(source.slides[at]);
+      check(found,'找不到原图框，补丁未写入');
+    }else throw Error('不支持的补丁');
+    const used=new Set(doc.slides.flatMap(allCards).map(b=>b.imageAssetId));
+    used.add(doc.logo?.assetId);
+    for(const id of used){
+      if(!id||source.assets[id])continue;
+      const asset=doc.assets[id],src='assets/'+id+'.'+types[asset.mimeType];
+      source.assets[id]={...asset,src};
+      files[src]=bytes(storage.source(asset));
+    }
+    for(const id of Object.keys(source.assets))if(!used.has(id))delete source.assets[id];
+    const keep=new Set(Object.keys(source.assets).map(id=>source.assets[id].src));
+    for(const name of Object.keys(files))if(name.startsWith('assets/')&&!keep.has(name))delete files[name];
+    Object.assign(meta,{slideCount:source.slides.length,appVersion:'4.0.0',savedAt:new Date().toISOString()});
+    files['manifest.json']=fflate.strToU8(JSON.stringify(meta));
+    files['project.json']=fflate.strToU8(JSON.stringify(source));
+    const updated=fflate.zipSync(files,{level:0});
+    const reopened=await open(updated);
+    for(const id of used)if(id)check(reopened.doc.assets[id],'图片未能回读，补丁未写入');
+    return updated;
+  }
+  return {unzip,pack,patch,open,state,restore,validate,parts};
 }

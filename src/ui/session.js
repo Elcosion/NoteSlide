@@ -6,6 +6,7 @@ const host=(()=>{
   let active,busy=false,timer,firstEdit=0,bar,webPage,writing=true;
   const tabs=[];
   const saver=fileScheduler(api,{tabs,remember,title,statusOf:(t,text)=>{if(active===t)status(text)}});
+  const review=reviewChanges(api,{tabs,active:()=>active,remember,saver,run,mark});
   const idle=()=>!busy&&!isPresenting()&&!dragging&&!pending.size&&!printing&&!document.querySelector('dialog[open]');
   const name=t=>t.filename||t.project.meta.title||'无标题演示';
   const status=text=>$('local').textContent=text;
@@ -34,6 +35,7 @@ const host=(()=>{
     redraw(t.selection);
     syncHistory();
     status('本地离线');
+    review.sync();
   }
   function activate(t){
     if(t===active||!tabs.includes(t))return;
@@ -77,7 +79,7 @@ const host=(()=>{
   }
   function recent(list){
     $('recent').replaceChildren();
-    if(list?.length) element($('recent'),'small','','最近打开');
+    if(!list?.length)element($('recent'),'small','','暂无最近打开的工程');
     list?.forEach(file=>button($('recent'),'',file,file.split(/[\\/]/).pop(),()=>{hide();open(file)}));
   }
   async function add(t,accept=false){
@@ -87,6 +89,7 @@ const host=(()=>{
       activate(t);
       if(api){
         Object.assign(t,await api.register(accept));
+        savedVersion(t);
         title();
       }
     }catch(e){
@@ -119,14 +122,18 @@ const host=(()=>{
     if(busy||pending.size){message('正在处理文件，请稍后再试。');return false}
     busy=true;
     const main=requireValue($('ribbon').closest('main'));
-    main.inert=true;
+    main.inert=$('fileMenu').disabled=true;
     try{return await fn()}
     catch(e){message('操作失败，请检查文件或保存位置。'+e.message.slice(0,80));return false}
-    finally{busy=false;main.inert=false}
+    finally{busy=false;main.inert=$('fileMenu').disabled=false}
   }
   async function persist(as=false){
     const t=active;
     await saver.settle(t);
+    if(t.external&&!as){
+      t.external.hidden=false;review.sync();
+      message('请先审阅外部修改或将当前文稿另存。');return false;
+    }
     await hydrate();
     const version=t.rev,data=archive.pack();
     if(api){
@@ -135,6 +142,7 @@ const host=(()=>{
       t.filename=result.name;
       t.filePath=result.filePath;
       if(version!==t.rev){title();saver.changed(t);return false}
+      remember();savedVersion(t);review.sync();
       saver.cancel(t);
     }else{
       downloadBlob(new Blob([data],{type:'application/zip'}),name(t).replace(/\.(noteslide|json)$/i,'')+'.noteslide');
@@ -178,7 +186,7 @@ const host=(()=>{
   }
   async function blank(){
     const doc={schemaVersion:4,meta:{title:'无标题演示',meetingAndDate:'',updatedAt:new Date().toISOString()},
-      theme:{surface:surfacePreset(),presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
+      theme:{hideAllAccents:true,surface:surfacePreset(),presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
       footer:{text:'',showFooterText:true,showPageNumber:true,pageNumberFormat:'number',hideOnCover:true},assets:{},slides:[createSlide('blank')]};
     try{
       const defaults=await styleStore();
@@ -292,6 +300,7 @@ const host=(()=>{
       return run(()=>receive(data));
     }
     if(!idle())return setTimeout(()=>event(type,data),90);
+    if(type==='outside')return review.onDisk(data);
     if(type==='open')return open('cli');
     if(type==='focus')return act('activate',tabs.find(t=>t.tabId===data));
     if(type==='join')return run(async()=>{
@@ -307,13 +316,19 @@ const host=(()=>{
       await add(session(doc,name(active).replace(/\.noteslide$/i,'')+' · 恢复版.noteslide',true));
       mark(true);
     });
-    $('masters').onclick=()=>{hide();$('official').showModal()};
     masterOptions($('masterGrid'),id=>{
-      $('official').close();
+      hide();
       run(()=>add(session(officialProject(id))));
     });
+    $('bodyPDF').onclick=()=>{hide();printSlides(false)};
+    $('menuSave').onclick=()=>{hide();save()};
     $('styleSave').onclick=()=>setDefault(false);
     $('styleReset').onclick=()=>setDefault(true);
+    bindMarkdown(api,hide);
+    PublicCopy.bind(api,hide);
+    MaterialLibrary.bind(api);
+    bindPptxImport(hide,doc=>add(session(doc,'未命名 - 导入演示',true)));
+    bindPowerPoint(api,hide,doc=>add(session(doc,'未命名 - 提取的模板')));
     $('handout').onclick=()=>{hide();printSlides(true,true)};
     await saver.setup();
     $('save').onclick=()=>save();

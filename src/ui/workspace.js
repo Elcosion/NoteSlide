@@ -13,16 +13,17 @@ function caption(parent,s,index,doc=project){
   const head=element(parent,'div','thumbHead');
   element(head,'b','',String(index+1).padStart(2,'0'));
   element(head,'strong','',slideTitle(s));
+  if(s.aiLock?.locked)lockBadge(head);
   parent.title=slideTitle(s);
   if(parent.classList.contains('thumb')){
     const tools=element(head,'div','thumbTools');
-    for(const [label,text,id] of [['上移','↑','upPage'],['下移','↓','downPage'],['创建副本','＋','copyPage'],['删除','×','removePage'],['复制整页','⧉','transferPage']]){
+    for(const [label,text,id] of [['上移','upArrow','upPage'],['下移','downArrow','downPage'],['创建副本','plus','copyPage'],['删除','close','removePage'],['复制整页','copy','transferPage']]){
       const action=button(tools,'',label,text,e=>{
         e.stopPropagation();
         if(index!==current) go(index);
         $(id).click();
       });
-      action.tabIndex=-1;
+      iconText(action,text);action.tabIndex=-1;
     }
   }
   numberThumb(parent,s,index,doc);

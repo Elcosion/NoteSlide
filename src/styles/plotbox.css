@@ -1,0 +1,13 @@
+#plotEditor{width:min(800px,94vw);padding:22px;max-height:95vh;overflow:auto}
+#plotEditor h2{margin:0 0 6px;font-size:19px}
+#plotEditor p{margin:0 0 16px}
+.plotPreview{position:relative;margin:auto;user-select:none;background:white}
+.plotPreview img{display:block;width:100%;height:100%}
+.plotFrame{position:absolute;border:2px dashed #f42d35;cursor:move;touch-action:none;box-shadow:inset 0 0 0 1px #fff9}
+.plotFrame i{position:absolute;transform:translate(-50%,-50%);width:11px;height:11px;background:white;border:2px solid #ed282c;border-radius:50%}
+.plotFrame i:before{content:"";position:absolute;inset:-5px}
+.plotNumbers{font-variant-numeric:tabular-nums;text-align:center;margin-top:15px;font-size:13px}
+#plotEditor .dialogActions{margin-top:16px}
+#plotEditor .dialogActions button:first-child{margin-right:auto}
+#images .plotTools{display:grid;grid-template-columns:1fr 1.35fr;gap:5px}
+#images .plotTools button{padding-inline:3px;white-space:nowrap;font-size:12px}
