@@ -3,8 +3,13 @@ const past=[],future=[];
 let group='',lastEdit=0;
 function snapshot(action){
   const {assets,...data}=project;
-  const fieldIndex=editing?[...pages[current].querySelectorAll('[contenteditable=true]')].indexOf(editing):-1;
-  return {data:structuredClone(data),assets:{...assets},current,selectedId:selected?.id,
+  const draft=Insert43.transient();
+  if(draft){
+    data.slides=project.slides.slice();
+    data.slides[current]={...slide(),freeElements:slide().freeElements.filter(n=>n!==draft)};
+  }
+  const fieldIndex=editing&&!draft?[...pages[current].querySelectorAll('[contenteditable=true]')].indexOf(editing):-1;
+  return {data:structuredClone(data),assets:{...assets},current,selectedId:draft?undefined:selected?.id,
     fieldIndex,pair:[...rangeAt],action};
 }
 function syncHistory(){
@@ -29,8 +34,9 @@ function record(key='',action=historyLabel(key)){
 }
 function sweep(){
   const cards=project.slides.flatMap(allCards);
-  const live=new Set(cards.map(c=>c.imageAssetId));
+  const live=new Set(cards.flatMap(c=>[c.imageAssetId,c.compareAssetId]));
   if(project.logo?.assetId)live.add(project.logo.assetId);
+  if(project.identity?.secondaryAssetId)live.add(project.identity.secondaryAssetId);
   for(const id in project.assets) if(!live.has(id)) delete project.assets[id];
 }
 function step(redo=false){
@@ -62,6 +68,7 @@ function duplicatePage(){
   },'复制页面');
 }
 function movePage(from,to){
+  if(VariantUI.move(from,to))return;
   if(from===to || !project.slides[from] || !project.slides[to]) return;
   mutate(()=>{
     project.slides.splice(to,0,project.slides.splice(from,1)[0]);
@@ -71,7 +78,9 @@ function movePage(from,to){
 function bindCommands(){
   $('undo').onclick=()=>step();
   $('redo').onclick=()=>step(true);
-  $('newPage').onclick=()=>showLayouts(false);
+  $('newPage').onclick=()=>PaperControls.recent();
+  $('newPageMenu').onclick=()=>showLayouts(false);
+  PaperControls.bind();
   $('layout').onclick=()=>showLayouts(true);
   $('copyPage').onclick=duplicatePage;
   $('removePage').onclick=deletePages;
@@ -91,7 +100,7 @@ function bindCommands(){
     if(key==='=' && e.altKey && editing){e.preventDefault();return openMath()}
     if(eventElement(e).isContentEditable || /INPUT|SELECT|TEXTAREA/.test(eventElement(e).tagName)) return;
     if(!preview && canvasKeys(e,key,mod))return;
-    if(key==='arrowleft') go(current-1);
-    if(key==='arrowright') go(current+1);
+    if(key==='arrowleft') goRelative(-1);
+    if(key==='arrowright') goRelative(1);
   });
 }

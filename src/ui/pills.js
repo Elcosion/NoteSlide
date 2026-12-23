@@ -28,23 +28,12 @@ function trackSheet(e,move,finish){
     cancelAnimationFrame(frame);
     if(active)flush();
     dragging=false;deck.classList.remove('moving');
-    if(active)finish(ev.type==='pointerup'&&sheet===pages[current],sheet===pages[current]);
+    if(active)finish(ev.type==='pointerup'&&!MaterialLibrary.dropping(ev)&&sheet===pages[current],sheet===pages[current]);
   }
   deck.addEventListener('pointermove',ev=>{if(ev.pointerId===id)update(ev)},opts);
   for(const type of ['pointerup','lostpointercapture','pointercancel'])deck.addEventListener(type,end,opts);
   window.addEventListener('blur',end,opts);
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape')end(ev)},opts);
-}
-function gesture(e,previewPan){
-  const t=byCard(e.target).imageTransform,old={...t};
-  let next;
-  trackSheet(e,(dx,dy)=>{
-    previewPan(dx,dy);
-    next={...t};Object.assign(t,old);
-  },(commit,same)=>{
-    if(commit&&next){record('','移动图片');Object.assign(t,next)}
-    if(same)paint(current);
-  });
 }
 function movePill(el,g){
   el.style.left=g.x+'pt';el.style.top=g.y+'pt';
@@ -67,14 +56,25 @@ function projectPills(page,candidate,positions,gap,byId,pills){
     const grips=card.querySelectorAll('.blockGrip');
     c.blocks.forEach((b,j)=>{
       const block=lookup(b);
-      applyRect(block,b.rect);positionHandle(grips[j],b.rect);
+      applyRect(block,b.rect);
+      block.hidden=grips[j].hidden=!!b.detachedId||!b.rect.h||!b.rect.w;
+      if(b.type==='table')projectRows(block.firstElementChild,b);
+      positionHandle(grips[j],b.rect);
       if(b.imageCrop&&block.querySelector('.cropView')){
-        const r=cropBox(project.assets[b.imageAssetId],b.imageCrop);
+        const r=cropBox(page.doc.assets[b.imageAssetId],b.imageCrop);
         const [x,y,w,h]=fitRect(block,r.width,r.height);
         applyRect(block.querySelector('.cropView'),{x,y,w,h});
       }
       if(b.annotations?.length||b.magnifiers?.length)projectAnnotations(block,b);
+      if(b.compareAssetId)FigureSuite.fit(block,b);
+      if(page===pages[current]&&b.id===selected?.id&&b.imageAssetId)FigureTools.info(b,project.assets[b.imageAssetId]);
     });
+  }
+  for(const n of candidate.freeElements||[]){
+    if(n.placement?.mode!=='anchored')continue;
+    const el=lookup(n.table||n);
+    if(el)applyRect(el,n.rect);
+    if(page===pages[current]&&n.id===selected?.id&&n.imageAssetId)FigureTools.info(n,project.assets[n.imageAssetId]);
   }
   positions.forEach((g,j)=>pills[j]&&movePill(pills[j],g));
 }
@@ -82,6 +82,12 @@ function drawPills(page,gaps){
   const s=page.doc.slides[+page.dataset.index];
   Reveal.badges(s);
   for(const c of Object.values(s.cards)){
+    const grip=element(nodeEl(c),'div','cardGrab editOnly');
+    grip.title='拖动整张便签，靠近边缘停靠或拖到中心互换';
+    grip.onpointerdown=e=>{
+      if(e.button||preview||cropping||annotating||c.layoutLocked)return;
+      select(c);beginDock(e,c,null);
+    };
     if(!c.syncGroupId)continue;
     const link=button(nodeEl(c),'','取消此便签同步','',()=>{
       if(preview||cropping)return;
@@ -108,7 +114,7 @@ function drawPills(page,gaps){
       const now=performance.now();
       if(now-(el.lastTap??-Infinity)<400){
         e.preventDefault();e.stopPropagation();
-        record('',gap.inner?'恢复自动排版':gap.header?'复位页眉高度':'均分便签');Seams.adjust(s,Seams.capture(s,i,page.doc.theme),null,e.altKey);
+        record('',gap.inner?'恢复自动排版':gap.header?'复位页眉高度':'均分便签');Seams.adjust(s,Seams.capture(s,i,page.doc.theme),null,e.altKey);HumanEdits.seams(s,gap);
         Bento.enableFonts(s);paint(current);
         if(gap.inner){AutoFit.flush(page);message('已恢复自动排版')}
         return;
@@ -124,11 +130,18 @@ function drawPills(page,gaps){
         el.classList.add('held');
         delta=gap.direction==='row'?dx:dy;
         alt=last.altKey;
+        if(!alt&&!gap.header&&!gap.banner){
+          const span=gap.pair;
+          for(const fraction of [1/3,.5,2/3]){
+            const target=span*(fraction-gap.ratio);
+            if(Math.abs(delta-target)<5)delta=target+(delta-target)*.12;
+          }
+        }
         const result=Seams.adjust(candidate,model,delta,alt);
         const {positions,active}=result;
         projectPills(page,candidate,positions,gap,byId,pills);
         if(result.guide){
-          const vertical=gap.direction==='row',r=Bento.bounds(candidate);
+          const vertical=gap.direction==='row',r=Bento.bounds(candidate,page.doc.theme);
           guide??=element(page,'div','seamGuide editOnly');
           guide.hidden=false;
           guide.style[vertical?'height':'width']=(vertical?r.h:r.w)+'pt';
@@ -144,7 +157,7 @@ function drawPills(page,gaps){
         if(commit){
           const dimension=gap.direction==='row'?'宽度':'高度';
           record('',gap.header?'调整页眉高度':gap.banner?'调整结论标签宽度':'调整'+(gap.inner?'内容块':'便签')+dimension);
-          Seams.adjust(s,Seams.capture(s,i,page.doc.theme),delta,alt);
+          Seams.adjust(s,Seams.capture(s,i,page.doc.theme),delta,alt);HumanEdits.seams(s,gap);
           Bento.enableFonts(s);
           if(alt&&gap.inner&&s.cards[gap.cardId].syncGroupId)message('仅锁定当前便签的比例，双击拖条可恢复整组同步');
         }
@@ -154,7 +167,7 @@ function drawPills(page,gaps){
   }
 }
 function beginDock(e,c,block){
-  const s=slide(),sheet=pages[current],bounds=Bento.bounds(s);
+  const s=slide(),sheet=pages[current],bounds=Bento.bounds(s,project.theme);
   let highlight,target,edge;
   function contains(r,x,y,margin=0){
     return x>=r.x-margin&&x<=r.x+r.w+margin&&y>=r.y-margin&&y<=r.y+r.h+margin;
@@ -191,7 +204,7 @@ function beginDock(e,c,block){
       if(edge==='right'||edge==='bottom')r[col?'x':'y']+=r[size]*(target?1:3);
     }
     highlight.hidden=false;
-    highlight.textContent=({left:'左侧',right:'右侧',top:'上方',bottom:'下方',center:'互换'})[edge];
+    highlight.textContent=({left:'插入左侧',right:'插入右侧',top:'插入上方',bottom:'插入下方',center:'交换'})[edge];
     applyRect(highlight,r);
   },commit=>{
     highlight?.remove();
@@ -202,7 +215,7 @@ function beginDock(e,c,block){
       const to=(block?card.blocks:cards).find(n=>n.id===target?.id);
       return block?Bento.reorder(card,card.blocks.find(n=>n.id===block.id),to,edge):Bento.dock(node,card,to||null,edge);
     }
-    if(apply(draft)===false)return message('此处空间不足，或为固定标题区。');
-    record('',block?'重排内容块':'重排便签');apply(s);paint(current);select(block||c);
+    if(apply(draft)===false)return message('此处空间不足，请调整相邻块的比例。');
+    record('',block?'重排内容块':'重排便签');apply(s);HumanEdits.mark(block||c,'position');paint(current);select(block||c);
   });
 }

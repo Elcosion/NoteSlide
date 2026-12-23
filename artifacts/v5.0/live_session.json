@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "loopback": true,
+  "unauthenticated": 403,
+  "foreignOrigin": 403,
+  "rotated": true,
+  "exitCleanup": true,
+  "external": 0,
+  "errors": [],
+  "unsaved": true,
+  "selection": true,
+  "taskDelivery": true,
+  "incremental": true,
+  "conflict": true,
+  "rejected": true,
+  "partial": true,
+  "full": true,
+  "undo": true,
+  "unitChecks": [
+    {
+      "label": "5 mM → 5 µM (default)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    },
+    {
+      "label": "4 kWh → 4 MWh (default)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    },
+    {
+      "label": "7 zorbunit → 7 quuxunit (default)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    },
+    {
+      "label": "5 mM → 5 µM (lockData)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    },
+    {
+      "label": "4 kWh → 4 MWh (lockData)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    },
+    {
+      "label": "7 zorbunit → 7 quuxunit (lockData)",
+      "code": "DATA_INTEGRITY_VIOLATION",
+      "operationIndex": 2
+    }
+  ],
+  "styleChecks": [
+    {
+      "preserved": [
+        {
+          "type": "text",
+          "bold": true,
+          "color": "#C81111"
+        }
+      ]
+    },
+    {
+      "skipped": "manual_style_unmappable",
+      "explicitOverride": [
+        {
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

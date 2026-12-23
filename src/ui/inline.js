@@ -38,6 +38,19 @@ function compactRuns(items,doc,at=rangeAt[0]){
   }
   return blocks;
 }
+const equationState=new WeakMap();
+function refreshEquations(source,skip){
+  const old=equationState.get(source);
+  const next=EquationNumbers.index(VariantOrder.slides(source));
+  equationState.set(source,next);
+  if(source!==project||!old||old.signature===next.signature)return;
+  for(const page of pages){
+    if(page===skip||page.deferred||page.doc!==source)continue;
+    const fields=page.querySelectorAll('.field:has(.eqNumber,.eqRef)');
+    for(const field of fields)if(field.binding)drawField(field);
+    if(fields.length)changed(page);
+  }
+}
 function drawField(el){
   const {size,color,bold,align}=el.binding;
   const doc=docOf(el);
@@ -58,7 +71,7 @@ function drawField(el){
       if(block.italic)p.style.fontStyle='italic';
       if(block.underline)p.style.textDecoration='underline';
     }
-    for(const r of block.runs){
+    for(const r of DataBinding.segments(EquationNumbers.segments(block.runs),source.dataBindings)){
       if(r.type==='math'){
         const atom=element(p,'span','math');
         colorRun(atom,r.color);
@@ -67,6 +80,12 @@ function drawField(el){
         atom.dataset.display=String(!!r.displayMode);
         atom.title='点击编辑公式';
         renderMath(atom,r.latex,r.displayMode);
+        if(r.numbered&&r.displayMode){
+          atom.dataset.numbered='true';
+          if(r.label)atom.dataset.label=r.label;
+          const number=equationState.get(source)?.byRun.get(r);
+          element(atom,'span','eqNumber','('+(number??'?')+')');
+        }
       }else{
         let span=element(p,'span','run');
         if(r.fontPreset)Typography.render(span,r.fontPreset,source);
@@ -75,7 +94,17 @@ function drawField(el){
         if(r.underline) span.style.textDecoration='underline';
         colorRun(span,r.color||(r.accent?'accent':null));
         if(r.sup||r.sub) span=element(span,r.sup?'sup':'sub');
-        span.textContent=r.text;
+        if(r.bindingKey){
+          span.classList.add('boundValue');
+          span.contentEditable='false';
+          span.dataset.reference=r.text;
+          span.textContent=source.dataBindings[r.bindingKey].formattedValue;
+        }else if(r.ref){
+          span.classList.add('eqRef');
+          span.contentEditable='false';
+          span.title=span.dataset.reference=r.text;
+          span.textContent='('+(equationState.get(source)?.labels.get(r.ref)??'?')+')';
+        }else span.textContent=r.text;
       }
     }
     if(!p.hasChildNodes()) p.append(document.createElement('br'));
@@ -102,6 +131,10 @@ function inspectField(root){
     if(node.matches('.math')){
       const atom={type:'math',latex:node.dataset.latex,displayMode:node.dataset.display==='true'};
       if(node.dataset.color) atom.color=node.dataset.color;
+      if(node.dataset.numbered){
+        atom.numbered=true;
+        if(node.dataset.label)atom.label=node.dataset.label;
+      }
       items.push(atom);
       offsets.set(node,start);
       return;
@@ -117,6 +150,11 @@ function inspectField(root){
       if(node.matches('sub')) next.sub=true;
       if(node.dataset.color) next.color=node.dataset.color;
       if(node.dataset.fontPreset) next.fontPreset=node.dataset.fontPreset;
+    }
+    if(node.dataset.reference){
+      for(const text of node.dataset.reference.split(''))items.push({type:'text',text,...next});
+      offsets.set(node,start);
+      return;
     }
     if(node.classList.contains('para')) positions[start]=[node,0];
     const indices=[start];
@@ -156,7 +194,11 @@ function restore(pair){
 }
 function storeField(el,doc){
   const {model,key}=el.binding;
+  const hasNumbers=d=>d?.blocks?.some(b=>b.runs.some(r=>r.numbered));
+  const reindex=hasNumbers(model[key])||hasNumbers(doc);
   model[key]=doc;
+  if(model.type==='free-text')Insert43.onText(el,model);
+  if(reindex)refreshEquations(project,null);
   if(key==='citation')$('citation').value=plain(doc);
   else AutoFit.touch(slide(),byCard(el));
   if(model.role==='cover-eyebrow'){
@@ -186,7 +228,10 @@ function readField(el,type){
   }
   const updated={...d,blocks:compactRuns(items,d,at)};
   storeField(el,updated);
-  if(reset){drawField(el);restore(rangeAt)}
+  const closed=items[rangeAt[0]-1]?.text==='}'?plain(updated):'';
+  if(reset||/\\ref\{[^{}]+\}/.test(closed)||project.dataBindings&&closed.includes('}}')){
+    drawField(el);restore(rangeAt);
+  }
   if(tail&&type==='insertCompositionText'&&tail.doc===d)tail.doc=updated;
   else delete el.closedBold;
   if(type==='insertText'&&el===editing&&rangeAt[0]===rangeAt[1])markdownShortcut(items,rangeAt[0]);
@@ -241,6 +286,7 @@ function applyDoc(doc,pair=rangeAt,name='设置文字格式'){
   if(!editing?.isConnected) return;
   const el=editing;
   record('',name);
+  if(name==='设置文字格式')HumanEdits.mark(byCard(el),'style');
   storeField(el,doc);
   drawField(el);
   changed(pages[current]);

@@ -24,7 +24,7 @@ function cleanSheet(index){
 }
 
 const Present=(()=>{
-  let root,show,remoteApi,timer,hotTimer,frame,hintTimer;
+  let root,show,remoteApi,timer,hotTimer,frame,hintTimer,idleTimer,lens,endPrompt,axisReadout;
   const dual=()=>show?.dual;
   const audience=()=>!!remoteApi;
   const display=()=>show?.speaker;
@@ -82,6 +82,7 @@ const Present=(()=>{
     }
   }
   function render(){
+    endPrompt.hidden=true;
     const stage=$('showCurrent'),outgoing=stage.firstElementChild;
     const delta=show.index-Number(stage.dataset.index);
     stage.replaceChildren(cleanSheet(show.index));
@@ -132,6 +133,7 @@ const Present=(()=>{
     if(leaving)tween.onfinish=()=>media.remove();
   }
   function renderZoom(){
+    axisReadout.hidden=true;
     const old=$('zoomSheet');
     if(!show.zoom&&old.firstChild)animateZoom(old.firstChild,zoomSlot(old.dataset.node),true);
     const panel=$('zoomSheet');
@@ -169,12 +171,17 @@ const Present=(()=>{
     show.zoom=id;show.magnification=1;
     renderZoom();sync();
   }
+  function idlePointer(){
+    root.classList.remove('idlePointer');
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{if(show&&!show.press&&!QA.active())root.classList.add('idlePointer')},2000);
+  }
   function tool(name,xy){
-    show.tool=name;
+    show.tool=name;idlePointer();
     if(xy)show.point=xy;
     cancelPress();
     cancelAnimationFrame(frame);
-    hint({pointer:'普通指针',laser:'激光笔',spot:'聚光灯 · 滚轮调节光圈',pen:'临时红笔 · 按 E 清除'}[name]);
+    hint({pointer:'普通指针',laser:'激光笔',spot:'聚光灯 · 滚轮调节光圈',pen:'临时红笔 · 按 E 清除',lens:'放大镜 · 按住查看，滚轮调整倍率'}[name]);
     sync();
   }
   function dot(xy){
@@ -202,7 +209,8 @@ const Present=(()=>{
     root.dataset.blank=blank;
     $('blankView').hidden=!blank||display();
     $('presentBlank').textContent=blank==='black'?'观众黑屏':blank?'观众白屏':'';
-    dot(!blank&&tool==='laser'&&point);
+    dot(!blank&&!show.lens&&tool==='laser'&&point);
+    for(const id of ['showLens','presentLens'])$(id).setAttribute('aria-pressed',String(tool==='lens'));
     QA.spot(root,show,currentBounds());
     for(const id of ['showSpot','presentSpot'])$(id).setAttribute('aria-pressed',String(tool==='spot'));
     $('previousJump').hidden=!show.history.length;
@@ -282,15 +290,16 @@ const Present=(()=>{
     const next=neighbour(delta);
     if(next!=null)return slideTo(next,delta<0);
     if(delta<0)return;
-    const total=show.backup.length;
-    hint(show.backup.includes(show.index)?'备用页已结束':'正文已结束（共 '+total+' 张备用页）',2200);
+    endPrompt.hidden=false;
+    $('endBackup').hidden=!show.backup.length||show.backup.includes(show.index);
+    $('endTitle').textContent=show.backup.includes(show.index)?'备用页已结束':'正文已结束';
   }
   async function stop(){
     if(!show)return;
     if(audience())return remoteApi.audience('input',{key:'Escape'});
     const index=show.index;
     QA.close();cancelPress();
-    show=null;
+    show=null;clearTimeout(idleTimer);endPrompt.hidden=true;
     $('showInk').replaceChildren();
     $('zoomSheet').replaceChildren();
     clearTimeout(hintTimer);$('presentHint').textContent='';
@@ -313,12 +322,19 @@ const Present=(()=>{
   }
   function command(input){
     if(!show)return;
+    if(input.key||input.zoomDelta||input.lens)axisReadout.hidden=true;
     if(audience())return remoteApi.audience('input',input);
+    if(input.compare){FigureSuite.projectSplit(input.compare);if(dual())host.screen('state',input);return}
     if(input.ready){
       sync();
       host.screen('state',{ink:[...show.ink]});return;
     }
     if(QA.active())return;
+    if('lens' in input){
+      projectLens(input.lens);
+      if(dual())host.screen('state',{lens:input.lens});
+      return;
+    }
     if(input.stroke)return paintInk(input.stroke);
     if(input.spotDelta!=null){show.radius=clamp(show.radius-input.spotDelta*.08,40,180);sync();return}
     if(input.zoomDelta&&show.zoom){
@@ -335,7 +351,13 @@ const Present=(()=>{
       if(dual())host.screen('state',{point:show.point});
       return;
     }
+    const hadLens=!!show.lens;
     cancelPress();
+    if(hadLens&&key==='escape')return;
+    if(!endPrompt.hidden){
+      endPrompt.hidden=true;
+      if(key==='escape')return;
+    }
     if(key==='undoink'||key==='redoink'){
       if(show.inkHistory.step(show.index,show.ink,key==='redoink')){
         layoutOverlays();
@@ -343,7 +365,7 @@ const Present=(()=>{
       }
       return;
     }
-    if(key==='q')return QA.search(root,show,i=>{show.blank='';jump(i)});
+    if(key==='q'||key==='g')return QA.search(root,show,i=>{show.blank='';jump(i)},key==='g');
     if(show.blank){show.blank='';sync();return}
     if(key==='backspace')return restoreJump();
     if(/^\d$/.test(key)){
@@ -362,8 +384,9 @@ const Present=(()=>{
     if(['arrowright','arrowdown',' ','pagedown'].includes(key))return advance(1);
     if(['arrowleft','arrowup','pageup'].includes(key))return advance(-1);
     if(key==='home')return jump(show.body[0]??0);
-    if(key==='end')return jump(show.body.at(-1)??pages.length-1);
+    if(key==='end')return jump(show.body.at(-1)??show.backup.at(-1));
     if(key==='l')return tool(show.tool==='spot'?'pointer':'spot',input.point);
+    if(key==='lens')return tool(show.tool==='lens'?'pointer':'lens',input.point);
     if(key==='cycle')return tool(show.tool==='laser'?'pointer':'laser',input.point);
     if(key==='p')return tool(show.tool==='pen'?'pointer':'pen');
     if(key==='e')return paintInk({erase:true});
@@ -396,8 +419,10 @@ const Present=(()=>{
   }
   function point(e){
     if(!show||QA.active())return;
-    if(!audience()&&!display()&&!show.zoom&&!show.blank){
-      if((e.clientX<Math.max(480,$('showCapsule').offsetWidth+42)&&e.clientY>innerHeight-100)||eventElement(e).closest('#showCapsule')){
+    idlePointer();
+    FigureTools.hover(e,show,axisReadout);
+    if(!audience()&&!display()&&!show.zoom&&!show.blank&&!show.press){
+      if(e.clientY>innerHeight-86||eventElement(e).closest('#showCapsule')){
         root.classList.add('hot');
         clearTimeout(hotTimer);
         hotTimer=setTimeout(()=>root.classList.remove('hot'),2500);
@@ -406,7 +431,7 @@ const Present=(()=>{
     if(show.blank)return;
     if(show.press?.id===e.pointerId){
       samplePress(e);
-      if(show.press?.drawing)return;
+      if(show.press?.mode!=='pending')return;
     }
     if(!eventElement(e).closest('#showCurrent,#zoomSheet'))return;
     const xy=show.lastPointer=location(e);
@@ -414,18 +439,55 @@ const Present=(()=>{
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>command({point:xy}));
   }
-  const holdMs=200,travelPx=10;
+  // Clone only once per hold. The original bitmap and vector layers are
+  // sampled at display resolution, with no lossy screenshot or canvas copy.
+  function projectLens(value){
+    show.lens=value;
+    lens.hidden=!value;
+    if(!value){
+      lens.replaceChildren();
+      if(show.tool==='laser'&&!show.blank&&!show.lens)dot(show.point);
+      return;
+    }
+    dot(null);
+    const source=show.zoom?$('zoomSheet'):requireValue($('showCurrent').firstElementChild);
+    if(!(source instanceof HTMLElement))return;
+    if(!lens.firstChild){
+      const layer=/** @type {HTMLElement} */(source.cloneNode(true));
+      layer.inert=true;layer.removeAttribute('id');
+      layer.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+      if(show.zoom)layer.className='lensZoom';
+      lens.append(layer);
+    }
+    const r=currentBounds(),base=root.getBoundingClientRect();
+    const [u,v]=value.xy,mag=value.mag;
+    const x=ShowGesture.place(r.x-base.x+r.width*u,base.width),y=ShowGesture.place(r.y-base.y+r.height*v,base.height);
+    lens.style.left=x+'px';lens.style.top=y+'px';lens.dataset.mag=String(mag);
+    const w=source.offsetWidth,h=source.offsetHeight;
+    Object.assign(lens.firstChild.style,{width:w+'px',height:h+'px',position:'absolute',
+      transformOrigin:'0 0',left:(110-r.width*mag*u)+'px',top:(110-r.height*mag*v)+'px',
+      transform:'scale('+r.width*mag/w+','+r.height*mag/h+')'});
+  }
+  function moveLens(press){
+    if(show?.press!==press||press.mode==='pen')return;
+    press.mode='magnifier';
+    clearTimeout(press.timer);
+    root.classList.remove('hot');
+    command({lens:{xy:location(press.last),mag:press.mag}});
+  }
   function cancelPress(){
     if(!show?.press)return;
     clearTimeout(show.press.timer);
     clearTimeout(show.press.snapTimer);
+    if(show.press.mode==='magnifier')command({lens:null});
     show.press=null;
+    idlePointer();
     root.classList.remove('drawing');
   }
   function beginStroke(){
     const press=show?.press;
-    if(!press||press.drawing)return;
-    press.drawing=true;
+    if(!press||press.mode!=='pending')return;
+    clearTimeout(press.timer);press.mode='pen';
     root.classList.add('drawing');
     command({stroke:{begin:true,points:press.buffer,threshold:1.5*960/currentBounds().width}});
     if(press.last)armSnap(press,press.last);
@@ -437,7 +499,7 @@ const Present=(()=>{
     press.snapped=false;
     clearTimeout(press.snapTimer);
     press.snapTimer=setTimeout(()=>{
-      if(show?.press!==press||!press.drawing)return;
+      if(show?.press!==press||press.mode!=='pen')return;
       press.snapped=true;
       command({stroke:{points:[],snap:true}});
     },350);
@@ -447,42 +509,41 @@ const Present=(()=>{
     const press=show.press,r=currentBounds();
     const coalesced=e.getCoalescedEvents?.();
     const events=coalesced?.length?coalesced:[e];
-    for(const v of events){
-      const dx=v.clientX-press.x,dy=v.clientY-press.y;
-      if(dx*dx+dy*dy>=travelPx*travelPx)press.moved=true;
-    }
     press.last={clientX:e.clientX,clientY:e.clientY};
+    if(press.mode==='magnifier')return moveLens(press);
     const points=events.map(v=>[...location(v,r),v.timeStamp]);
-    if(press.drawing){
+    if(press.mode==='pen'){
       for(const v of events)armSnap(press,v);
       if(!press.snapped)command({stroke:{points}});
       return;
     }
     press.buffer.push(...points);
-    if(press.moved&&(press.held||e.timeStamp-press.start>=holdMs))beginStroke();
+    for(const v of events){
+      const mode=ShowGesture.next(press.mode,v.timeStamp-press.start,Math.hypot(v.clientX-press.x,v.clientY-press.y));
+      if(mode==='pen')return beginStroke();
+      if(mode==='magnifier'&&['pointer','laser'].includes(show.tool))return moveLens(press);
+    }
   }
   function penDown(e){
     if(!show||e.button!==0||!e.isPrimary)return;
     show.tap=false;
+    axisReadout.hidden=true;
     if(show.blank)return;
     cancelPress();
     // Capture on the original target to preserve the browser's double-click
     // count and image hit test while the pointer leaves a small figure.
     e.target.setPointerCapture(e.pointerId);
-    show.press={id:e.pointerId,x:e.clientX,y:e.clientY,start:e.timeStamp,buffer:[[...location(e),e.timeStamp]]};
+    show.press={mode:'pending',last:{clientX:e.clientX,clientY:e.clientY},mag:2.5,id:e.pointerId,x:e.clientX,y:e.clientY,start:e.timeStamp,buffer:[[...location(e),e.timeStamp]]};
     if(show.tool==='pen')return beginStroke();
-    show.press.timer=setTimeout(()=>{
-      const press=show?.press;
-      if(!press)return;
-      press.held=true;
-      if(press.moved)beginStroke();
-    },holdMs);
+    const press=show.press;
+    if(show.tool==='lens')return moveLens(press);
+    if(['laser','pointer'].includes(show.tool))press.timer=setTimeout(()=>moveLens(press),ShowGesture.hold);
   }
   function penUp(e){
     if(!show?.press||show.press.id!==e.pointerId)return;
     samplePress(e);
     const press=show.press;
-    show.tap=!press.drawing&&!press.moved&&e.timeStamp-press.start<holdMs;
+    show.tap=press.mode==='pending'&&e.timeStamp-press.start<ShowGesture.hold;
     cancelPress();
   }
   function click(e){
@@ -529,6 +590,7 @@ const Present=(()=>{
     $('showNotes').style.fontSize=show.font+'px';
   }
   function construct(){
+    FigureSuite.onPresent=value=>command({compare:value});
     if(root)return;
     root=element(document.body,'div');
     root.id='presentation';
@@ -540,12 +602,18 @@ const Present=(()=>{
       '<button id="swapScreen">互换主副屏</button><button id="audienceMode">观众视图</button><button id="endShow">结束放映</button></div>'+
       '<div class="showStage" id="showCurrent"></div><div id="nextPanel"><div id="showNextTitle"></div><div class="showStage" id="showNext"></div></div>'+
       '<div class="notesPanel"><div>演讲者备注<button id="notesSmaller">A−</button><button id="notesLarger">A＋</button></div><div id="showNotes"></div></div>'+
-      '<div class="speakerBottom"><button id="presentBack" aria-label="上一页"></button><b id="presentCount"></b><button id="presentForward" aria-label="下一页"></button><span id="presentJump"></span><button id="answerSearch">答疑 Q</button><button id="previousJump" title="返回刚才页 Backspace">返回刚才页</button><button id="presentSpot">聚光灯 L</button><button id="presentLaser">激光笔</button><button id="presentPen">红笔 P</button><button id="blackout">黑屏 B</button><button id="whiteout">白屏 W</button></div>'+
+      '<div class="speakerBottom"><button id="presentBack" aria-label="上一页"></button><b id="presentCount"></b><button id="presentForward" aria-label="下一页"></button><span id="presentJump"></span><button id="answerSearch">答疑 Q</button><button id="previousJump" title="返回刚才页 Backspace">返回刚才页</button><button id="presentSpot">聚光灯 L</button><button id="presentLaser">激光笔</button><button id="presentPen">红笔 P</button><button id="presentLens">放大镜</button><button id="presentGrid">总览 G</button><button id="blackout">黑屏 B</button><button id="whiteout">白屏 W</button></div>'+
       '<div id="spotMask" hidden></div><div id="showZoom" hidden><div id="zoomSheet"></div></div><svg id="showInk" preserveAspectRatio="none"></svg><div id="presentHint"></div><i id="laser" hidden></i><div id="blankView" hidden></div>'+
-      '<div id="showCapsule"><b id="showCount"></b><span id="showJump"></span><button id="showQA">答疑 Q</button><button id="showSpot">聚光灯 L</button><button id="showLaser">激光笔</button><button id="showPen">红笔</button><button id="speakerMode">演讲者视图</button><button id="quitShow">退出</button></div>'+
+      '<div id="showCapsule"><b id="showCount"></b><span id="showJump"></span><button id="showQA">答疑 Q</button><button id="showSpot">聚光灯 L</button><button id="showLaser">激光笔</button><button id="showPen">红笔</button><button id="showLens">放大镜</button><button id="showGrid">总览 G</button><button id="speakerMode">演讲者视图</button><button id="quitShow">退出</button></div>'+
       '<div id="showDigits"></div>';
+    lens=element(root,'div','stageLens');lens.hidden=true;
+    endPrompt=element(root,'div','showEnd');endPrompt.hidden=true;
+    element(endPrompt,'strong').id='endTitle';
+    button(endPrompt,'endBackup','查看备用页','查看备用页',()=>jump(show.backup[0]));
+    button(endPrompt,'','结束放映','结束放映',stop);
+    button(endPrompt,'','留在本页','留在本页',()=>{endPrompt.hidden=true});
     iconText($('presentBack'),'back');iconText($('presentForward'),'right');
-    for(const [id,key] of Object.entries({presentBack:'ArrowLeft',presentForward:'ArrowRight',presentLaser:'cycle',showLaser:'cycle',answerSearch:'q',showQA:'q',previousJump:'Backspace',showSpot:'l',presentSpot:'l',showPen:'p',presentPen:'p',blackout:'b',whiteout:'w'}))
+    for(const [id,key] of Object.entries({showLens:'lens',presentLens:'lens',showGrid:'g',presentGrid:'g',presentBack:'ArrowLeft',presentForward:'ArrowRight',presentLaser:'cycle',showLaser:'cycle',answerSearch:'q',showQA:'q',previousJump:'Backspace',showSpot:'l',presentSpot:'l',showPen:'p',presentPen:'p',blackout:'b',whiteout:'w'}))
       $(id).onclick=()=>command({key});
     $('showCurrent').onclick=$('showZoom').onclick=$('blankView').onclick=click;
     for(const el of [$('showCurrent'),$('showZoom')]){
@@ -558,8 +626,12 @@ const Present=(()=>{
     root.addEventListener('wheel',e=>{
       if(!show||QA.active()||eventElement(e).closest('.notesPanel,.jumpList,input'))return;
       e.preventDefault();
-      if(show.press||show.blank)return;
       const delta=wheelPixels(e);
+      if(show.press?.mode==='magnifier'){
+        show.press.mag=ShowGesture.scale(show.press.mag,delta);
+        return moveLens(show.press);
+      }
+      if(show.press||show.blank)return;
       if(show.tool==='spot')return command({spotDelta:delta});
       if(show.zoom)return command({zoomDelta:delta});
       const dir=step(delta);
@@ -581,11 +653,15 @@ const Present=(()=>{
     $('notesSmaller').onclick=()=>resizeNotes(-2);
     $('notesLarger').onclick=()=>resizeNotes(2);
     $('swapScreen').onclick=()=>host.screen('swap');
+    axisReadout=element(root,'div','axisReadout');
+    axisReadout.hidden=true;
+    root.addEventListener('pointerleave',()=>axisReadout.hidden=true);
     root.onpointermove=point;
     const observer=new ResizeObserver(()=>{
       if(!show)return;
       fitSheet($('showCurrent'));fitSheet($('showNext'));
       sizeZoom();layoutOverlays();
+      if(show.lens)projectLens(show.lens);
     });
     observer.observe($('showCurrent'));
     observer.observe($('showNext'));
@@ -593,12 +669,12 @@ const Present=(()=>{
   function setup(mode,index){
     construct();
     const body=[],backup=[];
-    project.slides.forEach((s,i)=>(s.isBackup?backup:body).push(i));
+    for(const i of VariantOrder.indices(project))(project.slides[i].isBackup?backup:body).push(i);
     show={index,step:0,history:[],radius:90,body,backup,returnPage:project.slides[index].isBackup?body.at(-1):index,
       digits:'',point:[.5,.5],tool:'pointer',zoom:null,ink:new Map(),inkHistory:createInkHistory(),blank:'',font:24,
       dual:mode==='dual',speaker:['presenter','dual'].includes(mode)};
     jumpMenus();
-    root.hidden=false;
+    root.hidden=false;idlePointer();
     root.classList.toggle('speaker',display());
     root.classList.toggle('audienceOnly',audience());
     $('audienceMode').hidden=dual();
@@ -620,8 +696,9 @@ const Present=(()=>{
     for(const p of document.querySelectorAll(':popover-open'))p.hidePopover();
     activeElement().blur();
     clearEditing();
-    if(!textFits())return;
-    const index=mode==='first'?project.slides.findIndex(s=>!s.isBackup):current;
+    const order=VariantOrder.indices(project);
+    if(!textFits(order.map(i=>pages[i])))return;
+    const index=mode==='first'?(order.find(i=>!project.slides[i].isBackup)??-1):current;
     if(index<0)return message('全部是备用页，请从当前页放映。');
     setup(mode,index);
     if(!host.desktop){
@@ -656,6 +733,8 @@ const Present=(()=>{
       setup('audience',index);
       api.onEvent((type,data)=>{
         if(type!=='state')return;
+        if('lens' in data)return projectLens(data.lens);
+        if(data.compare)return FigureSuite.projectSplit(data.compare);
         if(data.stroke)return paintInk(data.stroke);
         if(data.ink){show.ink=new Map(data.ink);layoutOverlays();return}
         if(!('index' in data)){

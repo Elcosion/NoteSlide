@@ -2,14 +2,52 @@
 const PublicCopy=(()=>{
   const bytes=a=>Uint8Array.fromBase64(storage.source(a).split(',')[1]);
   const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/svg+xml':'svg'};
-  const labels={notes:'清除演讲者备注',backups:'移除备用页',crops:'物理裁除图框外的原图像素',paths:'移除本地路径与图片链接',metadata:'剥离图片 EXIF 与元数据',orphans:'清理未引用图片',author:'清除作者与自定义文档信息',hidden:'清除版式中暂存的隐藏内容'};
+  const defaults={...Privacy.defaults,identity:true};
+  const labels={identity:'移除机构标识、徽章与水印',notes:'清除演讲者备注',backups:'移除备用页',crops:'物理裁除图框外的原图像素',paths:'移除本地路径与图片链接',metadata:'剥离图片 EXIF 与元数据',orphans:'清理未引用图片',author:'清除作者与自定义文档信息',hidden:'清除版式中暂存的隐藏内容'};
+  // Parse the already restricted vector vocabulary in a detached XML tree.
+  // Keyframes may be transparent for one frame. Only static hidden layers
+  // and the rules which hide them are removed, never a transient fade.
+  function publicSvg(raw){
+    const xml=new DOMParser().parseFromString(sanitizeSvg(raw),'image/svg+xml');
+    const root=xml.documentElement;
+    if(root.localName!=='svg'||xml.querySelector('parsererror'))throw Error('无法安全解析公开 SVG。');
+    const invisible=(key,value)=>{
+      if(!value)return false;
+      const v=value.trim().toLowerCase();
+      return key==='display'?v==='none':key==='visibility'?['hidden','collapse'].includes(v):
+        v!==''&&Number(v.replace(/%$/,''))<=0;
+    };
+    const props=['display','visibility','opacity'];
+    const hides=style=>props.some(k=>invisible(k,style.getPropertyValue(k)));
+    const remove=new Set(xml.querySelectorAll('metadata,title,desc'));
+    for(const el of xml.querySelectorAll('*')){
+      if(props.some(k=>invisible(k,el.getAttribute(k)))||hides(/** @type {SVGElement} */(el).style))remove.add(el);
+    }
+    function clean(rules){
+      for(let i=rules.cssRules.length-1;i>=0;i--){
+        const rule=rules.cssRules[i];
+        if(rule instanceof CSSKeyframesRule)continue;
+        if(rule instanceof CSSStyleRule&&hides(rule.style)){
+          for(const el of xml.querySelectorAll(rule.selectorText))remove.add(el);
+          rules.deleteRule(i);
+        }else if(rule.cssRules)clean(rule);
+      }
+    }
+    for(const style of xml.querySelectorAll('style')){
+      const sheet=new CSSStyleSheet();
+      sheet.replaceSync(style.textContent||'');
+      clean(sheet);
+      style.textContent=Array.from(sheet.cssRules,r=>r.cssText).join('\n');
+    }
+    if(remove.has(root))throw Error('图片整幅不可见，请先检查 SVG 图层。');
+    for(const el of remove)el.remove();
+    return new XMLSerializer().serializeToString(xml);
+  }
   async function encode(asset,box,options,id){
     let src=storage.source(asset),mimeType=asset.mimeType,width=asset.width,height=asset.height;
     if(!box&&mimeType==='image/svg+xml'){
-      if(options.metadata){
-        const body=new TextDecoder().decode(bytes(asset)).replace(/<(title|desc|metadata)\b[^>]*>[\s\S]*?<\/\1\s*>|<(?:title|desc|metadata)\b[^>]*\/>|<!--[\s\S]*?-->/gi,'');
-        src='data:image/svg+xml;base64,'+new TextEncoder().encode(body).toBase64();
-      }
+      const body=publicSvg(new TextDecoder().decode(bytes(asset)));
+      src='data:image/svg+xml;base64,'+new TextEncoder().encode(body).toBase64();
     }else if(box||options.metadata){
       const img=new Image();img.src=frozenGraphic(src);await img.decode();
       const canvas=document.createElement('canvas'),r=box||cropBox(asset);
@@ -55,10 +93,11 @@ const PublicCopy=(()=>{
     }
     for(const b of Privacy.refs(copy))b.imageAssetId=await use(b.imageAssetId,b);
     if(copy.logo?.assetId)copy.logo.assetId=await use(copy.logo.assetId);
+    if(copy.identity?.secondaryAssetId)copy.identity.secondaryAssetId=await use(copy.identity.secondaryAssetId);
     if(!options.orphans)for(const old of Object.keys(inputs)){
       // Even if orphans are retained, never restore the source of a removed
       // backup page or a cropped image as an unreferenced file.
-      if(!referenced.has(old)&&old!==doc.logo?.assetId&&!Privacy.refs(doc).some(n=>n.imageAssetId===old))preserve.push(await encode(inputs[old],null,options,uid()));
+      if(!referenced.has(old)&&old!==doc.logo?.assetId&&old!==doc.identity?.secondaryAssetId&&!Privacy.refs(doc).some(n=>n.imageAssetId===old))preserve.push(await encode(inputs[old],null,options,uid()));
     }
     copy.assets=outputs;
     const payload=packageCopy(copy,preserve);
@@ -76,17 +115,17 @@ const PublicCopy=(()=>{
       const files=archive.unzip(raw);
       const source=JSON.parse(new TextDecoder().decode(files['project.json']));
       const media=Object.keys(files).filter(k=>k.startsWith('assets/')&&files[k].length);
-      const live=new Set(Privacy.refs(doc).map(n=>source.assets[n.imageAssetId]?.src));live.add(source.assets[doc.logo?.assetId]?.src);
+      const live=new Set(Privacy.refs(doc).map(n=>source.assets[n.imageAssetId]?.src));live.add(source.assets[doc.logo?.assetId]?.src);live.add(source.assets[doc.identity?.secondaryAssetId]?.src);
       before.orphans=media.filter(k=>!live.has(k)).length;
       before.metadata=media.filter(k=>Privacy.metadata(files[k])).length;
     }
-    const {payload,audit}=await sanitize(doc,Privacy.defaults,before);
+    const {payload,audit}=await sanitize(doc,defaults,before);
     return {encoded:payload.toBase64(),audit};
   }
   function bind(api,hide){
-    $('sanitize').onclick=()=>{hide();host.run(async()=>{
+    $('sanitize').onclick=event=>{hide();host.run(async()=>{
       await host.hydrate();
-      const before=Privacy.audit(project,bytes),options={...Privacy.defaults};
+      const before=Privacy.audit(project,bytes),options={...defaults};
       const modal=element(document.body,'dialog','editOnly personalDialog');modal.id='publicAudit';
       element(modal,'h2','','公开分享脱敏检查');
       element(modal,'p','','仅生成独立副本，原稿不会被修改。');
@@ -99,11 +138,11 @@ const PublicCopy=(()=>{
       element(modal,'p','auditHint','同图若有未裁切的可见副本，仍会保留完整画面。请另行检查正文、图中文字与联系方式。');
       const actions=element(modal,'div','personalActions');
       button(actions,'','取消','取消',()=>modal.close());
-      button(actions,'makePublic','保存脱敏副本','保存脱敏副本',()=>{
+      button(actions,'makePublic','保存脱敏副本','保存脱敏副本',e=>{
         modal.close();
         host.run(async()=>{
           const {payload}=await sanitize(project,options,before);
-          if(api){if(!await api.publicCopy(payload))return}
+          if(api){if(!await api.publicCopy(payload,host.exportOptions(e.shiftKey||event.shiftKey)))return}
           else downloadBlob(new Blob([payload]),'NoteSlide_public.noteslide');
           message('已按选择项生成公开副本。');
         });

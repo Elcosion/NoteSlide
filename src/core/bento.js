@@ -134,26 +134,43 @@ const Bento=(()=>{
     enableFonts(s);
     return refresh(s);
   }
-  function bounds(s){
+  const spacings={
+    spacious:{margin:44,gap:18,pad:20},standard:{margin:36,gap:14,pad:15},compact:{margin:20,gap:8,pad:9}
+  };
+  function density(s,theme){
+    const key=theme?.forceDensity?theme.density:s?.density&&s.density!=='inherit'?s.density:theme?.density;
+    return Object.hasOwn(spacings,key)?spacings[key]:spacings.standard;
+  }
+  function fullFigure(c,s){
+    return !!s&&c.variant==='standard'&&(s.fullFigure||s.sourceTemplate==='single-figure-conclusion')&&
+      Object.values(s.cards).every(other=>other===c||other.variant==='banner')&&
+      c.blocks.filter(b=>b.type==='image').length===1&&c.blocks.every(b=>b.type==='image'||isCaption(b)&&!plain(b.doc).trim()&&!editingCaption.has(b));
+  }
+  /** @param {{density?:string}} [theme] */
+  function bounds(s,theme=undefined){
     const bottom=plain(s.citation).trim()?476:492;
-    if(s.templateBounds&&s.headerConfig?.heightPt==null)
+    if(s.templateBounds&&!theme?.density&&!s.density&&s.headerConfig?.heightPt==null)
       return bottom===492?s.templateBounds:{...s.templateBounds,h:bottom-s.templateBounds.y};
     const sub=subtitle(s),title=fields(s).some(n=>n.role==='page-title');
     const top=title?(sub?123:95):sub?72:s.headerConfig?24:95;
     const y=clamp(s.headerConfig?.heightPt??top,top===24?24:top-15,205);
-    return {x:39.5,y,w:881,h:bottom-y};
+    const margin=theme||s.density?density(s,theme).margin:39.5;
+    return {x:margin,y,w:960-margin*2,h:bottom-y};
   }
-  function placeHeader(s,cfg,width,gaps,r){
+  function placeHeader(s,cfg,width,gaps,r,spacing){
     if(!cfg.title&&!cfg.subtitle)return;
     if(s.headerConfig){
       const title=fields(s).find(n=>n.role==='page-title'),ack=fields(s).find(n=>n.role==='ack');
       const sub=fields(s).find(n=>n.role==='page-subtitle'),left=cfg.placement==='left';
       if(title){
         const extra=ack?(left?width*.35+10:327):0;
-        title.rect.w=left?width-extra:ack?552:879;
-        if(ack)Object.assign(ack.rect,{x:left?39.5+width-extra+10:606,w:left?extra-10:320});
+        if(spacing){
+          title.rect.x=r.x;
+          title.rect.w=width-extra;
+        }else title.rect.w=left?width-extra:ack?552:879;
+        if(ack)Object.assign(ack.rect,{x:spacing||left?r.x+width-extra+10:606,w:spacing||left?extra-10:320});
       }
-      if(sub)Object.assign(sub.rect,{x:left?39.5:40,w:left?width:878,y:title?70:22});
+      if(sub)Object.assign(sub.rect,{x:spacing||left?r.x:40,w:spacing||left?width:878,y:title?70:22});
     }
     const min=cfg.title?(cfg.subtitle?108:80):57;
     const max=Math.max(min,Math.min(205,(plain(s.citation).trim()?476:492)-squeeze(s.bento,'col',false)));
@@ -220,13 +237,20 @@ const Bento=(()=>{
     }
     return sizes;
   }
-  function place(n,r,card,gaps,emit,left){
+  /** @param {{gap:number}} [spacing] */
+  function place(n,r,card,gaps,emit,left,spacing=undefined){
     if(!n)return;
     if(!isSplit(n))return emit(n,r);
     const d=n.direction,[p,k]=axis(d),[a,b]=axis(d==='row'?'col':'row');
-    const count=n.children.length,gap=Math.min(gutter(n,!!card),r[k]/(count*1.5));
-    const span=r[k]-gap*(count-1),mins=n.children.map(c=>squeeze(c,d,!!card));
-    const widths=sizes(n.weights,mins,span);
+    // A collapsed header remains editable and keeps its authored split weights.
+    const visible=n.children.map(({block:b})=>!card||!flowed.has(card)||!collapsedHeader(b));
+    const slots=visible.filter(Boolean).length;
+    const gap=Math.min(spacing?.gap??gutter(n,!!card),r[k]/(Math.max(1,slots)*1.5));
+    const span=r[k]-gap*(slots-1),mins=n.children.map(c=>squeeze(c,d,!!card));
+    const keep=(_,i)=>visible[i];
+    const allocated=slots?sizes(n.weights.filter(keep),mins.filter(keep),span):[];
+    let cursor=0;
+    const widths=visible.map(on=>on?allocated[cursor++]:0);
     let pos=r[p];
     n.children.forEach((child,i)=>{
       const rect={...r,[p]:pos,[k]:widths[i]};
@@ -236,9 +260,10 @@ const Bento=(()=>{
         if(!i)left.width=rect.w;
         else{rect.h+=rect.y-24;rect.y=24}
       }
-      place(child,rect,card,gaps,emit,left);
+      place(child,rect,card,gaps,emit,left,spacing);
+      if(!visible[i])return;
       pos+=widths[i]+gap;
-      if(i===count-1)return;
+      if(!visible[i+1])return;
       const pair=widths[i]+widths[i+1];
       const handle={x:r.x+r.w/2,y:r.y+r.h/2,[p]:pos-gap/2,direction:d,inner:!!card,cardId:card?.id,
         ratio:widths[i]/pair,pair,mins,widths,i,node:n};
@@ -321,9 +346,9 @@ const Bento=(()=>{
   // Preserve the original content subtree as one slot. Its own insets,
   // gaps and manual weights must survive even when its first row differs
   // from the title gutter (notably legacy 4-column cards, 6 vs 12 pt).
-  function moveTitle(c){
+  function moveTitle(c,force=false){
     if(!c.title||c.variant!=='standard')return;
-    if((c.headerRow?.titlePlacement??(c.step?'below':'inline'))!=='below')return;
+    if(!force&&(c.headerRow?.titlePlacement??(c.step?'below':'inline'))!=='below')return;
     const title=c.title,[x,y,right,h]=title.insets;
     title.role='title';
     delete title.insets;
@@ -374,7 +399,39 @@ const Bento=(()=>{
   function accentShown(s,a,theme){
     return !!a?.visible&&!s?.hideAccents&&!theme?.hideAllAccents;
   }
+  // Run after the template or importer has supplied real text.
+  const flowed=new WeakSet();
+  function flow(s){
+    for(const c of Object.values(s.cards)){
+      if(c.variant!=='standard')continue;
+      flowed.add(c);
+      const hasImage=c.blocks.some(b=>b.type==='image');
+      if(c.title){
+        moveTitle(c,true);views(c);
+        if(c.contentTree?.type==='split')c.contentTree.autoLayout=true;
+      }
+      if(hasImage){
+        const empty=b=>!editingTitle.has(b)&&['title','step'].includes(b.kind)&&!plain(b.doc).trim();
+        if(c.step&&empty(c.step))delete c.step;
+        if(c.blocks.some(empty)){
+          c.contentTree=normalize(edit(c.contentTree,n=>n.block&&empty(n.block),()=>null),true);
+          views(c);
+        }
+      }
+    }
+  }
   function contentPadding(c,s,theme){
+    if(fullFigure(c,s))return [0,0,0,0];
+    if(c.step&&!c.title&&(!plain(c.step.doc).trim()||inlineTitle(c))){
+      const p=density(s,theme).pad;
+      return [p,accentShown(s,c.accent,theme)?c.stripe[1]+c.stripe[3]+6:p,p,p];
+    }
+    if((theme||s?.density)&&c.variant!=='banner'&&!c.title&&(!s?.templateBounds||theme?.density||s?.density)){
+      const p=density(s,theme).pad;
+      const top=c.step?c.step.insets[1]+c.step.insets[3]+4:
+        accentShown(s,c.accent,theme)?c.stripe[1]+c.stripe[3]+6:p;
+      return [p,top,p,p];
+    }
     if(c.variant==='banner'||c.step||c.title||accentShown(s,c.accent,theme))return c.padding;
     const [left,top,right,bottom]=c.padding;
     // An overlaid stripe (legacy wide figure) reserves no separate row.
@@ -382,7 +439,14 @@ const Bento=(()=>{
   }
   // Empty captions remain in the serialized split tree with their original
   // weights. Project their whole span, including the seam, onto the figure.
-  const editingCaption=new WeakSet();
+  const editingTitle=new WeakSet(),editingCaption=new WeakSet();
+  function collapsedHeader(b){
+    return b?.type==='text'&&b.kind==='title'&&!editingTitle.has(b)&&!plain(b.doc).trim();
+  }
+  function inlineTitle(c){
+    return c.stepLayout!=='stacked'&&c.blocks.find(b=>b.kind==='title'&&!collapsedHeader(b));
+  }
+  function openTitle(b,open){if(open)editingTitle.add(b);else editingTitle.delete(b)}
   const isCaption=b=>b?.type==='text'&&(b.kind==='caption'||b.label==='图注');
   function openCaption(b,open){if(open)editingCaption.add(b);else editingCaption.delete(b)}
   function inside(c,gaps,s,theme){
@@ -414,8 +478,21 @@ const Bento=(()=>{
       }
     }
     const start=gaps.length;
-    place(c.contentTree,rect,c,gaps,(n,r)=>{n.block.rect=r});
-    if(c.title&&!banner)for(let i=gaps.length-1;i>=start;i--){
+    place(c.contentTree,rect,c,gaps,(n,r)=>{n.block.rect=r},null);
+    if(c.step){
+      const title=inlineTitle(c),value=plain(c.step.doc).trim();
+      if(!value&&flowed.has(c))c.step.rect={x:0,y:0,w:0,h:0};
+      else if(value&&title){
+        const r=title.rect;
+        const font=(title.doc.fontSizePt??title.defaultFontSizePt)*.82;
+        const units=Array.from(value).reduce((sum,ch)=>sum+(ch.charCodeAt(0)>255?1:.62),0);
+        const digits=Math.min(r.w*.45,Math.ceil(font*units)+2);
+        const offset=Math.min(digits+10,r.w*.6);
+        c.step.rect={x:r.x,y:r.y,w:digits,h:r.h};
+        r.x+=offset;r.w-=offset;
+      }
+    }
+    if(!banner)for(let i=gaps.length-1;i>=start;i--){
       const gap=gaps[i];
       if(gap.direction!=='col')continue;
       const image=gap.node.children[gap.i].block,b=gap.node.children[gap.i+1].block;
@@ -425,15 +502,52 @@ const Bento=(()=>{
       gaps.splice(i,1);
     }
   }
+  // Preserve each allocated slot. Shrinking one card must not resize siblings.
+  function paperRect(c,r){
+    const size=c.paperSize;
+    if(!size||size.mode==='fill')return r;
+    let w=size.w||r.w,h=size.h||r.h;
+    if(size.mode==='fit'){
+      const units=row=>Array.from(String(row)).reduce((n,ch)=>n+(ch.charCodeAt(0)<128 ? 0.62:1),0);
+      let longest=0,media=false;
+      for(const b of c.blocks){
+        if(b.type!=='text'){media=true;continue}
+        const pt=b.doc.fontSizePt??b.defaultFontSizePt;
+        for(const row of plain(b.doc).split('\n'))longest=Math.max(longest,units(row)*pt);
+      }
+      w=Math.min(r.w,media?Math.max(320,r.w*.75):Math.max(180,longest+72));
+      h=36;
+      for(const b of c.blocks){
+        if(b.type==='image')h+=(w-36)*.56;
+        else if(b.type==='table')h+=b.rows.length*((b.fontSizePt||13)*1.35+13);
+        else if(b===c.step&&inlineTitle(c)||isCaption(b)&&!plain(b.doc))continue;
+        else{
+          const pt=b.doc.fontSizePt??b.defaultFontSizePt;
+          for(const line of plain(b.doc).split('\n'))h+=Math.max(1,Math.ceil(units(line)*pt/Math.max(20,w-40)))*pt*(b.doc.lineHeight||1.4);
+          if(b.doc.blocks.some(p=>p.runs.some(t=>t.displayMode)))h+=pt*2;
+        }
+        h+=8;
+      }
+    }
+    w=clamp(Number(w)||r.w,Math.min(r.w,110),r.w);
+    h=clamp(Number(h)||r.h,Math.min(r.h,56),r.h);
+    return {x:r.x+(r.w-w)/2,y:r.y+(r.h-h)/2,w,h};
+  }
   function layout(s,theme){
     prune(s);
-    const gaps=[],r=bounds(s),cfg=header(s);
+    const gaps=[],r=bounds(s,theme),cfg=header(s);
+    const spacing=(theme||s.density)&&(!s.templateBounds||theme?.density||s.density)?density(s,theme):undefined;
     const left={root:cfg.placement==='left'?leftRoot(s):null,width:r.w};
     place(s.bento,r,null,gaps,(n,r)=>{
       const card=s.cards[n.cardId];
-      card.rect=r;inside(card,gaps,s,theme);
-    },left);
-    placeHeader(s,cfg,left.width,gaps,r);
+      card.rect=paperRect(card,r);inside(card,gaps,s,theme);
+    },left,spacing);
+    placeHeader(s,cfg,left.width,gaps,r,spacing);
+    if(s.freeElements&&typeof Placement!=='undefined')Placement.project(s);
+    // An outer seam touching a locked subtree cannot resize either side.
+    // Keep internal controls and independent neighboring seams available.
+    if(Object.values(s.cards).some(c=>c.layoutLocked))return gaps.filter(g=>g.inner||!g.header&&
+      !g.node.children.slice(g.i,g.i+2).some(child=>flat(child).some(n=>s.cards[n.cardId].layoutLocked)));
     return gaps;
   }
 
@@ -487,7 +601,15 @@ const Bento=(()=>{
     enableFonts(s);
     return refresh(s);
   }
+  function locked(s,tree){return flat(tree).some(n=>s.cards[n.cardId]?.layoutLocked)}
   function dock(s,c,t,edge){
+    if(c.layoutLocked||t?.layoutLocked)return false;
+    if(locked(s,s.bento)){
+      if(edge!=='center'||!t||c===t)return false;
+      const swap=edit(s.bento,n=>n.cardId===c.id||n.cardId===t.id,n=>({...n,cardId:n.cardId===c.id?t.id:c.id}));
+      s.bento=swap;
+      return refresh(s);
+    }
     const n=find(s.bento,n=>n.cardId===c.id);
     const target=t&&find(s.bento,n=>n.cardId===t.id);
     if(!n||n===target||(t&&!target)||s.bento===n)return false;
@@ -496,8 +618,29 @@ const Bento=(()=>{
     return canonical(s,tree);
   }
   function remove(s,c){
+    if(s.freeElements)s.freeElements=s.freeElements.filter(n=>n.placement?.parentCardId!==c.id);
+    // Remove within the smallest independent branch first. Normalizing the
+    // whole tree can change the width or height of an unrelated locked card.
+    if(locked(s,s.bento)&&!c.layoutLocked){
+      let local=false;
+      const tree=edit(s.bento,n=>!locked(s,n)&&isSplit(n)&&!!find(n,t=>t.cardId===c.id),n=>{
+        local=true;return normalize(edit(n,t=>t.cardId===c.id,()=>null));
+      });
+      if(local){delete s.cards[c.id];s.bento=tree;return refresh(s)}
+    }
     const tree=normalize(edit(s.bento,n=>n.cardId===c.id,()=>null));
     delete s.cards[c.id];
+    return canonical(s,tree);
+  }
+  function insertGrid(s,cards,columns){
+    if(['cover-minimal','thank-you-minimal','section-divider'].includes(s.sourceTemplate)||locked(s,s.bento))return false;
+    const group=(d,nodes)=>nodes.length===1?nodes[0]:split(d,nodes);
+    const rows=[];
+    for(let i=0;i<cards.length;i+=columns)rows.push(group('row',cards.slice(i,i+columns).map(leaf)));
+    const grid=group('col',rows);
+    const tree=s.bento?split('col',[s.bento,grid],[1,rows.length]):grid;
+    if(!fits(tree,bounds(s)))return false;
+    for(const card of cards)s.cards[card.id]=card;
     return canonical(s,tree);
   }
   function insert(s,c,selected){
@@ -506,6 +649,12 @@ const Bento=(()=>{
     const banner=c.variant==='banner',node=leaf(c),root=s.bento;
     const room=bounds({elements:s.elements,headerConfig:s.headerConfig});
     let tree;
+    if(locked(s,root)&&!banner){
+      const available=flat(root).map(n=>s.cards[n.cardId]).filter(n=>!n.layoutLocked&&n.variant!=='banner');
+      available.sort((a,b)=>Number(b.id===selected?.id)-Number(a.id===selected?.id));
+      for(const t of available)if(insertNextTo(s,t,c))return true;
+      return false;
+    }
     if(!root)tree=node;
     else if(banner)tree=split('col',[root,node],[.84,.16]);
     else{
@@ -534,6 +683,54 @@ const Bento=(()=>{
     s.cards[c.id]=c;
     return canonical(s,tree);
   }
+  // Preserve ancestor weights, even if the surrounding split has the same axis.
+  function insertNextTo(s,c,next){
+    if(c.layoutLocked||s.cards[c.id]!==c)return false;
+    if(!next.variant)prepare(next);
+    const axes=c.rect.w>1.55*c.rect.h?['row','col']:['col','row'];
+    for(const d of axes){
+      const tree=edit(s.bento,n=>n.cardId===c.id,n=>split(d,[n,leaf(next)]));
+      if(!fits(tree,bounds(s))||!fits(split(d,[leaf(c),leaf(next)]),c.rect))continue;
+      s.cards[next.id]=next;s.bento=tree;
+      return refresh(s);
+    }
+    return false;
+  }
+  function splitBlock(s,c,b){
+    if(!c?.blocks.includes(b)||c.layoutLocked||s.cards[c.id]!==c)return false;
+    // Wrap a temporary copy until geometry has passed validation.
+    const detachedBlock=structuredClone(b);
+    const fresh=wrap(detachedBlock);
+    if(!insertNextTo(s,c,fresh))return false;
+    removeBlock(c,b);
+    if(c.aiLock)fresh.aiLock={...c.aiLock};
+    fresh.accent.slot=c.accent.slot;
+    unsync(s,[c]);
+    refresh(s);
+    return fresh;
+  }
+  function mergeCards(s,cards){
+    const ordered=s.elements.filter(n=>cards.includes(n)&&n.type==='card');
+    if(ordered.length<2||ordered.some(c=>c.layoutLocked))return false;
+    const [first,...rest]=ordered;
+    unsync(s,ordered);
+    const blocks=ordered.flatMap(c=>c.blocks);
+    if(first.variant==='banner')toggle(first);
+    delete first.step;delete first.title;delete first.headerRow;
+    const rows=blocks.map(block);
+    reflow(first,rows.length<2?rows[0]||null:split('col',rows));
+    if(ordered.some(c=>c.aiLock?.locked))first.aiLock={locked:true};
+    const anchored=(s.freeElements||[]).filter(n=>ordered.some(c=>c.id===n.placement?.parentCardId));
+    for(const n of anchored)Placement.free(n);
+    for(const other of rest)remove(s,other);
+    for(const n of anchored)Placement.anchor(n,first);
+    const removed=new Set(rest.map(c=>c.id));
+    for(const b of allCards(s))for(const z of b.magnifiers||[]){
+      if(removed.has(z.targetCardId))z.targetCardId=first.id;
+      if(first.blocks.includes(b)&&z.targetCardId===first.id)delete z.targetCardId;
+    }
+    return first;
+  }
   function reflow(c,tree){
     const banner=c.variant==='banner';
     c.contentTree=tree;
@@ -561,8 +758,14 @@ const Bento=(()=>{
     return true;
   }
   function addBlock(c,b,after,direction='col'){
+    if(b.kind==='step'&&c.variant==='standard'){
+      detached(c);c.step=b;
+      b.insets=[54,13,16,24];
+      return reflow(c,c.contentTree);
+    }
     detached(c);
     const root=c.contentTree,node=block(textOnly(b));
+    if(b.kind==='title'&&root)return reflow(c,split('col',[node,root],[30,Math.max(30,c.rect.h-62)]));
     const target=after&&find(root,n=>n.block===after);
     const tree=!root?node:edit(root,n=>n===(target||root),n=>split(direction,[n,node]));
     return reflow(c,normalize(tree,true));
@@ -628,7 +831,7 @@ const Bento=(()=>{
   }
   function copy(card){
     const c=structuredClone(card);
-    delete c.syncGroupId;
+    delete c.syncGroupId;delete c.layoutLocked;
     remapCard(c,n=>n.id=uid());
     return c;
   }
@@ -649,6 +852,14 @@ const Bento=(()=>{
           n.syncGroupId=groups.get(n.syncGroupId);
         }
       }else assign(n);
+    }
+    for(const n of s.freeElements||[]){
+      const key=n.placement?.parentCardId;
+      if(key&&ids.has(key))n.placement.parentCardId=ids.get(key);
+    }
+    for(const b of allCards(s)){
+      if(b.detachedId&&ids.has(b.detachedId))b.detachedId=ids.get(b.detachedId);
+      for(const z of b.magnifiers||[])if(z.targetCardId&&ids.has(z.targetCardId))z.targetCardId=ids.get(z.targetCardId);
     }
     walk(s.bento,n=>{assign(n);if(n.type==='leaf')n.cardId=ids.get(n.cardId)});
     s.cards=Object.fromEntries(s.elements.filter(n=>n.type==='card').map(n=>[n.id,n]));
@@ -741,6 +952,7 @@ const Bento=(()=>{
     const rect=cards.length?extent(cards):null;
     const template=rect&&s.sourceTemplate!=='blank'&&Math.abs(rect.x-39.5)<.001&&Math.abs(rect.w-881)<.001&&
       [95,92,97,98,123].includes(rect.y)&&[488,491,492].some(end=>Math.abs(rect.y+rect.h-end)<.001);
+    if(!fresh)for(const c of cards)if(c.step)c.stepLayout='stacked';
     if(template&&!fresh)s.templateBounds=rect;
     else delete s.templateBounds;
     s.bento=infer(cards,false,!fresh&&(exact||template));
@@ -810,6 +1022,6 @@ const Bento=(()=>{
       field('contact','联系方式 / 单位',plain(contact?.doc),60,352,840,36,14,weak)
     ]},false,true);
   }
-  return {isCaption,openCaption,createSlide,tookDetach,bounds,layout,accentShown,contentPadding,resize,enableAuto,enableFont,enableFonts,sizes,sync,unsync,canSync,header,setHeader,dock,insert,remove,addBlock,removeBlock,reorder,toggle,
+  return {prepare,insertGrid,paperRect,inlineTitle,collapsedHeader,mergeCards,splitBlock,refresh,openTitle,flow,density,fullFigure,isCaption,openCaption,createSlide,tookDetach,bounds,layout,accentShown,contentPadding,resize,enableAuto,enableFont,enableFonts,sizes,sync,unsync,canSync,header,setHeader,dock,insert,remove,addBlock,removeBlock,reorder,toggle,
     recover,restore,rekey,reid:rekey,copy,compact,revive,upgrade,thanks};
 })();

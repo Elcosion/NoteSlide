@@ -1,0 +1,13 @@
+@media screen{
+  #ribbon #tools #insert :is(#freeText,#freeImage,#freeTable){width:auto;display:inline-flex;gap:3px;align-items:center;justify-content:center;padding-inline:6px;white-space:nowrap}
+  #ribbon #tools #insert #freeText[aria-pressed=true]{color:white;background:var(--blue)}
+  @container ribbon (max-width:719.99px){
+    #ribbon #tools #insert :is(#freeText,#freeImage,#freeTable){padding-inline:3px}
+    #ribbon #tools #insert :is(#freeText,#freeImage,#freeTable) span{display:none}
+  }
+  body:not(.preview) #deck.writing,body:not(.preview) #deck.writing *{cursor:crosshair!important}
+  #deck .typeBounds,#deck .dropPreview{pointer-events:none;z-index:9900;background:#007aff10;outline:1.5pt solid #007aff;outline-offset:-1pt}
+  #deck .dropPreview{border-radius:9pt;background:#91caff16;outline:none}
+  #deck .dropPreview i{border:1.5pt dashed #007aff;background:#007aff19;border-radius:6pt}
+  .dropPrompt{position:fixed;z-index:12000;pointer-events:none;background:#005fc9;color:white;border-radius:16px;box-shadow:0 4px 16px #002d6322;padding:6px 12px;font-size:12px}
+}

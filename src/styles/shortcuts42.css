@@ -1,0 +1,17 @@
+.field.inlineStep{font-variant-numeric:tabular-nums;white-space:nowrap}
+.field.inlineStep .para{white-space:nowrap;text-align:left}
+@media screen {
+  aside .fromDeck{color:var(--blue);font-size:10px;font-weight:500;white-space:nowrap;margin-inline:auto 6px}
+  aside .density:has(.fromDeck:not([hidden])){flex-wrap:wrap}
+  aside .density:has(.fromDeck:not([hidden])) .segments{width:100%;display:flex}
+  aside .density .segments button{flex:1;white-space:nowrap}
+  .density button:disabled{opacity:.65}
+  #backupBar{display:block;width:100%;text-align:left;padding:7px 10px;color:var(--blue);font-weight:600;font-size:12px}
+  #percent,#counter{cursor:text;border-radius:6px;padding:3px 1px;white-space:nowrap}
+  #percent:hover,#counter:hover{background:var(--soft);color:var(--blue)}
+  #counter:focus-visible,#percent:focus-visible{outline:2px solid var(--blue)}
+  #percent[aria-disabled=true]{pointer-events:none;opacity:.55}
+  .zoomrow .numberEntry,.pager .numberEntry{background:var(--soft);color:inherit;width:46px!important;min-width:0;padding:2px;border-radius:6px;height:23px;text-align:center;font:inherit;outline:2px solid var(--blue)}
+  #deck .slot.swapTarget{outline:2px solid var(--blue);outline-offset:-1px}
+  .swapHint{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%) scale(var(--inverse,1));color:white;background:#016ddcef;border-radius:18px;white-space:nowrap;font-size:13px;font-weight:600;padding:7px 12px;pointer-events:none;z-index:40}
+}

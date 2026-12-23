@@ -1,0 +1,41 @@
+@media screen {
+  aside .actions {gap:4px;padding-inline:8px;container-type:inline-size}
+  aside .actions .exports {display:flex;gap:5px;flex:1;justify-content:flex-start}
+  .exports :is(#pdfGroup,#pngGroup) {gap:0;flex:none;border-radius:10px;overflow:hidden}
+  .exports #export,.exports #saveRaster {border-radius:0;gap:0;padding:0 6px 0 9px;font-size:13px}
+  .exports :is(#pdfGroup,#pngGroup) button:is(#chooseFormat,#chooseRaster) {
+    width:21px;min-width:0;padding:0;border-radius:0;border-left:1px solid #ffffff50
+  }
+  .exports #pdfGroup :is(button,span),.exports #pdfGroup button:hover {color:white}
+  .exports #pngGroup #chooseRaster {border-left-color:var(--rule)}
+  #pngGroup::before {display:none}
+  .exports #quickAI {margin-left:auto;color:var(--blue);background:var(--selected);gap:2px;padding:0 7px}
+  .exports #quickAI svg {width:16px}
+  .exports #quickAI:hover {background:var(--hover)}
+  #formats button[aria-checked=true],#rasters button[aria-checked=true],#formats #pdfBackup[aria-pressed=true] {color:var(--blue);background:var(--selected)}
+  :is(#formats,#rasters) button:is([aria-checked=true],[aria-pressed=true])::after {content:'✓';margin-left:8px}
+  #exportFolder p {overflow-wrap:anywhere;max-width:290px}
+  #formats,#rasters,#aiActions,#pageMenu {position:fixed;max-height:calc(100vh - 14px);overflow:auto}
+  .copyOptions {display:flex;gap:14px;font-size:12px;color:var(--muted);padding:4px 10px}
+  .copyOptions label {display:flex;flex-direction:row-reverse;align-items:center;gap:4px;cursor:pointer}
+  #outputToast {display:flex;align-items:center;gap:9px;position:fixed;bottom:20px;right:20px;border-radius:16px;
+    background:var(--panel);color:var(--ink-ui);font-size:13px;padding:12px;box-shadow:var(--overlay-shadow);border:var(--panel-edge);z-index:9999}
+  #outputToast button {font-size:12px;color:var(--blue);padding:5px 7px;background:var(--selected)}
+  #outputToast .outputIcon {display:grid;place-items:center;background:var(--blue);color:white;width:26px;height:30px;cursor:grab;border-radius:5px;user-select:none}
+  #outputToast .outputIcon svg {pointer-events:none}
+  #outputToast .outputName {max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  @container (max-width:287px) {
+    aside .actions .exports {gap:3px}
+    .exports #export,.exports #saveRaster {font-size:12px;padding-inline:6px}
+    .exports #quickAI {padding-inline:5px;font-size:12px}
+  }
+  @container (max-width:247px) {
+    .exports #export .verb {display:none}
+    aside .actions {padding-inline:5px}
+  }
+  @container (max-width:218px) {
+    .exports #quickAI svg {display:none}
+    .exports #quickAI {padding-inline:4px}
+    .exports :is(#pdfGroup,#pngGroup) button:is(#chooseFormat,#chooseRaster) {width:17px}
+  }
+}

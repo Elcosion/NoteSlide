@@ -1,34 +1,52 @@
+.sheet .field,.sheet .field .para,.sheet .field .run {overflow-wrap:anywhere;word-break:break-word}
+@media screen {
+  .rowTrack {position:absolute;left:0;right:0;z-index:7;height:calc(10px * var(--inverse,1));transform:translateY(-50%);cursor:ns-resize;touch-action:none}
+  .rowTrack:hover::before,.rowTrack.held::before {content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:#007aff88}
+  .rowTrack:hover::after,.rowTrack.held::after {content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--inverse,1));width:26px;height:4px;background:#007aff;border-radius:5px}
+  body:not(.preview) #deck .tableGrid .cell.overflow:not(:focus){overflow:hidden}
+}
 .tableGrid {display:grid;position:relative;container-type:size;--cell-y:9pt;--cell-x:12pt}
-.tableGrid.compact {--cell-y:5pt;--cell-x:9pt}
+.tableGrid.compact {--cell-y:4pt;--cell-x:6pt}
 .tableGrid .cell {min-width:0;min-height:0;position:relative;line-height:1.22;letter-spacing:normal;text-indent:0;
   font-variant-numeric:tabular-nums;padding-inline:var(--cell-x);
   padding-block:clamp(0pt,(100cqh / var(--table-rows) - 1lh - 1pt) / 2,var(--cell-y))}
 .tableGrid .numberAligned > .para {text-align:left;text-indent:var(--number-inset)}
-.tableGrid .cell:not(.tableLast) {border-bottom:.5pt solid var(--ns-rule,#e5e5ea)}
-.tableGrid .cell.stripedCell {background:rgba(0,0,0,.02)}
-.sheet[data-surface=dark-keynote] .cell.stripedCell {background:rgba(255,255,255,.025)}
-.tableGrid .cell.tableHead[data-col='0'] {border-radius:5pt 0 0 5pt}
-.tableGrid .cell.tableHead.endCell {border-top-right-radius:5pt;border-bottom-right-radius:5pt}
-.sheet {--table-primary:var(--accent)}
-.tableGrid .cell.tableHead {
-  background:color-mix(in srgb,var(--table-primary,var(--accent)) 8%,transparent);
-  border-bottom:1pt solid var(--ns-rule,#d2d2d7);
-  font-weight:600!important;
+
+.tableGrid,.tablePreview {
+  --body-bg:#fff;--stripe-bg:#F6F8FB;--head-bg:#EDF2F8;--rule:#DDE3EB;--focus-bg:#E2EFFF;
+  --ink:#1D1D1F;--strong:#1D1D1F;--table-primary:var(--org-color,#007aff);
 }
-.sheet[data-surface="dark-keynote"] .cell.tableHead {
-  background:rgba(255,255,255,.08);
-  color:#f5f5f7!important;
+.sheet[data-surface=dark-keynote] .tableGrid {
+  --body-bg:#1C1C1E;--stripe-bg:#222429;--head-bg:#2B303A;--rule:#383C46;--focus-bg:#1E3A5F;
+  --ink:#F5F5F7;--strong:#fff;
 }
-.tableGrid .cell.rowEmphasis {
-  background:color-mix(in srgb,var(--ns-accent,var(--accent)) 9%,transparent);
-  font-weight:600!important;
-}
-.sheet[data-surface="dark-keynote"] .tableGrid .cell.rowEmphasis {
-  background:color-mix(in srgb,var(--ns-accent,var(--accent)) 18%,transparent);
-  color:var(--ns-primary,#f5f5f7)!important;
-}
-.rowEmphasis[data-col="0"] {border-start-start-radius:4pt;border-end-start-radius:4pt}
-.rowEmphasis.endCell {border-start-end-radius:4pt;border-end-end-radius:4pt}
+:is(.tableGrid,.tablePreview) .cell {background:var(--body-bg);color:var(--ink)!important}
+:is(.tableGrid,.tablePreview) .cell:not(.tableLast){border-bottom:.75pt solid var(--rule)}
+:is(.tableGrid,.tablePreview)[data-stripe=true] .stripedCell {background-color:var(--stripe-bg)}
+:is(.tableGrid,.tablePreview) .tableHead {background-color:var(--head-bg);color:var(--strong)!important;font-weight:700!important}
+.tableGrid:not([data-skin=three-line]) .cell[data-row="0"][data-col="0"]{border-top-left-radius:8pt}
+.tableGrid:not([data-skin=three-line]) .cell[data-row="0"].endCell{border-top-right-radius:8pt}
+.tableGrid:not([data-skin=three-line]) .cell.tableLast[data-col="0"]{border-bottom-left-radius:8pt}
+.tableGrid:not([data-skin=three-line]) .cell.tableLast.endCell{border-bottom-right-radius:8pt}
+:is(.tableGrid,.tablePreview)[data-skin=theme-header] .tableHead {background-color:var(--table-primary);color:#fff!important}
+:is(.tableGrid,.tablePreview)[data-skin=zebra-data][data-stripe=true] .stripedCell {background-color:color-mix(in srgb,var(--body-bg),var(--ink) 9%)}
+:is(.tableGrid,.tablePreview)[data-skin=compare-highlight] :is([data-col="0"],i:nth-child(3n+1)){background-color:var(--head-bg);font-weight:700!important}
+:is(.tableGrid,.tablePreview) .rowEmphasis{background-color:var(--focus-bg);font-weight:600!important}
+:is(.tableGrid,.tablePreview)[data-skin=compare-highlight] .rowEmphasis {background-color:color-mix(in srgb,var(--body-bg),var(--table-primary) 32%);font-weight:700!important}
+:is(.tableGrid,.tablePreview)[data-skin=three-line] .cell{background-color:var(--body-bg);border:0}
+:is(.tableGrid,.tablePreview)[data-skin=three-line] .cell.tableHead{border-bottom:.75pt solid var(--ink)}
+:is(.tableGrid,.tablePreview)[data-skin=three-line] :is(.cell[data-row="0"],i:nth-child(-n+3)){border-top:1.5pt solid var(--ink)}
+:is(.tableGrid,.tablePreview)[data-skin=three-line] .cell.tableLast{border-bottom:1.5pt solid var(--ink)}
+.tableGrid[data-skin] .cell.cellCustomInk,.tableGrid .cell.cellCustomInk :is(.run,.math){color:var(--custom-ink)!important}
+.tableLooks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-block:10px}
+.tableLooks button{min-width:0;padding:3px;background:#e7ebf0;border-radius:6px}
+.tableLooks button:is([aria-pressed=true],:hover){outline:1.5px solid #007aff}
+.tablePreview{display:grid;grid-template-columns:repeat(3,1fr);height:28px;width:100%;background:#fff;overflow:hidden;border-radius:3px}
+.tablePreview i::after{content:'';display:block;margin:3px 15% 0;height:1px;background:currentColor;opacity:.55}
+.cellColors,.cellColors label{display:flex;align-items:center;gap:5px;font-size:11px}
+.cellColors {justify-content:space-between;margin-bottom:8px}
+.cellColors input{width:23px;height:24px;padding:0;border:none;background:none;cursor:pointer}
+.cellColors button{color:var(--blue);font-size:11px}
 @media screen {
  #deck .tableGrid .cell:focus {outline-offset:0;z-index:1}
  /* Merged cells own the covered column separators. */

@@ -158,6 +158,18 @@ const AutoFit=(()=>{
   function fitPage(page){
     const s=page.doc.slides[+page.dataset.index];
     const groups=new Map();
+    // Re-evaluate intrinsic boxes on edits even when a card has no inner split.
+    const fitted=Object.values(s.cards).filter(c=>c.paperSize?.mode==='fit');
+    let resizedCard=false;
+    if(fitted.length){
+      const previous=fitted.map(c=>c.rect);
+      const positions=Bento.layout(s,page.doc.theme);
+      resizedCard=fitted.some((c,i)=>previous[i].w!==c.rect.w||previous[i].h!==c.rect.h);
+      if(resizedCard){
+        projectPills(page,s,positions);
+        if(s===slide())showQuick();
+      }
+    }
     for(const c of Object.values(s.cards)){
       if(!active(c.contentTree))continue;
       const id=c.syncGroupId||c;
@@ -180,7 +192,9 @@ const AutoFit=(()=>{
     for(const el of decimals){el.classList.remove('numberAligned');el.style.removeProperty('--number-inset')}
     const resized=sizeText(page,s);
     if(decimals.length)alignTableNumbers(decimals);
-    return alignBlocks(alignments)||resized||dirty;
+    const aligned=alignBlocks(alignments);
+    for(const c of Object.values(s.cards))if(c.step)alignStepNumber(c,nodeEl(c));
+    return resizedCard||aligned||resized||dirty;
   }
   function flush(target){
     for(const page of target?[target]:[...pending]){
@@ -207,5 +221,5 @@ const AutoFit=(()=>{
     },120);
   }
   document.fonts.addEventListener('loadingdone',()=>{for(const p of pages)queue(p,true)});
-  return {enable,touch,changed:queue,flush};
+  return {enable,touch,changed:queue,flush,fitPage};
 })();

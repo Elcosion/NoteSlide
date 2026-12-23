@@ -1,0 +1,33 @@
+{
+  "root": "D:\\CodexProjects\\NoteSlide\\output\\v5.0\\portable-FLDg2i",
+  "errors": [],
+  "external": [],
+  "stamp": "9e0865f4ae715e9bf369",
+  "sha256": "c0699feba9b1539484e466a2417d4ce0f3fe68150f26a81b2ef1b9faaafb9122",
+  "project": "D:\\CodexProjects\\NoteSlide\\output\\v5.0\\portable-FLDg2i\\独立 测试.noteslide",
+  "pdf": "D:\\CodexProjects\\NoteSlide\\output\\v5.0\\portable-FLDg2i\\独立 测试.pdf",
+  "first": {
+    "pid": 444,
+    "ms": 10862,
+    "title": "快速上手教程 · NoteSlide",
+    "cacheModified": 1798019346000,
+    "readyModified": 1798019572399.0588
+  },
+  "command": "未注册",
+  "pptx": "D:\\CodexProjects\\NoteSlide\\output\\v5.0\\portable-FLDg2i\\导出演示.pptx",
+  "templateHash": "30ede4fe8d82fe3afcfb80ac94b5d4c200f136734e02f46bbfad4f4368a0003d",
+  "repeat": {
+    "pid": 39720,
+    "ms": 1165,
+    "title": "独立 测试.noteslide · NoteSlide",
+    "cacheModified": 1798019346000,
+    "readyModified": 1798019572399.0588
+  },
+  "templateOpen": {
+    "pid": 30468,
+    "ms": 1421,
+    "title": "未命名 - 来自 独立 模板 · NoteSlide",
+    "cacheModified": 1798019346000,
+    "readyModified": 1798019572399.0588
+  }
+}

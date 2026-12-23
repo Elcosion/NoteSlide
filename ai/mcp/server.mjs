@@ -12,7 +12,25 @@ const file={type:'string',minLength:1},index={type:'integer',minimum:1},indices=
 const bool={type:'boolean'},obj={type:'object'},common={deck:file,output:file};
 const sheet={cols:{type:'integer',enum:[3,4]},thumbWidth:{type:'integer',minimum:160,maximum:1920}};
 const target={...common,slideId:file,cardId:file,elementId:file,blockIndex:index};
+const queries={
+  get_editor_state:'查看活动标签、未保存状态、选区和版本。离线返回 connected=false。',
+  get_task:'领取用户在 AI 面板发送的下一条本地任务（一次性）。',
+  get_design_preferences:'读取用户、工程和当前页偏好。',
+  get_outline:'先读轻量大纲与 deckRevision。省略 deck 使用活动编辑器。',
+  get_slide:'读取单页语义、便签和自由对象。slide 从 1 开始。',
+  get_element:'按 elementId 查看单个对象及测量值。',
+  get_changes_since:'按 sinceRevision 返回变化的页与字段，reset 表示需要重读。',
+  render_debug_overlay:'查看带标签的分析图及 ID 映射，output 可选。',
+  render_region:'按对象 ID 或归一化 region {x,y,w,h} 渲染局部。',
+  measure_element:'读取实际字号、溢出、DPI 与余量。'
+};
 const definitions=[
+ ...Object.entries(queries).map(([k,d])=>[k,d,{deck:file,slide:index,slideId:file,elementId:file,cardId:file,sinceRevision:file,
+   ...(k.startsWith('render_')?{output:file,region:obj,scale:{type:'integer',minimum:1,maximum:4},showPlotBox:bool,showOverflow:bool,showMargins:bool,showLocks:bool}:{})},k==='get_changes_since'?['sinceRevision']:[]]),
+ ['apply_operations','原子事务。省略 deck 提交至活动窗口审阅。每项使用 action、slideId、elementId 或 selector。优先 dryRun 和 expectedRevision。',{...common,operations:{type:'array',items:obj,minItems:1},expectedRevision:file,dryRun:bool,allowDataChange:bool,respectManualOverrides:bool,sandbox:bool},['operations']],
+ ['audit_public','独立检查公开文稿或单文件 HTML 放映包。',{deck:file},['deck']],
+ ['sanitize','创建脱敏副本。',common,['deck','output']],
+ ['export_html','导出独立脱敏放映包。',common,['deck','output']],
  ['update_text','更新文本或公式。blockIndex 从 1 开始，文本支持 Markdown 和 $…$。',{...target,text:{type:'string'}},['deck','slideId','text']],
  ['update_table','更新表格，highlightRows 从 0 开始。',{...target,table:{type:'array',items:{type:'array',items:{type:['string','number']}}},hasHeaderRow:bool,highlightRows:{type:'array',items:{type:'integer',minimum:0}},colAligns:{type:'array',items:file}},['deck','slideId']],
  ['set_cell','设置单元格，行列均从 1 开始。',{...target,row:index,col:index,value:{type:['string','number']}},['deck','slideId','row','col','value']],
@@ -45,6 +63,11 @@ const definitions=[
 ];
 const edits=new Set("create_deck patch_slide upsert_slide delete_slides reorder_slides replace_image update_text update_table set_cell add_annotation set_layout move_card change_theme snapshot restore fix_layout".split(" "));
 for(const [key,,props] of definitions)if(edits.has(key))Object.assign(props,{dryRun:bool,...(key==="create_deck"?{}:{expectedRevision:file})});
+for(const [key,,props] of definitions){
+  if(edits.has(key)&&key!=='snapshot')Object.assign(props,{allowDataChange:{type:'boolean',description:'仅在用户明确授权修改科研数据时使用。'}});
+  if(edits.has(key)&&!['snapshot','create_deck'].includes(key))Object.assign(props,{sandbox:bool});
+  if(['export_pdf','export_pptx','render_contact_sheet','render_slides','export_markdown','check_layout'].includes(key))Object.assign(props,{variant:file});
+}
 const tools=definitions.map(([key,description,properties,required])=>({name:'noteslide_'+key,description,inputSchema:{type:'object',properties,required,additionalProperties:false}}));
 function valid(v,t){
   if(Array.isArray(t.type))return t.type.includes(typeof v);
@@ -55,7 +78,7 @@ function valid(v,t){
 }
 let worker,seq=0;
 function connect(){
-  const exe=native?process.execPath:process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../../release/NoteSlide-win32-x64-4.0.0/NoteSlide.exe',import.meta.url));
+  const exe=native?process.execPath:process.env.NOTESLIDE_EXE||fileURLToPath(new URL('../../release/NoteSlide-win32-x64-5.0.0/NoteSlide.exe',import.meta.url));
   const cp=spawn(exe,['--headless-worker'],{windowsHide:true,stdio:['pipe','pipe','inherit']});
   const state={cp};
   function stop(error){
@@ -98,13 +121,21 @@ async function invoke({name:key,arguments:a={}}){
   const {properties,required}=tool.inputSchema;
   if(required.some(k=>!Object.hasOwn(a,k))||Object.keys(a).some(k=>!Object.hasOwn(properties,k)||!valid(a[k],properties[k])))throw Error('工具参数类型不符，请检查 tools/list');
   const cmd=key.slice('noteslide_'.length);
-  const source=a.deck&&name(a.deck),out=a.output&&name(a.output);
-  const backup=a.includeBackup?['--include-backup']:[];
+  const source=a.deck==='@active'?'@active':a.deck&&name(a.deck),out=a.output&&name(a.output);
+  if(Object.hasOwn(queries,cmd)||cmd==='apply_operations'){
+    const apply=cmd==='apply_operations';
+    return run([apply?'apply':cmd,source||'@active',apply?'--ops':'--params','-',...(out?['-o',out]:[])],a);
+  }
+  if(cmd==='audit_public')return run(['audit-public',source]);
+  if(cmd==='sanitize')return run(['sanitize',source,'-o',out]);
+  if(cmd==='export_html')return run(['render',source,'--html-player',out]);
+  const variant=a.variant?['--variant',a.variant]:[];
+  const backup=[...variant,...(a.includeBackup?['--include-backup']:[])];
   const base=a.base?['--base',name(a.base)]:[];
   const grid=[...(a.cols?['--cols',String(a.cols)]:[]),...(a.thumbWidth?['--thumb-width',String(a.thumbWidth)]:[])];
-  const flags=[...(a.dryRun?['--dry-run']:[]),...(a.expectedRevision?['--expected-revision',a.expectedRevision]:[])];
+  const flags=[...(a.sandbox?['--sandbox']:[]),...(a.allowDataChange?['--allow-data-change']:[]),...(a.dryRun?['--dry-run']:[]),...(a.expectedRevision?['--expected-revision',a.expectedRevision]:[])];
   switch(cmd){
-    case 'export_markdown':return run(['export-md',source,'-o',out,...(a.assetsDir?['--assets-dir',name(a.assetsDir)]:[])]);
+    case 'export_markdown':return run(['export-md',source,'-o',out,...variant,...(a.assetsDir?['--assets-dir',name(a.assetsDir)]:[])]);
     case 'fix_layout':return run(['fix',source,'--layout-only',...flags,'-o',out||source]);
     case 'get_schema':return {schema,markdown:'UTF-8 .md: --- slide break, layout/title/notes/backup fields, ### card {tinted} {step=1}, ![](fig.png){trim}, $math$, pipe tables, > label | conclusion.',layouts:schema.$defs.slide.properties.layout.enum,svg:'Self-contained SVG with viewBox, CSS @keyframes. No scripts, external resources or events. data-print-frame="true" shows a static layer; "false" hides a moving layer in exports.'};
     case 'create_deck':{
@@ -113,7 +144,7 @@ async function invoke({name:key,arguments:a={}}){
         ...(a.template?['--template',name(a.template)]:[]),...(a.contactSheet?['--contact-sheet',name(a.contactSheet)]:[]),...grid],a.input||a.markdown);
     }
     case 'render_contact_sheet':
-      return run(['render',source,'--contact-sheet',out,...grid,...(a.slides?['--slides',a.slides.join(',')]:[])]);
+      return run(['render',source,'--contact-sheet',out,...variant,...grid,...(a.slides?['--slides',a.slides.join(',')]:[])]);
     case 'patch_slide':{
       const args=['patch',source,'-o',out||source,...base,...flags];
       if(a.slideId)args.push('--slide-id',a.slideId);
@@ -130,7 +161,7 @@ async function invoke({name:key,arguments:a={}}){
     }
     case 'open_gui':return run(['inspect',source,'--open']);
     case 'inspect_deck':return run(['inspect',source]);
-    case 'check_layout':return run(['check',source]);
+    case 'check_layout':return run(['check',source,...variant]);
     case 'render_slides':return run(['render',source,'--png-dir',name(a.directory),'--scale',String(a.scale||2),...backup,...(a.slides?['--slides',a.slides.join(',')]:[])]);
     case 'export_pptx':return run(['render',source,'--pptx',out,...backup,...(a.slides?['--slides',a.slides.join(',')]:[])]);
     case 'import_pptx':return run(['import-pptx',name(a.source),'-o',out,'--mode',a.mode||'bento',...(a.autoTrim?['--auto-trim']:[])]);
@@ -152,13 +183,14 @@ for await(const line of createInterface({input,crlfDelay:Infinity})){
   const {id,method,params}=msg;
   if(id===undefined)continue;
   switch(method){
-    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'4.0.0'}}});break;
+    case 'initialize':respond(id,{result:{protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'noteslide-mcp',version:'5.0.0'}}});break;
     case 'ping':respond(id,{result:{}});break;
-    case 'tools/list':respond(id,{result:{tools}});break;
+    case 'tools/list':respond(id,{result:{tools:tools.filter(t=>!/^noteslide_(?:update_text|set_cell|update_table|add_annotation|set_layout|move_card|change_theme|replace_image)$/.test(t.name))}});break;
     case 'tools/call':
       try{
         const value=await invoke(params);
-        respond(id,{result:{content:[{type:'text',text:JSON.stringify(value)}],structuredContent:value}});
+        const {png,...info}=value;
+        respond(id,{result:{content:[{type:'text',text:JSON.stringify(info)},...(png?[{type:'image',mimeType:'image/png',data:png}]:[])],structuredContent:info}});
       }catch(error){respond(id,{result:{isError:true,structuredContent:error.data||{ok:false,error:error.message},content:[{type:'text',text:error.message}]}})}
       break;
     default:respond(id,{error:{code:-32601,message:'Method not found'}});

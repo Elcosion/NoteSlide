@@ -1,14 +1,14 @@
 'use strict';
 function bindMarkdown(api,hide){
-  $('exportMarkdown').onclick=()=>{
+  $('exportMarkdown').onclick=e=>{
     hide();closeEfficiency();
     if(cropping)finishCrop(true);
     activeElement().blur();clearEditing();
     host.run(async()=>{
       await host.hydrate();
-      const data=MarkdownExport.files(project,'assets',storage.source);
+      const data=MarkdownExport.files(VariantOrder.projectDeck(project),'assets',storage.source);
       if(api){
-        if(!await api.markdown(data))return;
+        if(!await api.markdown(data,host.exportOptions(e.shiftKey)))return;
       }else{
         const name=(project.meta.title||'演示文稿').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,80);
         if(!data.assets.length)downloadBlob(new Blob([data.markdown],{type:'text/markdown;charset=utf-8'}),name+'.md');

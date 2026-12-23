@@ -41,7 +41,24 @@ function bindSettings(api){
     $('backupPath').textContent=info.backupDir;
     if(info.cacheBytes!=null)$('cacheSize').textContent=(info.cacheBytes/1048576).toFixed(1)+' MiB';
   }
+  if(api?.associations){
+    $('associationRow').hidden=false;
+    $('repairAssociation').onclick=()=>association(true);
+  }
+  async function association(repair=false){
+    const action=$('repairAssociation');
+    action.disabled=true;
+    try{
+      const {ready,override,isolated}=await api?.associations(repair);
+      $('associationState').textContent=isolated?'隔离测试环境，未访问系统关联。':
+        override?'Windows 已指定其他应用，请在默认应用中选择 NoteSlide。':
+        ready?'文稿与模板均已关联到此版本。':'文稿或模板的打开命令未指向此版本。';
+      action.textContent=override&&ready?'默认应用…':'修复关联';
+      action.disabled=isolated||ready&&!override;
+    }catch{$('associationState').textContent='无法检测文件关联，请检查 Windows 默认应用。'}
+  }
   async function refresh(){
+    if(dialog.open&&api?.associations&&selected.id==='generalTab')void association();
     const action={aiTab:'status',dataTab:'data'}[selected.id];
     if(!dialog.open||!api||!action||busy)return;
     const request=++revision;
@@ -83,8 +100,30 @@ function bindSettings(api){
       }
     };
   }
+  const guard=element($('aiPane'),'section','guardOptions');
+  $('aiPane').prepend(guard);
+  element(guard,'strong','','科研数据保护 · 当前工程');
+  element(guard,'p','','设置随工程保存。AI 写入前会核对受保护的内容，外部变更须经人工确认。');
+  const guardFields=new Map();
+  for(const [field,label] of Object.entries({
+    protectNumbersAndUnits:'保护数值、误差和单位',protectFormulas:'保护公式',protectImages:'保护实验图',
+    allowLayoutChanges:'允许调整版式',allowProseEdits:'允许润色文字'
+  })){
+    const row=element(guard,'label'),input=element(row,'input');
+    input.type='checkbox';input.id=field;guardFields.set(field,input);
+    row.append(label);
+    input.onchange=()=>{
+      mutate(()=>{project.aiGuard={...AIGuard.policy(project.aiGuard),[field]:input.checked}},'修改科研数据保护');
+      status.textContent='已更新当前工程的保护策略，请保存工程后再用 AI 修改。';
+    };
+  }
   function selectTab(tab){
     ++revision;
+    if(tab===$('aiTab')){
+      AIWorkspace.loadPreferences();
+      const config=AIGuard.policy(project.aiGuard);
+      for(const [key,input] of guardFields)input.checked=config[key];
+    }
     selected=tab;
     status.textContent='';
     status.classList.remove('failed');

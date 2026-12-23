@@ -9,12 +9,12 @@
 #batchDialog>button {font-weight:600;margin:4px;color:#0567c9;background:#edf5ff}
 
 .fileList {
-  inset:auto;margin:0;padding:5px;border:var(--panel-edge);border-radius:var(--island-radius);
+  inset:auto;margin:0;padding:4px;border:var(--panel-edge);border-radius:var(--island-radius);
   color:var(--ink-ui);background:#fffffffa;box-shadow:var(--overlay-shadow);font-size:13px;
-  width:min(263px,calc(100vw - 8px));overflow:auto;max-height:50dvh;overscroll-behavior:contain;
+  width:min(263px,calc(100vw - 8px));overflow:auto;max-height:calc(100dvh - 48px);overscroll-behavior:contain;
   scrollbar-width:thin
 }
-.fileList>button {justify-content:space-between;width:100%;height:clamp(24px,calc(4.16dvh - 3px),31px);padding:0 10px}
+.fileList>button {justify-content:space-between;width:100%;height:clamp(24px,3.5dvh,29px);padding:0 10px}
 .fileList button:focus-visible:not(#stage),.fileList button[aria-expanded=true] {background:var(--selected);outline-offset:-2px;color:var(--blue)}
 .fileList>button[popovertarget]::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:3px}
 .fileList small {color:var(--muted);font-size:12px}

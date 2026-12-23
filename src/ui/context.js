@@ -10,9 +10,10 @@ const ContextBar=(()=>{
   function bind(layout){
     adapt=layout;
     control(image,'annotate','标注',()=>$('annotate').click(),'标注').classList.add('primaryAction');
+    control(image,'lens','局部放大图',()=>Magnifiers.start(selected),'局部放大图').classList.add('primaryAction');
     control(image,'crop','裁切',()=>$('startCrop').click(),'裁切');
     control(image,'trim','自动去白边',()=>$('autoTrim').click(),'去白边');
-    control(image,'lens','放大镜',()=>Magnifiers.start(selected),'放大镜');
+    control(image,'sync','同步裁切/缩放',()=>FigureSuite.toggle(selected),'同步').id='figureSyncQuick';
     control(image,'replace','替换图片',()=>$('replace').click(),'替换').dataset.allowEmpty='true';
     refresh=control(image,'refresh','刷新原图',()=>FigureLinks.refresh(selected),'刷新原图');
 
@@ -39,6 +40,7 @@ const ContextBar=(()=>{
       }
       asText=n;sync();
     });
+    button(multi,'organizeGrid','整理为 Bento 便签网格','整理为网格',()=>Free.organize());
     back=control($('insert'),'back','返回表格工具',()=>{asText=null;sync()});
     back.hidden=true;
     for(const [key,icon,label] of [
@@ -62,6 +64,7 @@ const ContextBar=(()=>{
     back.hidden=!asText;
     if(mode==='image'){
       for(const b of image.querySelectorAll('button'))b.disabled=isLocked(selected)||(!b.dataset.allowEmpty&&!selected.imageAssetId);
+      FigureSuite.quick(selected);
       refresh.hidden=!host.desktop||!selected.imageSource?.linked;
     }else if(mode==='table'){
       if(nodeEl(selected))updateTableButtons(selected,nodeEl(selected),table);

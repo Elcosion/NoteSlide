@@ -6,7 +6,8 @@ const Overview=(()=>{
   let activeId,anchor,session,cancelDrag;
   const chosen=new Set(),cache=new WeakMap();
   const visible=()=>root?.matches(':popover-open');
-  const indices=()=>project.slides.flatMap((s,i)=>chosen.has(s.id)?[i]:[]);
+  const orderOf=()=>VariantOrder.indices(project);
+  const indices=()=>orderOf().filter(i=>chosen.has(project.slides[i].id));
   const indexOf=id=>project.slides.findIndex(s=>s.id===id);
   function chooseIds(ids,focus){
     chosen.clear();
@@ -15,9 +16,9 @@ const Overview=(()=>{
     anchor=activeId;
   }
   function sync(){
-    const selected=indices(),total=project.slides.length;
+    const selected=indices(),total=orderOf().length;
     const allBackup=selected.length&&selected.every(i=>project.slides[i].isBackup);
-    const count=project.slides.filter(s=>s.isBackup).length;
+    const count=VariantOrder.slides(project).filter(s=>s.isBackup).length;
     summary.textContent=(total-count)+' 页正文  ·  '+count+' 页备用';
     $('overviewSelected').textContent='已选 '+selected.length+' 页';
     for(const item of grid.children){
@@ -50,7 +51,7 @@ const Overview=(()=>{
     pane.append(image);
     for(const img of image.querySelectorAll('img')){
       const id=img.closest('[data-node]')?.dataset.node;
-      const asset=project.assets[img.dataset.logo||allCards(s).find(b=>b.id===id)?.imageAssetId];
+      const asset=project.assets[img.dataset.compare||img.dataset.logo||allCards(s).find(b=>b.id===id)?.imageAssetId];
       if(asset)miniImage(asset).then(url=>img.src=url);
     }
     cache.set(s,{revision,tile});
@@ -64,8 +65,10 @@ const Overview=(()=>{
   function update(reveal=true){
     if(!visible())return;
     session=project;
-    if(indexOf(activeId)<0)chooseIds([slide().id]);
-    const tiles=project.slides.map((s,i)=>{
+    const order=orderOf();
+    if(!order.includes(indexOf(activeId)))chooseIds([slide().id]);
+    const tiles=order.map(i=>{
+      const s=project.slides[i];
       const tile=thumbnail(s,i),name=slideTitle(s);
       tile.dataset.index=i;
       tile.classList.toggle('backup',!!s.isBackup);
@@ -76,15 +79,15 @@ const Overview=(()=>{
     });
     grid.replaceChildren(...tiles);
     sync();size();
-    if(reveal)tiles[indexOf(activeId)]?.scrollIntoView({block:'nearest'});
+    if(reveal)tiles[order.indexOf(indexOf(activeId))]?.scrollIntoView({block:'nearest'});
     root.focus({preventScroll:true});
   }
   function pick(i,mod,range){
     const id=project.slides[i].id;
     if(range){
-      const start=indexOf(anchor);
+      const order=orderOf(),start=order.indexOf(indexOf(anchor)),end=order.indexOf(i);
       if(!mod)chosen.clear();
-      for(let j=Math.min(i,start);j<=Math.max(i,start);j++)if(project.slides[j])chosen.add(project.slides[j].id);
+      for(const j of order.slice(Math.max(0,Math.min(end,start)),Math.max(end,start)+1))chosen.add(project.slides[j].id);
       activeId=id;
     }else if(mod){
       if(chosen.has(id))chosen.delete(id);else chosen.add(id);
@@ -103,6 +106,7 @@ const Overview=(()=>{
   }
   function remove(){
     const list=indices();if(!list.length||project.slides.length<2)return;
+    if(VariantUI.exclude(list)){chooseIds([slide().id]);update();return}
     if(list.length===project.slides.length)list.shift();
     const toRemove=new Set(list);
     mutate(()=>{
@@ -129,7 +133,7 @@ const Overview=(()=>{
     const mod=e.ctrlKey||e.metaKey;
     if(tile&&(mod||e.shiftKey)){pick(Number(tile.dataset.index),mod,e.shiftKey);return}
     if(!tile&&e.clientX>=scroll.getBoundingClientRect().left+scroll.clientWidth)return;
-    const source=tile?Number(tile.dataset.index):-1;
+    const visibleIndices=orderOf(),source=tile?visibleIndices.indexOf(Number(tile.dataset.index)):-1;
     const cards=[...grid.children],was=new Set(chosen);
     const origin=scroll.getBoundingClientRect(),offset=scroll.scrollTop;
     const rects=cards.map(c=>c.getBoundingClientRect());
@@ -180,8 +184,8 @@ const Overview=(()=>{
         active=true;
         scroll.setPointerCapture(e.pointerId);
         if(tile){
-          if(!chosen.has(requireValue(tile.dataset.id)))pick(source);
-          targets=indices();tile.classList.add('floating');
+          if(!chosen.has(requireValue(tile.dataset.id)))pick(visibleIndices[source]);
+          targets=indices().map(i=>visibleIndices.indexOf(i));tile.classList.add('floating');
           grid.classList.add('sorting');
         }else box=element(root,'div','overviewBox');
       }
@@ -196,7 +200,7 @@ const Overview=(()=>{
       cancelAnimationFrame(frame);box?.remove();
       if(scroll.hasPointerCapture(e.pointerId))scroll.releasePointerCapture(e.pointerId);
       if(!active){
-        if(commit&&tile)pick(source);
+        if(commit&&tile)pick(visibleIndices[source]);
         else if(commit&&!mod){chooseIds([]);sync()}
         return;
       }
@@ -205,6 +209,11 @@ const Overview=(()=>{
       if(!commit){chooseIds([...was]);sync();return}
       if(tile&&order?.some((v,i)=>v!==i)){
         mutate(()=>{
+          const variant=VariantOrder.find(project);
+          if(variant){
+            variant.slideIds=order.map(i=>project.slides[visibleIndices[i]].id);
+            current=visibleIndices[source];return;
+          }
           project.slides=order.map(i=>project.slides[i]);
           current=order.indexOf(source);
         },'移动页面');
@@ -261,13 +270,13 @@ const Overview=(()=>{
     if(mod&&(k==='z'||k==='y')){
       step(e.shiftKey||k==='y');chooseIds([slide().id]);update();return;
     }
-    if(mod&&k==='a'){chooseIds(project.slides.map(s=>s.id));return sync()}
+    if(mod&&k==='a'){chooseIds(VariantOrder.slides(project).map(s=>s.id));return sync()}
     if(mod&&k==='d')return copy();
     if(k==='delete'||k==='backspace')return remove();
     const delta={arrowleft:-1,arrowright:1,arrowup:-cols,arrowdown:cols}[k];
     if(delta){
-      const i=clamp(indexOf(activeId)+delta,0,project.slides.length-1);
-      pick(i,false,e.shiftKey);grid.children[i].scrollIntoView({block:'nearest'});
+      const order=orderOf(),i=clamp(order.indexOf(indexOf(activeId))+delta,0,order.length-1);
+      pick(order[i],false,e.shiftKey);grid.children[i].scrollIntoView({block:'nearest'});
     }
   }
   function bind(){

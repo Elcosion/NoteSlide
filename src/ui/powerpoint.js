@@ -1,11 +1,12 @@
 'use strict';
+/** @param {number[]=} indices */
 async function powerPointBytes(indices=undefined){
   completeDeck();await host.hydrate();
   await document.fonts.ready;
   AutoFit.flush();await document.fonts.ready;
   const css=globalThis.cliStyleSheet||(host.desktop?await host.sheetCSS():[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'));
   const writePptx=await loadLocalModule('pptx-write');
-  return writePptx(indices,{project,pages,css});
+  return writePptx(indices??VariantOrder.indices(project),{project,pages,css});
 }
 async function extractPowerPointTemplate(bytes){
   const reader=await loadLocalModule('pptx-read');
@@ -29,18 +30,21 @@ async function pptxTemplateBytes(encoded){
   const {data,summary}=await extractPowerPointTemplate(Uint8Array.fromBase64(encoded));
   return {encoded:data.toBase64(),summary};
 }
-function bindPowerPoint(api,hide,previewTemplate){
-  $('exportPptx').onclick=()=>{
-    hide();closeEfficiency();
+/** @param {number[]=} selection */
+function savePowerPoint(ask=false,selection=undefined){
+    const api=storage.api;
+    closeEfficiency();
     if(cropping)finishCrop(true);
     activeElement().blur();clearEditing();
     host.run(async()=>{
-      const bytes=await powerPointBytes();
-      if(api){if(!await api.pptx(bytes))return}
+      const bytes=await powerPointBytes(selection);
+      if(api){if(!await api.pptx(bytes,host.exportOptions(ask)))return}
       else downloadBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),(project.meta.title||'演示文稿')+'.pptx');
       message('已导出 PowerPoint 演示文稿。');
     });
-  };
+}
+function bindPowerPoint(api,hide,previewTemplate){
+  $('exportPptx').onclick=e=>{hide();savePowerPoint(e.shiftKey)};
   const picker=$('pptxFile');
   $('extractPptx').onclick=()=>{hide();picker.click()};
   picker.onchange=()=>{

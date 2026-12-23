@@ -43,7 +43,7 @@ const DeckDiff=(()=>{
     if(!equal([...oldIds].filter(id=>newIds.has(id)),[...newIds].filter(id=>oldIds.has(id))))
       add('order',-1,null,['slides'],'调整页面顺序');
     before.slides.forEach((s,i)=>{if(!newIds.has(s.id))add('remove',i,s.id,['slides'],'删除页面')});
-    const imageChanged=n=>n.imageAssetId&&before.assets?.[n.imageAssetId]?.src!==after.assets?.[n.imageAssetId]?.src;
+    const imageChanged=n=>[n.imageAssetId,n.compareAssetId].some(id=>id&&before.assets?.[id]?.src!==after.assets?.[id]?.src);
     after.slides.forEach((s,i)=>{
       const a=byId(before,s.id);
       if(!a){add('insert',i,s.id,['slides'],s.isBackup?'新增备用页':'新增页面');return}
@@ -91,9 +91,10 @@ const DeckDiff=(()=>{
       dest.assets[key]={...asset,id:key};
     }
     if(mapping.size){
+      if(mapping.has(fromDisk.identity?.secondaryAssetId))fromDisk.identity.secondaryAssetId=mapping.get(fromDisk.identity.secondaryAssetId);
       if(mapping.has(fromDisk.logo?.assetId))fromDisk.logo.assetId=mapping.get(fromDisk.logo.assetId);
       for(const s of fromDisk.slides)for(const n of [...s.elements,...s.freeElements||[]]){
-        for(const b of n.blocks||[n])if(mapping.has(b.imageAssetId))b.imageAssetId=mapping.get(b.imageAssetId);
+        for(const b of n.blocks||[n])for(const key of ['imageAssetId','compareAssetId'])if(mapping.has(b[key]))b[key]=mapping.get(b[key]);
       }
     }
     for(const {kind,slideId,cardId,fields,slideIndex} of changes){

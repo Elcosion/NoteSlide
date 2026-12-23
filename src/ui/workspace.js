@@ -61,7 +61,7 @@ function refreshThumb(page){
   clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
   clone.querySelectorAll('.selected,.overflow').forEach(el=>el.classList.remove('selected','overflow'));
   for(const img of clone.querySelectorAll('img')){
-    const c=allCards(s).find(c=>c.id===img.closest('[data-node]')?.dataset.node),a=project.assets[img.dataset.logo||c?.imageAssetId];
+    const c=allCards(s).find(c=>c.id===img.closest('[data-node]')?.dataset.node),a=project.assets[img.dataset.compare||img.dataset.logo||c?.imageAssetId];
     img.removeAttribute('src');
     img.loading='lazy';
     if(a) miniImage(a).then(url=>{if(img.isConnected) img.src=url});
@@ -113,7 +113,7 @@ function renderFooter(page,s,i){
     el.onblur=()=>{el.textContent=f.text;group=''};
   }
   if(numbered){
-    const doc=page.doc||project,total=doc.slides.filter(n=>!n.isBackup).length;
+    const doc=page.doc||project,total=VariantOrder.slides(doc).filter(n=>!n.isBackup).length;
     part('number',[860,507,60,18],pageLabel(i,doc)+(f.pageNumberFormat==='number-total'?' / '+total:'')).setAttribute('aria-label','页码');
   }
 }
@@ -161,7 +161,32 @@ function syncFooterAlign(){
   bar.dataset.align=value;
   for(const b of bar.children)b.setAttribute('aria-pressed',String(b.getAttribute('data-position')===value));
 }
+function bindInspectorSize(){
+  const grip=$('inspectorGrip'),rail=requireValue(grip.parentElement),key='noteslide.inspectorWidth';
+  function apply(width,save=false){
+    const w=clamp(Math.round(width),220,400);
+    document.documentElement.style.setProperty('--inspector',w+'px');
+    if(save)try{localStorage.setItem(key,String(w))}catch{}
+  }
+  try{const width=Number(localStorage.getItem(key));if(width)apply(width)}catch{}
+  grip.ondblclick=()=>apply(292,true);
+  grip.onpointerdown=e=>{
+    if(e.button!==0)return;
+    const x=e.clientX,start=rail.offsetWidth;
+    grip.setPointerCapture(e.pointerId);
+    rail.classList.add('resizing');
+    grip.onpointermove=ev=>apply(start+x-ev.clientX);
+    grip.onlostpointercapture=()=>{
+      grip.onpointermove=null;
+      apply(rail.offsetWidth,true);
+      rail.classList.remove('resizing');
+    };
+  };
+}
 function bindWorkspace(){
+  bindInspectorSize();
+  $('pageDensity').onchange=()=>mutate(()=>{slide().density=$('pageDensity').value},'调整本页密度');
+  $('globalDensity').onchange=()=>mutate(()=>{const d=$('globalDensity').value;if(d==='local'){delete project.theme.forceDensity;delete project.theme.density}else{project.theme.density=d;project.theme.forceDensity=true}},'调整全稿密度');
   const panel=requireValue(document.querySelector('aside'));
   for(const event of ['pointerover','pointerdown','focusin','click','wheel'])
     panel.addEventListener(event,flushInspector,true);
@@ -208,6 +233,7 @@ function bindWorkspace(){
       record('','设置页脚');
       if(key==='hideFooter') slide().hideFooter=eventChecked(e);
       else project.footer[key]=key==='pageNumberFormat'?eventInput(e).value:eventChecked(e);
+      updateLayoutPanel();
       pages.forEach((p,i)=>{if(key!=='hideFooter'||i===current){renderFooter(p,project.slides[i],i);changed(p)}});
     };
   }
@@ -256,15 +282,14 @@ function showLayouts(switching){
   const dialog=$('newDialog');
   dialog.dataset.switching=String(switching);
   $('layoutTitle').textContent=switching?'切换版式':'新建页面';
+  PaperControls.pages(switching);
   if(!$('newLayouts').childElementCount){
     for(const [key,label] of Object.entries(layouts)){
       const b=button($('newLayouts'),'',label,'',()=>{
         dialog.close();
         
-        mutate(()=>{
-          if(dialog.dataset.switching==='true') switchLayout(slide(),key);
-          else project.slides.splice(++current,0,createSlide(key));
-        },dialog.dataset.switching==='true'?'切换版式':'新建页面');
+        if(dialog.dataset.switching==='true')mutate(()=>switchLayout(slide(),key),'切换版式');
+        else PaperControls.create(key);
       });
       b.dataset.layout=key;
       b.innerHTML=wireframe(key);

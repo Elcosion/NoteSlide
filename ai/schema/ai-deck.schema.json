@@ -208,6 +208,47 @@
     "defaultRevealEnabled": {
       "type": "boolean",
       "default": false
+    },
+    "stylePreference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "enum": [
+            "apple-light",
+            "dark-keynote",
+            "swiss-paper",
+            "pure-white"
+          ]
+        },
+        "showAccents": {
+          "type": "boolean"
+        },
+        "showNumbers": {
+          "type": "boolean"
+        },
+        "inlineNumbers": {
+          "type": "boolean"
+        },
+        "tableStyle": {
+          "enum": [
+            "apple-clean",
+            "three-line",
+            "theme-header",
+            "zebra-data",
+            "compare-highlight"
+          ]
+        },
+        "imageRadiusPt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minBodyPt": {
+          "type": "number",
+          "minimum": 11,
+          "maximum": 96
+        }
+      }
     }
   },
   "required": [
@@ -601,6 +642,15 @@
             "type": "object",
             "description": "Additional image, table or body block attached to the same card."
           }
+        },
+        "tableStyle": {
+          "enum": [
+            "apple-clean",
+            "three-line",
+            "theme-header",
+            "zebra-data",
+            "compare-highlight"
+          ]
         }
       },
       "required": [],
@@ -801,12 +851,7 @@
               "exclusiveMinimum": 0
             }
           },
-          "required": [
-            "x",
-            "y",
-            "w",
-            "h"
-          ],
+          "required": [],
           "additionalProperties": false
         },
         "zIndex": {
@@ -958,6 +1003,56 @@
         },
         "elementId": {
           "$ref": "#/$defs/id"
+        },
+        "relativeTo": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+        },
+        "position": {
+          "enum": [
+            "left",
+            "right",
+            "above",
+            "below",
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right",
+            "center"
+          ]
+        },
+        "offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "matchWidthOf": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+        },
+        "matchHeightOf": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+        },
+        "avoidOverlapWith": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+          },
+          "maxItems": 160
+        },
+        "tableStyle": {
+          "enum": [
+            "apple-clean",
+            "three-line",
+            "theme-header",
+            "zebra-data",
+            "compare-highlight"
+          ]
         }
       },
       "additionalProperties": false,
@@ -998,6 +1093,88 @@
               }
             ]
           }
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "rect": {
+                  "required": [
+                    "x"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "relativeTo"
+              ]
+            },
+            {
+              "required": [
+                "position"
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "rect": {
+                  "required": [
+                    "y"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "relativeTo"
+              ]
+            },
+            {
+              "required": [
+                "position"
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "rect": {
+                  "required": [
+                    "w"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "matchWidthOf"
+              ]
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "rect": {
+                  "required": [
+                    "h"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "matchHeightOf"
+              ]
+            }
+          ]
         }
       ]
     },

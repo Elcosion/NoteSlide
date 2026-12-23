@@ -68,13 +68,43 @@ const PowerPointExport=(()=>{
     if(!data.startsWith('data:image/png;'))throw Error('图片过大，请降低原图尺寸');
     return data;
   }
-  async function picture(slide,el,{project,box}){
+  function figureTag(slide,label,r,color='202026'){
+    slide.addText(label,{...r,color,fontSize:11,bold:true,margin:0,align:'center',valign:'middle',
+      fill:{color:'FFFFFF',transparency:4},fit:'shrink',wrap:false,objectName:'NoteSlide Figure Label'});
+  }
+  async function picture(slide,el,state){
+    const {project,box}=state;
+    if(el.querySelector('.linkedDetails')){
+      for(const detail of el.querySelectorAll('.linkedDetail')){
+        const r=box(detail),svg=detail.querySelector('svg').cloneNode(true);
+        const ctx=canvas(r.w*288,r.h*288);
+        svg.setAttribute('width',String(ctx.canvas.width));svg.setAttribute('height',String(ctx.canvas.height));
+        ctx.drawImage(await bitmap(svgURI(xml(svg))),0,0);
+        slide.addImage({...r,data:png(ctx),objectName:'NoteSlide ROI'});
+        const tag=detail.querySelector('.detailNumber');
+        figureTag(slide,tag.textContent,box(tag),state.color(getComputedStyle(tag).color).color);
+      }
+      return;
+    }
+    const r=box(el),second=el.querySelector('img[data-compare]');
+    if(second){
+      for(const [i,caption] of ['前','后'].entries()){
+        const rect={...r,x:r.x+i*r.w*.51,w:r.w*.49};
+        await picturePart(slide,el,project,rect,i?second:null);
+        figureTag(slide,caption,{x:rect.x+rect.w/2-.15,y:r.y+r.h-.27,w:.3,h:.24});
+      }
+    }else await picturePart(slide,el,project,r,null);
+    const tag=el.querySelector('.figureLabel');
+    if(tag)figureTag(slide,tag.textContent,box(tag));
+  }
+  async function picturePart(slide,el,project,r,second){
     const logo=el.classList.contains('pageLogo');
-    const block=logo?project.logo:el.nodeModel,asset=project.assets[logo?block.assetId:block.imageAssetId];
-    const img=el.querySelector('img');
+    const img=second||el.querySelector('img');
+    const block=logo?{assetId:img?.dataset.logo,opacity:Number(img?.style.opacity||1)}:el.nodeModel;
+    const asset=project.assets[logo?block.assetId:second?.dataset.compare||block.imageAssetId];
     if(!asset||!img)return;
-    const r=box(el),{crop,visible,w,h,dx,dy,scale}=place(r,asset,block);
-    const overlay=el.querySelector('.annotationLayer');
+    const {crop,visible,w,h,dx,dy,scale}=place(r,asset,block);
+    const overlay=!second&&el.querySelector('.annotationLayer');
     const vector=asset.mimeType==='image/svg+xml';
     if(!(visible.w>0&&visible.h>0))return;
     const opts={...visible,objectName:logo?'NoteSlide Logo':'NoteSlide Image',
@@ -108,6 +138,8 @@ const PowerPointExport=(()=>{
   // Isolate the math atom, embed only its KaTeX font faces, then capture
   // at four device pixels per point. Keep all surrounding text editable.
   async function formula(slide,atom,state){
+    const tag=atom.querySelector('.eqNumber');
+    if(tag)slide.addText(tag.textContent,{...state.box(tag),...textStyle(tag,state),margin:0,align:'right',fit:'shrink'});
     const el=atom.querySelector('.katex')||atom,r=state.box(el),style=getComputedStyle(atom);
     const pad=2,w=r.w*72+pad*2,h=r.h*72+pad*2;
     const wrapper=document.createElement('div');
@@ -141,6 +173,7 @@ const PowerPointExport=(()=>{
   }
   function runs(field,state){
     const text=[];
+    if(field.dataset.figurePrefix)text.push({text:field.dataset.figurePrefix+' ',options:{...textStyle(field,state),bold:true}});
     for(const p of field.querySelectorAll(':scope > .para')){
       const start=text.length;
       for(const el of p.children){
@@ -176,6 +209,11 @@ const PowerPointExport=(()=>{
     }
     // Mixed equations use line fragments at Chromium's measured positions,
     // avoiding reflow into the transparent equation images in PowerPoint.
+    if(field.dataset.figurePrefix&&first){
+      const start=first.firstElementChild;
+      const r=start?state.box(start):state.box(first),w=opts.fontSize*field.dataset.figurePrefix.length*.01;
+      slide.addText(field.dataset.figurePrefix,{...opts,...r,x:r.x-w,w,align:'right',bold:true,wrap:false});
+    }
     for(const para of field.querySelectorAll(':scope > .para')){
       const bullet=para.dataset.list;
       if(bullet==='number'||bullet==='bullet'){
@@ -210,7 +248,7 @@ const PowerPointExport=(()=>{
     const base=state.color(getComputedStyle(el.closest('.card,.sheet')).backgroundColor);
     const bg=base.transparency===100?state.color(getComputedStyle(el.closest('.sheet')).backgroundColor).color:base.color;
     const none={type:'none',pt:0};
-    const pad=(n.compact?9:12)/72;
+    const pad=(n.compact?6:12)/72;
     const decimal=new Map(),measure=canvas(1,1);
     const rows=n.rows.map(()=>[]);
     for(const cell of grid.querySelectorAll('.cell')){
@@ -218,11 +256,11 @@ const PowerPointExport=(()=>{
       const span=n.merges?.find(m=>m.row===i&&m.col===j);
       const style=textStyle(cell,state),head=i===0&&n.hasHeaderRow;
       const css=getComputedStyle(cell),fill=state.color(css.backgroundColor);
-      const line={type:'solid',pt:head?1:.5,color:state.color(css.borderBottomColor).color};
+      const border=(width,color)=>parseFloat(width)?{type:'solid',pt:parseFloat(width)*.75,color:state.color(color).color}:none;
       const options={...style,bold:head||style.bold,subscript:false,superscript:false,
         align:n.colAligns[j]==='decimal'?'center':n.colAligns[j],valign:'middle',rowspan:span?.rowSpan,colspan:span?.colSpan,
         fill:{color:mix('#'+fill.color,'#'+bg,1-fill.transparency/100)},
-        margin:[0,pad,0,pad],border:[none,none,cell.classList.contains('tableLast')?none:line,none]};
+        margin:[0,pad,0,pad],border:[border(css.borderTopWidth,css.borderTopColor),none,border(css.borderBottomWidth,css.borderBottomColor),none]};
       rows[i].push({text:runs(cell,state),options});
       // Native cells have no decimal alignment in PowerPoint. Recompute a
       // left margin in the exported face and keep the number editable.
@@ -243,7 +281,7 @@ const PowerPointExport=(()=>{
       });
     }
     slide.addTable(rows,{...r,objectName:'NoteSlide Table',autoPage:false,
-      rowH:r.h/n.rows.length,colW:n.colWeights.map(w=>r.w*w/total),
+      rowH:grid.dataset.heights.split(',').map(v=>Number(v)/72),colW:n.colWeights.map(w=>r.w*w/total),
       margin:[0,pad,0,pad],paraSpaceAfter:0,paraSpaceBefore:0,fontSize:n.fontSizePt||12.5});
     for(const atom of grid.querySelectorAll('.math'))await formula(slide,atom,state);
   }
@@ -251,21 +289,25 @@ const PowerPointExport=(()=>{
     const r=state.box(el),s=getComputedStyle(el),st=el.nodeModel?.style;
     const t=state.project.theme.surface;
     const radius=Math.min(r.w/2,r.h/2,(parseFloat(s.borderTopLeftRadius)||0)/96);
-    const border=s.boxShadow.match(/rgb\([^)]*\)/)?.[0]||t?.cardBorderColor||st?.borderColor;
+    const border=s.boxShadow.includes('inset')?s.boxShadow.match(/rgb\([^)]*\)/)?.[0]||t?.cardBorderColor||st?.borderColor:null;
     slide.addShape(radius?'roundRect':'rect',{...r,objectName:card?'NoteSlide Card':'NoteSlide Accent',
       rectRadius:radius,fill:state.color(s.backgroundColor),
-      line:card&&border?{color:state.color(border).color,width:t?.cardBorderWidthPt??st?.borderWidthPt??.5}:{type:'none'},
-      shadow:card&&(t?.cardShadow??st?.shadow)?{type:'outer',blur:9,angle:90,offset:2.7,color:'202020',opacity:.095}:undefined});
+      line:card&&border?{color:state.color(border).color,width:t?.cardBorderWidthPt||st?.borderWidthPt||.5}:{type:'none'},
+      shadow:card&&(el.nodeModel?.paperLook?.shadow??t?.cardShadow??st?.shadow)?{type:'outer',blur:9,angle:90,offset:2.7,color:'202020',opacity:.095}:undefined});
   }
   async function draw(slide,el,state){
     if(el.matches('.editOnly,[hidden]')||!el.getBoundingClientRect().width)return;
     if(el.matches('.card')){
-      if(state.project.theme.surface?.presetId!=='pure-white')shape(slide,el,state,true);
+      if(!el.classList.contains('fullFigure')&&(state.project.theme.surface?.presetId!=='pure-white'||el.nodeModel?.paperLook))shape(slide,el,state,true);
       for(const b of el.children)await draw(slide,b,state);
     }else if(el.matches('.slideProgress')){
       shape(slide,el,state);
       shape(slide,el.firstElementChild,state);
-    }else if(el.matches('.stripe'))shape(slide,el,state);
+    }else if(el.matches('.orgBadge')){
+      shape(slide,el,state);
+      slide.addText(el.textContent,{...state.box(el),fontFace:fonts(state.project,null)[0],fontSize:9.5,
+        margin:0,color:state.color(getComputedStyle(el).color).color,align:'center',valign:'middle',wrap:false,fit:'shrink'});
+    }else if(el.matches('.stripe,.orgBar,.orgDivider'))shape(slide,el,state);
     else if(el.matches('.slot,.pageLogo'))await picture(slide,el,state);
     else if(el.matches('.dataTable'))await table(slide,el,state);
     else if(el.matches('.field')){

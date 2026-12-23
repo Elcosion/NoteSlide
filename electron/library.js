@@ -23,6 +23,25 @@ function libraryStore(root,atomic){
     if(fs.existsSync(index)&&fs.lstatSync(index).isSymbolicLink())throw Error('素材索引不支持链接');
     const records=list();
     if(action==='list')return records;
+    if(action==='rename'||action==='touch'||action==='remove'){
+      const ids=action==='remove'?entry:[entry?.id];
+      if(!Array.isArray(ids)||!ids.length||ids.some(id=>typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)))throw Error('素材编号无效');
+      const selected=new Set(ids),items=records.filter(r=>selected.has(r.id));
+      if(items.length!==selected.size)throw Error('素材已更改，请重新打开素材库');
+      if(action==='remove'){
+        const files=items.map(r=>path.join(assets,r.id+'.noteslide'));
+        if(files.some(f=>fs.existsSync(f)&&!fs.lstatSync(f).isFile()))throw Error('素材库不支持文件链接');
+        // Commit the catalog first. A failed index write must never cost the original.
+        atomic(index,JSON.stringify(records.filter(r=>!selected.has(r.id))));
+        for(const file of files)if(fs.existsSync(file))fs.unlinkSync(file);
+        return true;
+      }
+      if(action==='rename'){
+        if(typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>90)throw Error('请检查素材名称');
+        items[0].name=entry.name.trim();
+      }else items[0].time=Date.now();
+      atomic(index,JSON.stringify(records));return items[0];
+    }
     if(action==='get'){
       if(typeof entry!=='string'||!/^[a-f0-9-]{36}$/.test(entry)||!records.some(n=>n.id===entry))throw Error('找不到素材');
       const file=path.join(assets,entry+'.noteslide'),stat=fs.lstatSync(file);
@@ -32,19 +51,14 @@ function libraryStore(root,atomic){
     if(action!=='add'||!types.includes(entry?.type)||typeof entry.name!=='string'||!entry.name.trim()||
        typeof entry.tags!=='string'||entry.tags.length>120||entry.name.length>90)throw Error('请检查素材名称与标签');
     const {type,name,tags,bytes}=entry;
-    const record={id:randomUUID(),type,name,tags};
+    const record={id:randomUUID(),type,name,tags,time:Date.now()};
     create(path.join(assets,record.id+'.noteslide'),bytes);
     atomic(index,JSON.stringify([record,...records]));
     return record;
   };
 }
-function bindLibrary({handle,destination,atomic,app}){
+function bindLibrary({handle,atomic,app}){
   const store=libraryStore(path.join(app.getPath('userData'),'library'),atomic);
   handle('library',(_,action,entry)=>store(action,entry));
-  handle('public-copy',async({win},bytes)=>{
-    const file=await destination(win,'noteslide','保存公开副本','演示文稿_public.noteslide');
-    if(!file)return false;
-    create(file,bytes);return true;
-  });
 }
 module.exports={bindLibrary,libraryStore,create};

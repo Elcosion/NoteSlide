@@ -2,7 +2,12 @@
 function pageLabel(i,doc=project){
   const backup=!!doc.slides[i]?.isBackup;
   let n=0;
-  for(let j=0;j<=i;j++)if(!!doc.slides[j].isBackup===backup)n++;
+  if(doc.activeVariantId){
+    for(const j of VariantOrder.indices(doc)){
+      if(!!doc.slides[j].isBackup===backup)n++;
+      if(j===i)break;
+    }
+  }else for(let j=0;j<=i;j++)if(!!doc.slides[j].isBackup===backup)n++;
   return (backup?'B':'')+n;
 }
 function numberThumb(parent,s,i,doc=project){
@@ -24,6 +29,8 @@ function setBackup(indices,value){
     drawProgress(page,s,project);changed(page,0);
   }
   $('backup').checked=!!slide().isBackup;
+  PageControls.backups(VariantOrder.indices(project));
+  PageControls.count(current);
   updatePDFSwitch();
 }
 function ThemeSlotDots(container,set){
@@ -48,7 +55,7 @@ function ThemeSlotDots(container,set){
 const printWithBackups=new WeakSet();
 function pdfIncludesBackup(){return printWithBackups.has(project)}
 function updatePDFSwitch(on=pdfIncludesBackup()){
-  const toggle=$('pdfBackup'),n=project.slides.filter(s=>s.isBackup).length,total=project.slides.length;
+  const toggle=$('pdfBackup'),view=VariantOrder.slides(project),n=view.filter(s=>s.isBackup).length,total=view.length;
   if(n&&on)printWithBackups.add(project);else printWithBackups.delete(project);
   toggle.hidden=!n;
   toggle.setAttribute('aria-pressed',String(!!n&&on));
@@ -59,7 +66,7 @@ function updatePDFSwitch(on=pdfIncludesBackup()){
 // Hidden input values reflect into the value attribute. This also updates
 // the button states after Undo, opening a document or switching pages.
 function bindSegments(){
-  for(const root of document.querySelectorAll('.segments')){
+  for(const root of document.querySelectorAll('.segments:has(input)')){
     const input=requireValue(root.querySelector('input')),options=root.querySelectorAll('button');
     const spacing=input.id==='spacing';
     function reflect(){
@@ -91,7 +98,7 @@ function bindRibbon(){
   $('pdfBackup').onclick=()=>updatePDFSwitch(!pdfIncludesBackup());
   const ribbon=$('ribbon'),tools=$('textGroup'),more=$('moreFormat'),panel=$('morePanel');
   const controls=Array.from(tools.children).filter(el=>el!==more&&el!==panel);
-  const batches=['[data-list],#lineControl','[data-mark=underline],[data-mark=sup],[data-mark=sub]','[data-align]','#resetSize,#decrease,#increase','#symbolsBtn,#formula','[data-mark],#textColor','#size','#painter','#fontChoice'];
+  const batches=['[data-list],#lineControl','[data-mark=underline],[data-mark=sup],[data-mark=sub]','[data-align]','#resetSize,#decrease,#increase','#symbolsBtn,#formula,#insertVariable','[data-mark],#textColor','#size','#painter','#fontChoice'];
   // Cache thresholds per density. During a rail animation only move controls
   // when a complete group crosses a breakpoint, never on every animation frame.
   const widths=new Map();

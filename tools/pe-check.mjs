@@ -8,9 +8,9 @@ import {NtExecutable,NtExecutableResource,VersionInfo} from '../resources/packag
 import zip from '../src/vendor/fflate.js';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
-const root='release/NoteSlide-win32-x64-4.0.0/';
+const root='release/NoteSlide-win32-x64-5.0.0/';
 const exe=root+'NoteSlide.exe';
-const dest='artifacts/v4.0/';
+const dest='artifacts/v5.0/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const read=path=>fs.readFileSync(path);
 const parse=buf=>NtExecutableResource.from(NtExecutable.from(buf,{ignoreCert:true})).entries;
@@ -65,12 +65,12 @@ const ratio=blue/65536;
 assert(ratio>.40,'NoteSlide brand color absent');
 const versions=VersionInfo.fromEntries(entries);
 assert.equal(versions.length,1);
-const expected={ProductName:'NoteSlide',FileDescription:'NoteSlide 科研演示编辑器',FileVersion:'4.0.0.0',
-  ProductVersion:'4.0.0',InternalName:'NoteSlide',OriginalFilename:'NoteSlide.exe'};
+const expected={ProductName:'NoteSlide',FileDescription:'NoteSlide 科研演示编辑器',FileVersion:'5.0.0.0',
+  ProductVersion:'5.0.0',InternalName:'NoteSlide',OriginalFilename:'NoteSlide.exe'};
 const fields=versions[0].getStringValues({lang:1033,codepage:1200});
 for(const [key,value] of Object.entries(expected))assert.equal(fields[key],value);
-assert.equal(versions[0].fixedInfo.fileVersionMS,(4<<16)|0);
-assert.equal(versions[0].fixedInfo.productVersionMS,(4<<16)|0);
+assert.equal(versions[0].fixedInfo.fileVersionMS,(5<<16)|0);
+assert.equal(versions[0].fixedInfo.productVersionMS,(5<<16)|0);
 assert.equal(versions[0].fixedInfo.fileVersionLS,0);
 assert.equal(versions[0].fixedInfo.productVersionLS,0);
 const native=JSON.parse(execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
@@ -82,7 +82,7 @@ const result={exe,sha256:hash(binary),fields,groups:group.length,sizes,iconHashe
 if(process.argv.includes('--all')){
   result.wrappers=[];
   for(const variant of ['Portable','Setup']){
-    const file='release/NoteSlide-'+variant+'-4.0.0-x64.exe';
+    const file='release/NoteSlide-'+variant+'-5.0.0-x64.exe';
     const data=read(file),all=parse(data);
     const groups=all.filter(x=>x.type===14);
     assert.equal(groups.length,1);
@@ -111,6 +111,6 @@ if(process.argv.includes('--all')){
   }
 }
 fs.writeFileSync(dest+'exe_icon_extracted.png',extracted);
-fs.mkdirSync('output/v4.0',{recursive:true});
-fs.writeFileSync('output/v4.0/pe.json',JSON.stringify(result,null,2));
+fs.mkdirSync('output/v5.0',{recursive:true});
+fs.writeFileSync('output/v5.0/pe.json',JSON.stringify(result,null,2));
 console.log('PE and Windows index 0 OK',sizes,ratio,native,fields);

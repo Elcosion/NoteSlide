@@ -26,7 +26,7 @@
 .pageLogo img {width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .logoCorner,.logoGuide {display:none}
 @media screen {
-  body:not(.preview,.cropping) #deck .pageLogo {cursor:grab;user-select:none}
+  body:not(.preview,.cropping) #deck .pageLogo.orgPrimary {cursor:grab;user-select:none}
   body:not(.preview,.cropping) #deck .pageLogo:hover {outline:1pt dashed #97c5ff}
   body:not(.preview,.cropping) #deck .pageLogo.logoActive {outline:1.15pt solid #007aff}
   body:not(.preview,.cropping) #deck .pageLogo:active {cursor:grabbing}
@@ -42,3 +42,17 @@
   .guide-y {left:0;right:0;height:1pt}
   .cropping .pageLogo {pointer-events:none;opacity:.3}
 }
+
+.orgSecondary,.orgDivider,.orgBar,.orgWatermark,.orgBadge {pointer-events:none;position:absolute;z-index:12}
+.orgBadge {font:600 9.5pt/16pt "Noto Sans SC","Microsoft YaHei",sans-serif;padding:0 10pt;top:5pt;right:40pt;border-radius:8pt;
+   color:var(--ns-primary);background:color-mix(in srgb,var(--ns-card) 86%,var(--accent));max-width:450pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orgBadge.orgCenter {left:50%;right:auto;transform:translateX(-50%)}
+.orgBadge.orgLeft {right:auto;left:40pt}
+.orgDivider {background:var(--ns-rule)}
+.orgBar {height:2pt;bottom:0;left:0;right:0;background:var(--org-color)}
+#logoPanel #orgBadge {margin:12px 0 6px;height:30px;padding:0 8px;width:100%;font-size:12px}
+.orgOptions {display:flex;gap:2px;background:#8881;padding:3px;margin:6px 0;border-radius:10px}
+.orgOptions button,#orgExtract,#orgAdd,#orgRemove {font-size:12px;flex:1;padding:5px 3px;border-radius:8px}
+.orgOptions button[aria-pressed=true] {color:var(--blue);box-shadow:0 1px 4px #0001;background:#007aff0d}
+#orgExtract {margin-top:6px;color:var(--blue);width:100%;background:#007aff0d}
+.orgTitle {font-size:12px;margin-top:10px}

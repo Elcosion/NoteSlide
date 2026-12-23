@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const ctx=vm.createContext({crypto,structuredClone});
 for(const name of ['core/schema','core/sync','core/bento','core/layouts','core/migrate','core/table-merge',
-  'core/magnifier','core/ai-compiler','core/ai-edits','render/table','render/annotation','ui/colors','ui/templates','ui/presets']){
+  'core/magnifier','core/ai-compiler','core/ai-guard','core/ai-edits','render/table','render/annotation','ui/colors','ui/templates','ui/presets']){
   vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),ctx,{filename:name});
 }
 const {AIEdit:A,plain,Bento,env}=vm.runInContext('({AIEdit,plain,Bento,env:{makeTable,makeBlock,makePaper,presets}})',ctx);
@@ -117,7 +117,8 @@ test('full locks guard edits, removal, lock clearing, theme and replacement via 
   }
   const copy=structuredClone(doc);
   A.apply(copy,{action:'set_cell',slideId:s.id,cardKey:'table',row:2,col:2,value:'9'});
-  A.guard(doc,copy);
+  assert.throws(()=>A.guard(doc,copy),{code:'DATA_INTEGRITY_VIOLATION'});
+  A.guard(doc,copy,true);
   s.aiLock={locked:true};copy.slides[0].aiLock={locked:true};
   assert.throws(()=>A.guard(doc,copy),{code:'AI_LOCKED'});
 });

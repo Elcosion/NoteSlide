@@ -1,0 +1,13 @@
+@media screen {
+  #workspace:has(#powerPointChoice:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
+  #powerPointChoice{justify-self:center;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:4px 6px;max-width:100%;background:var(--panel,white);border-radius:16px;box-shadow:var(--float-shadow);font-size:12px}
+  #powerPointChoice span{padding-inline:10px;color:var(--muted)}
+  #powerPointChoice button{font-weight:500}
+  #powerPointChoice #organizeSlide:enabled{background:var(--selected);color:var(--blue)}
+  .preview #powerPointChoice,.preview #contextHint{display:none}
+  .preview #workspace:has(#powerPointChoice){grid-template-rows:minmax(0,1fr) auto}
+  #contextHint{position:absolute;left:3px;top:0;line-height:36px;font-size:12px;max-width:calc(100% - 413px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #status:not(:empty)+#contextHint{display:none}
+  #disabledHint{position:fixed;inset:auto;margin:0;border:none;padding:6px 10px;border-radius:9px;color:#fff;background:#24242aef;box-shadow:var(--float-shadow);font:12px/1.4 var(--font-ui);pointer-events:none;max-width:min(285px,85vw)}
+  @container (max-width: 580px){#powerPointChoice span{display:none}#powerPointChoice button{font-size:11px;padding-inline:6px}}
+}

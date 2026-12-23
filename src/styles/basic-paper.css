@@ -1,0 +1,25 @@
+@media screen{
+  #library{width:min(640px,92vw)}
+  #cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #cards button{text-align:center}
+  #cards svg{max-height:108px}
+  .newPageGroup{display:flex;gap:1px;align-items:center}
+  #newPage{border-radius:9px 2px 2px 9px;font-size:12px;padding:5px 3px}
+  #newPageMenu{border-radius:2px 9px 9px 2px;width:18px;padding:5px 2px;height:26px}
+  #newPageMenu svg{width:12px;height:12px}
+  #pageTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+  #pageTypes button{padding:12px 15px;border:1px solid var(--rule);border-radius:13px;background:var(--soft);text-align:left;font-size:14px;font-weight:600}
+  #pageTypes small{display:block;font-size:11px;opacity:.75;margin-top:5px;font-weight:400}
+  #pageTypes button:hover,#recentPages button:hover{border-color:var(--blue);color:var(--blue)}
+  #recentPages{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:14px}
+  #recentPages button{border:1px solid var(--rule);border-radius:9px;padding:6px 10px}
+  #paperControl{margin:0 0 12px}
+  #paperControl .segments{display:flex}
+  #paperControl button{padding-inline:3px;flex:1;white-space:nowrap}
+  #paperParts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  #paperParts label,#paperDimensions label{display:flex;gap:5px;align-items:center;justify-content:flex-start;margin:0;font-size:12px;cursor:pointer}
+  #paperParts input{margin:0;accent-color:var(--blue)}
+  #paperDimensions{display:flex;justify-content:space-between;gap:5px;margin:10px 0}
+  #paperDimensions input{min-width:0;width:53px;padding:5px;border-radius:6px}
+  @container (max-width:239px){#paperControl button{font-size:11px}}
+}

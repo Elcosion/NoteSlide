@@ -5,14 +5,14 @@ SetFont "Microsoft YaHei UI" 9
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 Name "NoteSlide"
-BrandingText "NoteSlide 4.0.0"
+BrandingText "NoteSlide 5.0.0"
 OutFile "@OUT@"
 !define MUI_ICON "@APPICON@"
 !define MUI_UNICON "@APPICON@"
-VIProductVersion "4.0.0.0"
+VIProductVersion "5.0.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "NoteSlide"
-VIAddVersionKey /LANG=1033 "ProductVersion" "4.0.0"
-VIAddVersionKey /LANG=1033 "FileVersion" "4.0.0.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "5.0.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "5.0.0.0"
 VIAddVersionKey /LANG=1033 "FileDescription" "NoteSlide Setup"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "NoteSlide"
 !include "x64.nsh"
@@ -279,6 +279,7 @@ FunctionEnd
   ${EndIf}
   WriteRegStr HKCU "${Owner}" "" "${Caption}"
   WriteRegStr HKCU "${Owner}\DefaultIcon" "" '"$INSTDIR\${Ico}",0'
+  WriteRegStr HKCU "${Owner}\shell" "" "open"
   WriteRegStr HKCU "${Owner}\shell\open\command" "" '"$INSTDIR\NoteSlide.exe" "%1"'
   WriteRegStr HKCU "${Extension}" "" "${Code}"
   IfErrors setupError
@@ -322,7 +323,7 @@ Section "NoteSlide"
   CreateShortcut "${MENU}\NoteSlide.lnk" "$INSTDIR\NoteSlide.exe" "" "$INSTDIR\${APPICO}" 0
 
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "NoteSlide"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "4.0.0"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "5.0.0"
   WriteRegStr HKCU "${APPKEY}" "Publisher" "NoteSlide"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\NoteSlide.exe,0"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"

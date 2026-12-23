@@ -23,6 +23,7 @@ const bundles={
 const lazy=Object.fromEntries(Object.entries(bundles).map(([name,[paths,value]])=>[name,'(function(){\n'+paths.map(f=>read('src/'+f)).join('\n;\n')+'\n;globalThis["ns:'+name+'"]='+value+';\n}).call(globalThis);']));
 function scripts(doc,web=false){
   return licenses+'\n;\n'+files.map(name=>name==='sample.js'?'const sample='+JSON.stringify(doc):
+    name==='ui/player-export.js'?read('src/'+name).replace('/* ink-runtime */""',()=>JSON.stringify(read('src/core/ink-stroke.js'))):
     name==='host/modules.js'&&web?read('src/'+name).replace('{/* bundled-modules */}',()=>JSON.stringify(lazy)):read('src/'+(vendor.includes(name)?'vendor/':'')+name)).join('\n;\n');
 }
 export function desktop(app){
@@ -57,4 +58,4 @@ const bundled=bare.replace('font-src data:', 'font-src data: blob:').replace("sc
   .replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script>'+js+'</script></body>');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/index.html',bundled);
-console.log('NoteSlide 4.0 · dist/index.html');
+console.log('NoteSlide 5.0.0 · dist/index.html');

@@ -1,0 +1,1792 @@
+TAP version 13
+# Subtest: the three switches compose without overwriting authored accents
+ok 1 - the three switches compose without overwriting authored accents
+  ---
+  duration_ms: 1.8211
+  type: 'test'
+  ...
+# Subtest: Synthetic inline titles and step labels reclaim their own stripe width, all nine slides restore
+ok 2 - Synthetic inline titles and step labels reclaim their own stripe width, all nine slides restore
+  ---
+  duration_ms: 20.3745
+  type: 'test'
+  ...
+# Subtest: a hidden top row yields to the body across reflow and dragging, overlaid synthetic figure remains unchanged
+ok 3 - a hidden top row yields to the body across reflow and dragging, overlaid synthetic figure remains unchanged
+  ---
+  duration_ms: 14.1883
+  type: 'test'
+  ...
+# Subtest: hidden banner keeps the visible center, dragging, reset, and breathing gap through revive
+ok 4 - hidden banner keeps the visible center, dragging, reset, and breathing gap through revive
+  ---
+  duration_ms: 9.362
+  type: 'test'
+  ...
+# Subtest: AI layout cover-minimal
+ok 5 - AI layout cover-minimal
+  ---
+  duration_ms: 4.0738
+  type: 'test'
+  ...
+# Subtest: AI layout section-divider
+ok 6 - AI layout section-divider
+  ---
+  duration_ms: 0.443
+  type: 'test'
+  ...
+# Subtest: AI layout three-column-cards
+ok 7 - AI layout three-column-cards
+  ---
+  duration_ms: 4.5948
+  type: 'test'
+  ...
+# Subtest: AI layout two-figure-compare
+ok 8 - AI layout two-figure-compare
+  ---
+  duration_ms: 1.9554
+  type: 'test'
+  ...
+# Subtest: AI layout single-figure-conclusion
+ok 9 - AI layout single-figure-conclusion
+  ---
+  duration_ms: 1.1731
+  type: 'test'
+  ...
+# Subtest: AI layout four-metrics
+ok 10 - AI layout four-metrics
+  ---
+  duration_ms: 1.7549
+  type: 'test'
+  ...
+# Subtest: AI layout four-grid
+ok 11 - AI layout four-grid
+  ---
+  duration_ms: 1.0433
+  type: 'test'
+  ...
+# Subtest: AI layout six-grid
+ok 12 - AI layout six-grid
+  ---
+  duration_ms: 1.3172
+  type: 'test'
+  ...
+# Subtest: AI layout wide-figure-two-notes
+ok 13 - AI layout wide-figure-two-notes
+  ---
+  duration_ms: 1.5867
+  type: 'test'
+  ...
+# Subtest: AI layout side-figure-notes
+ok 14 - AI layout side-figure-notes
+  ---
+  duration_ms: 1.7508
+  type: 'test'
+  ...
+# Subtest: AI layout summary-split
+ok 15 - AI layout summary-split
+  ---
+  duration_ms: 1.3565
+  type: 'test'
+  ...
+# Subtest: AI layout thank-you-minimal
+ok 16 - AI layout thank-you-minimal
+  ---
+  duration_ms: 0.5163
+  type: 'test'
+  ...
+# Subtest: AI layout blank
+ok 17 - AI layout blank
+  ---
+  duration_ms: 2.3462
+  type: 'test'
+  ...
+# Subtest: rich text preserves Unicode, bullet, emphasis, numbered list and both math modes
+ok 18 - rich text preserves Unicode, bullet, emphasis, numbered list and both math modes
+  ---
+  duration_ms: 0.3894
+  type: 'test'
+  ...
+# Subtest: template inheritance and explicit overrides leave source unchanged
+ok 19 - template inheritance and explicit overrides leave source unchanged
+  ---
+  duration_ms: 1.3804
+  type: 'test'
+  ...
+# Subtest: scientific table, SVG, original annotations and reveal groups
+ok 20 - scientific table, SVG, original annotations and reveal groups
+  ---
+  duration_ms: 5.2785
+  type: 'test'
+  ...
+# Subtest: reject invalid layouts, malformed tables, missing assets and steps
+ok 21 - reject invalid layouts, malformed tables, missing assets and steps
+  ---
+  duration_ms: 2.0181
+  type: 'test'
+  ...
+# Subtest: no reveal data until enabled, explicit 0 stays visible
+ok 22 - no reveal data until enabled, explicit 0 stays visible
+  ---
+  duration_ms: 1.2252
+  type: 'test'
+  ...
+# Subtest: 3.2 uses explicit surfaces and honors overrides without changing a template
+ok 23 - 3.2 uses explicit surfaces and honors overrides without changing a template
+  ---
+  duration_ms: 0.8273
+  type: 'test'
+  ...
+# Subtest: 3.2 table rows, vertical alignment, tint and citation survive v4 compilation
+ok 24 - 3.2 table rows, vertical alignment, tint and citation survive v4 compilation
+  ---
+  duration_ms: 2.9962
+  type: 'test'
+  ...
+# Subtest: 3.2 rejects unknown surfaces, unsupported transitions, invalid row indices and alignment
+ok 25 - 3.2 rejects unknown surfaces, unsupported transitions, invalid row indices and alignment
+  ---
+  duration_ms: 2.7154
+  type: 'test'
+  ...
+# Subtest: 3.2 night rendering lightens black and preserves bright ink
+ok 26 - 3.2 night rendering lightens black and preserves bright ink
+  ---
+  duration_ms: 0.3426
+  type: 'test'
+  ...
+# Subtest: v3.3 mixed free layers and table merges survive compilation, bounds and overlap are validated
+ok 27 - v3.3 mixed free layers and table merges survive compilation, bounds and overlap are validated
+  ---
+  duration_ms: 2.1115
+  type: 'test'
+  ...
+# Subtest: minimal paper is body-only and insertion presets have no forced step or image/table title
+ok 28 - minimal paper is body-only and insertion presets have no forced step or image/table title
+  ---
+  duration_ms: 0.9196
+  type: 'test'
+  ...
+# Subtest: optimistic revision, including empty stale revisions, returns a typed conflict
+ok 29 - optimistic revision, including empty stale revisions, returns a typed conflict
+  ---
+  duration_ms: 2.0337
+  type: 'test'
+  ...
+# Subtest: permanent IDs win over stale positions after reorder; missing and ambiguous keys fail closed
+ok 30 - permanent IDs win over stale positions after reorder; missing and ambiguous keys fail closed
+  ---
+  duration_ms: 10.5537
+  type: 'test'
+  ...
+# Subtest: text and formulas use exact block and free-element IDs without overwriting unrelated runs
+ok 31 - text and formulas use exact block and free-element IDs without overwriting unrelated runs
+  ---
+  duration_ms: 2.6633
+  type: 'test'
+  ...
+# Subtest: cell edit preserves table identity and adjacent data; table revision handles resizing and styles
+ok 32 - cell edit preserves table identity and adjacent data; table revision handles resizing and styles
+  ---
+  duration_ms: 2.5039
+  type: 'test'
+  ...
+# Subtest: free tables accept exact cell edits and reject edits under a merged cell
+ok 33 - free tables accept exact cell edits and reject edits under a merged cell
+  ---
+  duration_ms: 2.2798
+  type: 'test'
+  ...
+# Subtest: normalized rect, arrow, label and magnifier update by id and reject bounds violations
+ok 34 - normalized rect, arrow, label and magnifier update by id and reject bounds violations
+  ---
+  duration_ms: 2.5034
+  type: 'test'
+  ...
+# Subtest: set_layout updates split weights and resets autoLayout, swap preserves permanent IDs
+ok 35 - set_layout updates split weights and resets autoLayout, swap preserves permanent IDs
+  ---
+  duration_ms: 2.6962
+  type: 'test'
+  ...
+# Subtest: switching templates and compact/revive retain card aliases and AI permissions
+ok 36 - switching templates and compact/revive retain card aliases and AI permissions
+  ---
+  duration_ms: 6.2699
+  type: 'test'
+  ...
+# Subtest: theme tool applies surface, palette and font choices
+ok 37 - theme tool applies surface, palette and font choices
+  ---
+  duration_ms: 1.4207
+  type: 'test'
+  ...
+# Subtest: full locks guard edits, removal, lock clearing, theme and replacement via same asset ID
+ok 38 - full locks guard edits, removal, lock clearing, theme and replacement via same asset ID
+  ---
+  duration_ms: 16.831
+  type: 'test'
+  ...
+# Subtest: granular locks protect only their field, including page notes and table values
+ok 39 - granular locks protect only their field, including page notes and table values
+  ---
+  duration_ms: 7.5621
+  type: 'test'
+  ...
+# Subtest: scientific guard groups ±, SI prefixes, powers, ranges and percentages without rounding
+ok 40 - scientific guard groups ±, SI prefixes, powers, ranges and percentages without rounding
+  ---
+  duration_ms: 16.6475
+  type: 'test'
+  ...
+# Subtest: format-only changes and benign layout edits pass; formula changes and split-run unit edits fail
+ok 41 - format-only changes and benign layout edits pass; formula changes and split-run unit edits fail
+  ---
+  duration_ms: 0.8191
+  type: 'test'
+  ...
+# Subtest: preserves cell, card, and slide identity even when totals match
+ok 42 - preserves cell, card, and slide identity even when totals match
+  ---
+  duration_ms: 1.5156
+  type: 'test'
+  ...
+# Subtest: image protection includes comparison images, hidden elements and replacement bytes under unchanged IDs
+ok 43 - image protection includes comparison images, hidden elements and replacement bytes under unchanged IDs
+  ---
+  duration_ms: 1.3148
+  type: 'test'
+  ...
+# Subtest: sandbox branch is stable per local source generation and variant flags are scoped to exports
+ok 44 - sandbox branch is stable per local source generation and variant flags are scoped to exports
+  ---
+  duration_ms: 2.1134
+  type: 'test'
+  ...
+# Subtest: binding keys enjoy numeric protection across body and table runs
+ok 45 - binding keys enjoy numeric protection across body and table runs
+  ---
+  duration_ms: 0.4603
+  type: 'test'
+  ...
+# Subtest: scientific quantities retain SI prefixes, energy, chemistry, biology and novel suffixes
+ok 46 - scientific quantities retain SI prefixes, energy, chemistry, biology and novel suffixes
+  ---
+  duration_ms: 3.6466
+  type: 'test'
+  ...
+# Subtest: near-white and transparency thresholds include 245 and 10
+ok 47 - near-white and transparency thresholds include 245 and 10
+  ---
+  duration_ms: 2.2026
+  type: 'test'
+  ...
+# Subtest: global bounds include thin lines in separate tiles, with four pixels of padding
+ok 48 - global bounds include thin lines in separate tiles, with four pixels of padding
+  ---
+  duration_ms: 0.474
+  type: 'test'
+  ...
+# Subtest: blank, full bleed and already trimmed return no change
+ok 49 - blank, full bleed and already trimmed return no change
+  ---
+  duration_ms: 0.3071
+  type: 'test'
+  ...
+# Subtest: the minimum visible fraction stays archive-safe on tiny ink near every edge
+ok 50 - the minimum visible fraction stays archive-safe on tiny ink near every edge
+  ---
+  duration_ms: 0.5726
+  type: 'test'
+  ...
+# Subtest: a prior subpixel manual crop is retained on untouched axes
+ok 51 - a prior subpixel manual crop is retained on untouched axes
+  ---
+  duration_ms: 0.2468
+  type: 'test'
+  ...
+# Subtest: v4.3 six basic papers contain only their requested blocks
+ok 52 - v4.3 six basic papers contain only their requested blocks
+  ---
+  duration_ms: 2.5172
+  type: 'test'
+  ...
+# Subtest: fit and custom sizes center in the original slot without moving siblings
+ok 53 - fit and custom sizes center in the original slot without moving siblings
+  ---
+  duration_ms: 6.1503
+  type: 'test'
+  ...
+# Subtest: stored hidden parts must be counted, removed only from public copy
+ok 54 - stored hidden parts must be counted, removed only from public copy
+  ---
+  duration_ms: 3.728
+  type: 'test'
+  ...
+# Subtest: overview accepts build and render, rejects invalid or ignored flags
+ok 55 - overview accepts build and render, rejects invalid or ignored flags
+  ---
+  duration_ms: 1.8982
+  type: 'test'
+  ...
+# Subtest: patch distinguishes empty notes from an absent flag and rejects ambiguous edits
+ok 56 - patch distinguishes empty notes from an absent flag and rejects ambiguous edits
+  ---
+  duration_ms: 5.2959
+  type: 'test'
+  ...
+# Subtest: Markdown uses the JSON compiler asset path and preserves backup, formula, highlight
+ok 57 - Markdown uses the JSON compiler asset path and preserves backup, formula, highlight
+  ---
+  duration_ms: 3.0341
+  type: 'test'
+  ...
+# Subtest: files win
+ok 58 - files win
+  ---
+  duration_ms: 1.5333
+  type: 'test'
+  ...
+# Subtest: svg
+ok 59 - svg
+  ---
+  duration_ms: 0.411
+  type: 'test'
+  ...
+# Subtest: empty
+ok 60 - empty
+  ---
+  duration_ms: 0.7977
+  type: 'test'
+  ...
+# Subtest: CSV
+ok 61 - CSV
+  ---
+  duration_ms: 0.6626
+  type: 'test'
+  ...
+# Subtest: TSV
+ok 62 - TSV
+  ---
+  duration_ms: 0.2484
+  type: 'test'
+  ...
+# Subtest: single row
+ok 63 - single row
+  ---
+  duration_ms: 0.4897
+  type: 'test'
+  ...
+# Subtest: ragged
+ok 64 - ragged
+  ---
+  duration_ms: 0.2767
+  type: 'test'
+  ...
+# Subtest: unclosed quote
+ok 65 - unclosed quote
+  ---
+  duration_ms: 0.1598
+  type: 'test'
+  ...
+# Subtest: pipe
+ok 66 - pipe
+  ---
+  duration_ms: 0.699
+  type: 'test'
+  ...
+# Subtest: or
+ok 67 - or
+  ---
+  duration_ms: 0.5953
+  type: 'test'
+  ...
+# Subtest: dollar text
+ok 68 - dollar text
+  ---
+  duration_ms: 0.2018
+  type: 'test'
+  ...
+# Subtest: price
+ok 69 - price
+  ---
+  duration_ms: 0.1133
+  type: 'test'
+  ...
+# Subtest: mixed
+ok 70 - mixed
+  ---
+  duration_ms: 0.4459
+  type: 'test'
+  ...
+# Subtest: bullet
+ok 71 - bullet
+  ---
+  duration_ms: 0.1873
+  type: 'test'
+  ...
+# Subtest: ordered
+ok 72 - ordered
+  ---
+  duration_ms: 0.1752
+  type: 'test'
+  ...
+# Subtest: dot
+ok 73 - dot
+  ---
+  duration_ms: 0.1276
+  type: 'test'
+  ...
+# Subtest: math
+ok 74 - math
+  ---
+  duration_ms: 0.1375
+  type: 'test'
+  ...
+# Subtest: math partial
+ok 75 - math partial
+  ---
+  duration_ms: 0.0917
+  type: 'test'
+  ...
+# Subtest: currency
+ok 76 - currency
+  ---
+  duration_ms: 0.0941
+  type: 'test'
+  ...
+# Subtest: subscript sum
+ok 77 - subscript sum
+  ---
+  duration_ms: 0.0754
+  type: 'test'
+  ...
+# Subtest: integral
+ok 78 - integral
+  ---
+  duration_ms: 0.0756
+  type: 'test'
+  ...
+# Subtest: subscript chi
+ok 79 - subscript chi
+  ---
+  duration_ms: 0.0833
+  type: 'test'
+  ...
+# Subtest: quoted pipe in CSV
+ok 80 - quoted pipe in CSV
+  ---
+  duration_ms: 0.1403
+  type: 'test'
+  ...
+# Subtest: latex unknown
+ok 81 - latex unknown
+  ---
+  duration_ms: 0.0965
+  type: 'test'
+  ...
+# Subtest: math prose
+ok 82 - math prose
+  ---
+  duration_ms: 0.0926
+  type: 'test'
+  ...
+# Subtest: display
+ok 83 - display
+  ---
+  duration_ms: 0.0944
+  type: 'test'
+  ...
+# Subtest: inline
+ok 84 - inline
+  ---
+  duration_ms: 0.1117
+  type: 'test'
+  ...
+# Subtest: bracket
+ok 85 - bracket
+  ---
+  duration_ms: 0.1397
+  type: 'test'
+  ...
+# Subtest: equation
+ok 86 - equation
+  ---
+  duration_ms: 0.1738
+  type: 'test'
+  ...
+# Subtest: cases
+ok 87 - cases
+  ---
+  duration_ms: 0.1286
+  type: 'test'
+  ...
+# Subtest: HTML table, span, inline markup, entity and explicit line breaks
+ok 88 - HTML table, span, inline markup, entity and explicit line breaks
+  ---
+  duration_ms: 2.6029
+  type: 'test'
+  ...
+# Subtest: CSV quoting and Markdown alignment
+ok 89 - CSV quoting and Markdown alignment
+  ---
+  duration_ms: 0.52
+  type: 'test'
+  ...
+# Subtest: wide CF_HDROP includes every item and malformed offsets are ignored
+ok 90 - wide CF_HDROP includes every item and malformed offsets are ignored
+  ---
+  duration_ms: 0.3149
+  type: 'test'
+  ...
+# Subtest: immutable v4 migration from synthetic v1
+ok 91 - immutable v4 migration from synthetic v1
+  ---
+  duration_ms: 13.8712
+  type: 'test'
+  ...
+# Subtest: immutable v4 migration from synthetic v2
+ok 92 - immutable v4 migration from synthetic v2
+  ---
+  duration_ms: 14.806
+  type: 'test'
+  ...
+# Subtest: immutable v4 migration from synthetic v3
+ok 93 - immutable v4 migration from synthetic v3
+  ---
+  duration_ms: 27.4719
+  type: 'test'
+  ...
+# Subtest: immutable v4 migration from synthetic v4
+ok 94 - immutable v4 migration from synthetic v4
+  ---
+  duration_ms: 42.6902
+  type: 'test'
+  ...
+# Subtest: Bento topology, signature and copy independence
+ok 95 - Bento topology, signature and copy independence
+  ---
+  duration_ms: 5.8582
+  type: 'test'
+  ...
+# Subtest: 100-entry limit, group edits, undo, redo and branch
+ok 96 - 100-entry limit, group edits, undo, redo and branch
+  ---
+  duration_ms: 0.5312
+  type: 'test'
+  ...
+# Subtest: minimal thank-you slide keeps its default title and subtitle after serialization
+ok 97 - minimal thank-you slide keeps its default title and subtitle after serialization
+  ---
+  duration_ms: 0.4872
+  type: 'test'
+  ...
+# Subtest: 13 templates have consistent v4 geometry and identities after a save round trip
+ok 98 - 13 templates have consistent v4 geometry and identities after a save round trip
+  ---
+  duration_ms: 25.0638
+  type: 'test'
+  ...
+# Subtest: dock and resize left
+ok 99 - dock and resize left
+  ---
+  duration_ms: 67.5817
+  type: 'test'
+  ...
+# Subtest: dock and resize right
+ok 100 - dock and resize right
+  ---
+  duration_ms: 63.8817
+  type: 'test'
+  ...
+# Subtest: dock and resize top
+ok 101 - dock and resize top
+  ---
+  duration_ms: 59.8555
+  type: 'test'
+  ...
+# Subtest: dock and resize bottom
+ok 102 - dock and resize bottom
+  ---
+  duration_ms: 65.974
+  type: 'test'
+  ...
+# Subtest: dock and resize center
+ok 103 - dock and resize center
+  ---
+  duration_ms: 25.1518
+  type: 'test'
+  ...
+# Subtest: toggle page headers and restore exact banner content
+ok 104 - toggle page headers and restore exact banner content
+  ---
+  duration_ms: 2.5317
+  type: 'test'
+  ...
+# Subtest: card editing, rearrangement, removal, recovery and duplicate IDs
+ok 105 - card editing, rearrangement, removal, recovery and duplicate IDs
+  ---
+  duration_ms: 6.0084
+  type: 'test'
+  ...
+# Subtest: history labels and no-op restore
+ok 106 - history labels and no-op restore
+  ---
+  duration_ms: 0.2153
+  type: 'test'
+  ...
+# Subtest: legacy config guards reject invalid ratios, stale weights and repeated IDs
+ok 107 - legacy config guards reject invalid ratios, stale weights and repeated IDs
+  ---
+  duration_ms: 10.6602
+  type: 'test'
+  ...
+# Subtest: space first: largest need at each position, local Alt lock and stable second pass
+ok 108 - space first: largest need at each position, local Alt lock and stable second pass
+  ---
+  duration_ms: 0.9089
+  type: 'test'
+  ...
+# Subtest: text and media reserve readable space, nested branches fit their parent
+ok 109 - text and media reserve readable space, nested branches fit their parent
+  ---
+  duration_ms: 0.8207
+  type: 'test'
+  ...
+# Subtest: aligned rows move together, Alt restores followers, nearest seam snaps and resets
+ok 110 - aligned rows move together, Alt restores followers, nearest seam snaps and resets
+  ---
+  duration_ms: 1.6553
+  type: 'test'
+  ...
+# Subtest: Alt restores all automatic weights on synchronized siblings mid-gesture
+ok 111 - Alt restores all automatic weights on synchronized siblings mid-gesture
+  ---
+  duration_ms: 1.3934
+  type: 'test'
+  ...
+# Subtest: UTF-8 CSV and TSV values preserve escaped quotes, CRLF, embedded newlines and trailing empty fields
+ok 112 - UTF-8 CSV and TSV values preserve escaped quotes, CRLF, embedded newlines and trailing empty fields
+  ---
+  duration_ms: 2.7425
+  type: 'test'
+  ...
+# Subtest: JSON table refresh changes content but retains cell style, row heights, decimal alignment, highlights and widths
+ok 113 - JSON table refresh changes content but retains cell style, row heights, decimal alignment, highlights and widths
+  ---
+  duration_ms: 1.2244
+  type: 'test'
+  ...
+# Subtest: XLSX resolves shared strings, selected sheet relationship, inline text, sparse columns and cached formula results
+ok 114 - XLSX resolves shared strings, selected sheet relationship, inline text, sparse columns and cached formula results
+  ---
+  duration_ms: 6.1427
+  type: 'test'
+  ...
+# Subtest: dynamic formatted values update without consuming math, unknown references or private paths
+ok 115 - dynamic formatted values update without consuming math, unknown references or private paths
+  ---
+  duration_ms: 1.5591
+  type: 'test'
+  ...
+# Subtest: milestone freezes every link and retains values, source hashes, tables and embedded image bytes
+ok 116 - milestone freezes every link and retains values, source hashes, tables and embedded image bytes
+  ---
+  duration_ms: 0.6017
+  type: 'test'
+  ...
+# Subtest: DeckDiff ignores incidental dates, calculated rectangles and automatic weights
+ok 117 - DeckDiff ignores incidental dates, calculated rectangles and automatic weights
+  ---
+  duration_ms: 2.4537
+  type: 'test'
+  ...
+# Subtest: DeckDiff reports stable card and page keys and merges selected scopes only
+ok 118 - DeckDiff reports stable card and page keys and merges selected scopes only
+  ---
+  duration_ms: 2.3125
+  type: 'test'
+  ...
+# Subtest: DeckDiff does not leak changed image bytes into unselected cards
+ok 119 - DeckDiff does not leak changed image bytes into unselected cards
+  ---
+  duration_ms: 0.683
+  type: 'test'
+  ...
+# Subtest: DeckDiff groups page ordering, insertion, removal and layout replacement
+ok 120 - DeckDiff groups page ordering, insertion, removal and layout replacement
+  ---
+  duration_ms: 1.1411
+  type: 'test'
+  ...
+# Subtest: automatic export names are sibling-safe and always create-only
+ok 121 - automatic export names are sibling-safe and always create-only
+  ---
+  duration_ms: 22.9413
+  type: 'test'
+  ...
+# Subtest: automatic, custom and Shift export routes notify only after a successful write
+ok 122 - automatic, custom and Shift export routes notify only after a successful write
+  ---
+  duration_ms: 13.6095
+  type: 'test'
+  ...
+# Subtest: before / after pairs and numbered runs sort naturally and remain complete
+ok 123 - before / after pairs and numbered runs sort naturally and remain complete
+  ---
+  duration_ms: 3.0361
+  type: 'test'
+  ...
+# Subtest: grids and panoramic plots get different recommendations
+ok 124 - grids and panoramic plots get different recommendations
+  ---
+  duration_ms: 0.3029
+  type: 'test'
+  ...
+# Subtest: effective DPI uses actual contained dimensions, cropped pixels and zoom
+ok 125 - effective DPI uses actual contained dimensions, cropped pixels and zoom
+  ---
+  duration_ms: 0.1924
+  type: 'test'
+  ...
+# Subtest: coordinate conversion supports log, reversed and linear axes in original-image space
+ok 126 - coordinate conversion supports log, reversed and linear axes in original-image space
+  ---
+  duration_ms: 0.4127
+  type: 'test'
+  ...
+# Subtest: invalid ticks, degenerate scales and pointer positions outside the image give no estimate
+ok 127 - invalid ticks, degenerate scales and pointer positions outside the image give no estimate
+  ---
+  duration_ms: 1.2219
+  type: 'test'
+  ...
+# Subtest: GUI and AI replacement leave transforms, geometry, labels and lenses intact
+ok 128 - GUI and AI replacement leave transforms, geometry, labels and lenses intact
+  ---
+  duration_ms: 2.2263
+  type: 'test'
+  ...
+# Subtest: ratio warning is strictly above 8 percent and independent of pixel density
+ok 129 - ratio warning is strictly above 8 percent and independent of pixel density
+  ---
+  duration_ms: 1.2523
+  type: 'test'
+  ...
+# Subtest: hash wins over timestamps, ignores unlinked and missing sources
+ok 130 - hash wins over timestamps, ignores unlinked and missing sources
+  ---
+  duration_ms: 13.5605
+  type: 'test'
+  ...
+# Subtest: PDF page selection in Markdown, local source constraints
+ok 131 - PDF page selection in Markdown, local source constraints
+  ---
+  duration_ms: 1.2415
+  type: 'test'
+  ...
+# Subtest: portable launcher and version repair preserve user prose and back up old skill
+ok 132 - portable launcher and version repair preserve user prose and back up old skill
+  ---
+  duration_ms: 24.4658
+  type: 'test'
+  ...
+# Subtest: figure labels advance beyond z and expose each presentation style
+ok 133 - figure labels advance beyond z and expose each presentation style
+  ---
+  duration_ms: 1.3007
+  type: 'test'
+  ...
+# Subtest: public copy keeps both crop references and omits all non-presented variants
+ok 134 - public copy keeps both crop references and omits all non-presented variants
+  ---
+  duration_ms: 2.8244
+  type: 'test'
+  ...
+# Subtest: archive preserves and deduplicates comparison originals for normal and background saves
+ok 135 - archive preserves and deduplicates comparison originals for normal and background saves
+  ---
+  duration_ms: 1.1275
+  type: 'test'
+  ...
+# Subtest: template/deck share the same immutable archive payload, manifest kind controls opening
+ok 136 - template/deck share the same immutable archive payload, manifest kind controls opening
+  ---
+  duration_ms: 22.4464
+  type: 'test'
+  ...
+# Subtest: manual, first-session and 10-minute checkpoints only
+ok 137 - manual, first-session and 10-minute checkpoints only
+  ---
+  duration_ms: 0.3123
+  type: 'test'
+  ...
+# Subtest: background STORE jobs preserve the five preimages and reject external changes
+ok 138 - background STORE jobs preserve the five preimages and reject external changes
+  ---
+  duration_ms: 81.9765
+  type: 'test'
+  ...
+# Subtest: type floors protect slide headings, card titles, metrics and body text
+ok 139 - type floors protect slide headings, card titles, metrics and body text
+  ---
+  duration_ms: 1.9468
+  type: 'test'
+  ...
+# Subtest: binary search returns the largest fitting half-point in batched probes
+ok 140 - binary search returns the largest fitting half-point in batched probes
+  ---
+  duration_ms: 4.7956
+  type: 'test'
+  ...
+# Subtest: matching slots shrink as a group, respond to deletion and never change design data
+ok 141 - matching slots shrink as a group, respond to deletion and never change design data
+  ---
+  duration_ms: 0.3576
+  type: 'test'
+  ...
+# Subtest: eight free resize handles keep opposite edges fixed and never invert
+ok 142 - eight free resize handles keep opposite edges fixed and never invert
+  ---
+  duration_ms: 1.801
+  type: 'test'
+  ...
+# Subtest: image corner lock follows either axis, shift and side handles resize independently
+ok 143 - image corner lock follows either axis, shift and side handles resize independently
+  ---
+  duration_ms: 1.1021
+  type: 'test'
+  ...
+# Subtest: snap guides match page center, margins and sibling edges without preventing overlap
+ok 144 - snap guides match page center, margins and sibling edges without preventing overlap
+  ---
+  duration_ms: 0.6153
+  type: 'test'
+  ...
+# Subtest: stack operations preserve sibling order and leave input unchanged
+ok 145 - stack operations preserve sibling order and leave input unchanged
+  ---
+  duration_ms: 0.3771
+  type: 'test'
+  ...
+# Subtest: asset and selection traversal includes free images, text and inner table nodes only
+ok 146 - asset and selection traversal includes free images, text and inner table nodes only
+  ---
+  duration_ms: 2.8553
+  type: 'test'
+  ...
+# Subtest: multi-select geometry preserves end bounds and normalizes dimensions without mutating input
+ok 147 - multi-select geometry preserves end bounds and normalizes dimensions without mutating input
+  ---
+  duration_ms: 0.731
+  type: 'test'
+  ...
+# Subtest: identity palette skips transparent, black and white pixels and retains sampled hue
+ok 148 - identity palette skips transparent, black and white pixels and retains sampled hue
+  ---
+  duration_ms: 1.5337
+  type: 'test'
+  ...
+# Subtest: both co-brand layouts stay inside the header and joint places a divider between the logos
+ok 149 - both co-brand layouts stay inside the header and joint places a divider between the logos
+  ---
+  duration_ms: 0.417
+  type: 'test'
+  ...
+# Subtest: public audit identifies and drops both logos, badge, watermark and bar without mutating source
+ok 150 - public audit identifies and drops both logos, badge, watermark and bar without mutating source
+  ---
+  duration_ms: 2.8663
+  type: 'test'
+  ...
+# Subtest: transpose moves merged regions and selected colors, and can transpose back without data loss
+ok 151 - transpose moves merged regions and selected colors, and can transpose back without data loss
+  ---
+  duration_ms: 1.8987
+  type: 'test'
+  ...
+# Subtest: a finished stroke and its final snap remain one reversible action
+ok 152 - a finished stroke and its final snap remain one reversible action
+  ---
+  duration_ms: 1.8666
+  type: 'test'
+  ...
+# Subtest: undo clear restores the slide and enlarged figures without changing other pages
+ok 153 - undo clear restores the slide and enlarged figures without changing other pages
+  ---
+  duration_ms: 0.9963
+  type: 'test'
+  ...
+# Subtest: new ink invalidates only this slide’s redo stack
+ok 154 - new ink invalidates only this slide’s redo stack
+  ---
+  duration_ms: 0.2755
+  type: 'test'
+  ...
+# Subtest: Closed quadratic ink drops repeated points and micro jitter
+ok 155 - Closed quadratic ink drops repeated points and micro jitter
+  ---
+  duration_ms: 3.985
+  type: 'test'
+  ...
+# Subtest: Velocity controls width within 1.8–4.2 pt and both ends taper
+ok 156 - Velocity controls width within 1.8–4.2 pt and both ends taper
+  ---
+  duration_ms: 0.8436
+  type: 'test'
+  ...
+# Subtest: Only held strokes snap to ellipse, line or arrow
+ok 157 - Only held strokes snap to ellipse, line or arrow
+  ---
+  duration_ms: 2.6543
+  type: 'test'
+  ...
+# Subtest: Held four-corner loops become a 6pt rounded frame despite edge jitter and a small gap
+ok 158 - Held four-corner loops become a 6pt rounded frame despite edge jitter and a small gap
+  ---
+  duration_ms: 3.4344
+  type: 'test'
+  ...
+# Subtest: Smooth ellipses keep their axes outside the 0.85 to 1.18 circle range
+ok 159 - Smooth ellipses keep their axes outside the 0.85 to 1.18 circle range
+  ---
+  duration_ms: 2.1752
+  type: 'test'
+  ...
+# Subtest: Straight strokes snap within six degrees and leave oblique lines oblique
+ok 160 - Straight strokes snap within six degrees and leave oblique lines oblique
+  ---
+  duration_ms: 1.1164
+  type: 'test'
+  ...
+# Subtest: The short return hook defines a symmetric arrow. Shallow retraces and right turns do not
+ok 161 - The short return hook defines a symmetric arrow. Shallow retraces and right turns do not
+  ---
+  duration_ms: 0.8328
+  type: 'test'
+  ...
+# Subtest: Classification across 256 synthetic examples with different aspect ratios, samples and jitter
+ok 162 - Classification across 256 synthetic examples with different aspect ratios, samples and jitter
+  ---
+  duration_ms: 58.7543
+  type: 'test'
+  ...
+# Subtest: 用户级命令保留长 PATH、空项、变量与值类型，重复安装不重写
+ok 163 - 用户级命令保留长 PATH、空项、变量与值类型，重复安装不重写
+  ---
+  duration_ms: 9.7907
+  type: 'test'
+  ...
+# Subtest: 不接管已有路径；卸载保留用户新增项，拒绝截断和路径分隔符
+ok 164 - 不接管已有路径；卸载保留用户新增项，拒绝截断和路径分隔符
+  ---
+  duration_ms: 3.5108
+  type: 'test'
+  ...
+# Subtest: 技能调用稳定命令，保留 YAML、引号和用户输出位置
+ok 165 - 技能调用稳定命令，保留 YAML、引号和用户输出位置
+  ---
+  duration_ms: 0.7164
+  type: 'test'
+  ...
+# Subtest: 设置 IPC 只允许固定操作，使用模拟注册表、临时主目录和模拟剪贴板
+ok 166 - 设置 IPC 只允许固定操作，使用模拟注册表、临时主目录和模拟剪贴板
+  ---
+  duration_ms: 20.8884
+  type: 'test'
+  ...
+# Subtest: v4.2 forced spacing takes precedence without overwriting authored spacing
+ok 167 - v4.2 forced spacing takes precedence without overwriting authored spacing
+  ---
+  duration_ms: 1.3709
+  type: 'test'
+  ...
+# Subtest: inline number has a separate 10 pt gutter, stacked option and no blank gutter
+ok 168 - inline number has a separate 10 pt gutter, stacked option and no blank gutter
+  ---
+  duration_ms: 10.3063
+  type: 'test'
+  ...
+# Subtest: exchange moves image provenance and crop with the image, layout copy removes payload
+ok 169 - exchange moves image provenance and crop with the image, layout copy removes payload
+  ---
+  duration_ms: 3.6681
+  type: 'test'
+  ...
+# Subtest: page jump resolves main and backup numbers within variant order
+ok 170 - page jump resolves main and backup numbers within variant order
+  ---
+  duration_ms: 0.5363
+  type: 'test'
+  ...
+# Subtest: layout repair only changes geometry, never science content, and is idempotent
+ok 171 - layout repair only changes geometry, never science content, and is idempotent
+  ---
+  duration_ms: 2.1589
+  type: 'test'
+  ...
+# Subtest: locked sync peers and existing crops are preserved
+ok 172 - locked sync peers and existing crops are preserved
+  ---
+  duration_ms: 0.7102
+  type: 'test'
+  ...
+# Subtest: CJK, header and first 30 P90 determine bounded normalized widths
+ok 173 - CJK, header and first 30 P90 determine bounded normalized widths
+  ---
+  duration_ms: 1.9969
+  type: 'test'
+  ...
+# Subtest: long table compacts, fits heights and preserves row overrides through edits
+ok 174 - long table compacts, fits heights and preserves row overrides through edits
+  ---
+  duration_ms: 1.369
+  type: 'test'
+  ...
+# Subtest: same-location 40% footer threshold, page number sequence and explicit placeholders
+ok 175 - same-location 40% footer threshold, page number sequence and explicit placeholders
+  ---
+  duration_ms: 1.2522
+  type: 'test'
+  ...
+# Subtest: spacing inherits the project unless a slide requests a tighter grid
+ok 176 - spacing inherits the project unless a slide requests a tighter grid
+  ---
+  duration_ms: 6.8889
+  type: 'test'
+  ...
+# Subtest: overflow aggregation counts repeated cells without repeating the text
+ok 177 - overflow aggregation counts repeated cells without repeating the text
+  ---
+  duration_ms: 0.388
+  type: 'test'
+  ...
+# Subtest: candidates: rank distinct geometries without changing any live document field
+ok 178 - candidates: rank distinct geometries without changing any live document field
+  ---
+  duration_ms: 60.2413
+  type: 'test'
+  ...
+# Subtest: candidate scoring uses image aspect, rows and text density
+ok 179 - candidate scoring uses image aspect, rows and text density
+  ---
+  duration_ms: 0.2572
+  type: 'test'
+  ...
+# Subtest: locking one card freezes only touching outer seams, preserving geometry during reflow
+ok 180 - locking one card freezes only touching outer seams, preserving geometry during reflow
+  ---
+  duration_ms: 5.8147
+  type: 'test'
+  ...
+# Subtest: merge and split preserve reading order, block identities and serialization
+ok 181 - merge and split preserve reading order, block identities and serialization
+  ---
+  duration_ms: 2.5549
+  type: 'test'
+  ...
+# Subtest: display numbers and references follow page order, no mutation, ambiguity is explicit
+ok 182 - display numbers and references follow page order, no mutation, ambiguity is explicit
+  ---
+  duration_ms: 1.0248
+  type: 'test'
+  ...
+# Subtest: tabular: booktabs, escaped &, hline, optional line spacing, formula cells
+ok 183 - tabular: booktabs, escaped &, hline, optional line spacing, formula cells
+  ---
+  duration_ms: 2.1783
+  type: 'test'
+  ...
+# Subtest: Rectangle and circle samples must remain normalized to their source image
+ok 184 - Rectangle and circle samples must remain normalized to their source image
+  ---
+  duration_ms: 1.4477
+  type: 'test'
+  ...
+# Subtest: Isotropic source pixels preserve a circular ROI on a wide asset
+ok 185 - Isotropic source pixels preserve a circular ROI on a wide asset
+  ---
+  duration_ms: 0.9942
+  type: 'test'
+  ...
+# Subtest: Empty quadrants take precedence over busy corners, source and existing target
+ok 186 - Empty quadrants take precedence over busy corners, source and existing target
+  ---
+  duration_ms: 0.4075
+  type: 'test'
+  ...
+# Subtest: Circle connector endpoints lie on the circumferences and are tangent
+ok 187 - Circle connector endpoints lie on the circumferences and are tangent
+  ---
+  duration_ms: 0.4352
+  type: 'test'
+  ...
+# Subtest: Rectangle supports join outer corners even for perfectly level samples
+ok 188 - Rectangle supports join outer corners even for perfectly level samples
+  ---
+  duration_ms: 1.5183
+  type: 'test'
+  ...
+# Subtest: Markdown round trip preserves authoring semantics, formulas, banner ID, locks and stable Bento references
+ok 189 - Markdown round trip preserves authoring semantics, formulas, banner ID, locks and stable Bento references
+  ---
+  duration_ms: 25.6594
+  type: 'test'
+  ...
+# Subtest: Markdown round trip keeps duplicate image references deduplicated, decimals, free elements and literal GUI text
+ok 190 - Markdown round trip keeps duplicate image references deduplicated, decimals, free elements and literal GUI text
+  ---
+  duration_ms: 5.521
+  type: 'test'
+  ...
+# Subtest: Markdown handles all layout names, ID validation and unchanged global configuration
+ok 191 - Markdown handles all layout names, ID validation and unchanged global configuration
+  ---
+  duration_ms: 25.7796
+  type: 'test'
+  ...
+# Subtest: Markdown frontmatter maps every deck setting and preserves quoted paths
+ok 192 - Markdown frontmatter maps every deck setting and preserves quoted paths
+  ---
+  duration_ms: 3.81
+  type: 'test'
+  ...
+# Subtest: Markdown slide properties, indented notes, media, card attributes and banner
+ok 193 - Markdown slide properties, indented notes, media, card attributes and banner
+  ---
+  duration_ms: 2.2671
+  type: 'test'
+  ...
+# Subtest: Markdown defaults allow a heading, implicit body, empty cards and single-slide patches
+ok 194 - Markdown defaults allow a heading, implicit body, empty cards and single-slide patches
+  ---
+  duration_ms: 0.5132
+  type: 'test'
+  ...
+# Subtest: Markdown treats inline SVG as opaque content including CSS and slide separators
+ok 195 - Markdown treats inline SVG as opaque content including CSS and slide separators
+  ---
+  duration_ms: 0.2882
+  type: 'test'
+  ...
+# Subtest: Markdown pipe tables preserve TeX bars, escaped delimiters and zero-based highlights
+ok 196 - Markdown pipe tables preserve TeX bars, escaped delimiters and zero-based highlights
+  ---
+  duration_ms: 0.9135
+  type: 'test'
+  ...
+# Subtest: Markdown real compiler places titles above body, emits formulas, collapses empty headers and keeps banner
+ok 197 - Markdown real compiler places titles above body, emits formulas, collapses empty headers and keeps banner
+  ---
+  duration_ms: 20.7255
+  type: 'test'
+  ...
+# Subtest: Markdown supported layouts stay in sync with the AI schema
+ok 198 - Markdown supported layouts stay in sync with the AI schema
+  ---
+  duration_ms: 1.6113
+  type: 'test'
+  ...
+# Subtest: Markdown rejects malformed input with a stable source line and diagnosis
+ok 199 - Markdown rejects malformed input with a stable source line and diagnosis
+  ---
+  duration_ms: 1.5737
+  type: 'test'
+  ...
+# Subtest: shell dispatch accepts quoted Unicode paths, URL escaping, dev offsets and multiple arguments
+ok 200 - shell dispatch accepts quoted Unicode paths, URL escaping, dev offsets and multiple arguments
+  ---
+  duration_ms: 3.3443
+  type: 'test'
+  ...
+# Subtest: HKCU association command quotes the entire executable and %1 separately for both document types
+ok 201 - HKCU association command quotes the entire executable and %1 separately for both document types
+  ---
+  duration_ms: 1.7948
+  type: 'test'
+  ...
+# Subtest: isolated profile never touches registry; repair requires confirmation and preserves Windows choice
+ok 202 - isolated profile never touches registry; repair requires confirmation and preserves Windows choice
+  ---
+  duration_ms: 2.5558
+  type: 'test'
+  ...
+# Subtest: PowerPoint opening accepts uppercase native files and directs old .ppt to conversion
+ok 203 - PowerPoint opening accepts uppercase native files and directs old .ppt to conversion
+  ---
+  duration_ms: 2.4239
+  type: 'test'
+  ...
+# Subtest: PowerPoint mode changes retain page identity, updated notes and image pair assets
+ok 204 - PowerPoint mode changes retain page identity, updated notes and image pair assets
+  ---
+  duration_ms: 1.3226
+  type: 'test'
+  ...
+# Subtest: First Bento layout uses current picture, edited title rich text and table data
+ok 205 - First Bento layout uses current picture, edited title rich text and table data
+  ---
+  duration_ms: 0.4909
+  type: 'test'
+  ...
+# Subtest: optical inset uses 45% of spare height below the exact 72% cutoff
+ok 206 - optical inset uses 45% of spare height below the exact 72% cutoff
+  ---
+  duration_ms: 1.6952
+  type: 'test'
+  ...
+# Subtest: synchronized optical slots reserve one inset, even with an individually resized block
+ok 207 - synchronized optical slots reserve one inset, even with an individually resized block
+  ---
+  duration_ms: 0.2135
+  type: 'test'
+  ...
+# Subtest: manual alignment overrides auto without pushing oversized content above the frame
+ok 208 - manual alignment overrides auto without pushing oversized content above the frame
+  ---
+  duration_ms: 0.1921
+  type: 'test'
+  ...
+# Subtest: table row emphasis survives insertion and deletion, dropping only removed rows
+ok 209 - table row emphasis survives insertion and deletion, dropping only removed rows
+  ---
+  duration_ms: 0.6929
+  type: 'test'
+  ...
+# Subtest: archives accept legacy and highlighted tables and reject invalid positions
+ok 210 - archives accept legacy and highlighted tables and reject invalid positions
+  ---
+  duration_ms: 0.4637
+  type: 'test'
+  ...
+# Subtest: flow → free preserves geometry, annotations, crop, ROI and an empty restoration slot
+ok 211 - flow → free preserves geometry, annotations, crop, ROI and an empty restoration slot
+  ---
+  duration_ms: 5.7292
+  type: 'test'
+  ...
+# Subtest: card-relative placements follow geometry, duplication, rekey, removal and unbinding
+ok 212 - card-relative placements follow geometry, duplication, rekey, removal and unbinding
+  ---
+  duration_ms: 3.6815
+  type: 'test'
+  ...
+# Subtest: free images organize into 2/4/6 distinct Bento slots without losing assets
+ok 213 - free images organize into 2/4/6 distinct Bento slots without losing assets
+  ---
+  duration_ms: 3.2164
+  type: 'test'
+  ...
+# Subtest: privacy audit removes dormant anchors, local paths and stale placement data
+ok 214 - privacy audit removes dormant anchors, local paths and stale placement data
+  ---
+  duration_ms: 3.5145
+  type: 'test'
+  ...
+# Subtest: public web player download never borrows a private title or source filename
+ok 215 - public web player download never borrows a private title or source filename
+  ---
+  duration_ms: 6.2778
+  type: 'test'
+  ...
+# Subtest: desktop player uses a neutral default in the dialog and automatic exports, including collisions
+ok 216 - desktop player uses a neutral default in the dialog and automatic exports, including collisions
+  ---
+  duration_ms: 26.5259
+  type: 'test'
+  ...
+# Subtest: offline document contains sheets in order and escapes script and style termination
+ok 217 - offline document contains sheets in order and escapes script and style termination
+  ---
+  duration_ms: 1.0789
+  type: 'test'
+  ...
+# Subtest: extract one referenced original, not aliases or unused undo assets, preserve LaTeX, escape CSV
+ok 218 - extract one referenced original, not aliases or unused undo assets, preserve LaTeX, escape CSV
+  ---
+  duration_ms: 1.1525
+  type: 'test'
+  ...
+# Subtest: Chromium outline incremental update uses page tree order and nested chapter destinations
+ok 219 - Chromium outline incremental update uses page tree order and nested chapter destinations
+  ---
+  duration_ms: 1.7425
+  type: 'test'
+  ...
+# Subtest: plot detection follows axes on dark or light backgrounds and excludes detached colorbar
+ok 220 - plot detection follows axes on dark or light backgrounds and excludes detached colorbar
+  ---
+  duration_ms: 2259.5021
+  type: 'test'
+  ...
+# Subtest: empty / ambiguous plots are skipped, invalid boxes cannot be aligned
+ok 221 - empty / ambiguous plots are skipped, invalid boxes cannot be aligned
+  ---
+  duration_ms: 290.8075
+  type: 'test'
+  ...
+# Subtest: multi-plot 2,4,6 cell alignment retains every label, with matching axes across rows and columns
+ok 222 - multi-plot 2,4,6 cell alignment retains every label, with matching axes across rows and columns
+  ---
+  duration_ms: 2.1818
+  type: 'test'
+  ...
+# Subtest: PPTX crop and zoom intersect the slot without distorting the source
+ok 223 - PPTX crop and zoom intersect the slot without distorting the source
+  ---
+  duration_ms: 1.9055
+  type: 'test'
+  ...
+# Subtest: offline PowerPoint package preserves notes, theme fonts, six accents and merged native cells
+ok 224 - offline PowerPoint package preserves notes, theme fonts, six accents and merged native cells
+  ---
+  duration_ms: 930.7359
+  type: 'test'
+  ...
+# Subtest: native ignores unlisted parts, maps groups, rich text, table spans, image crops and notes
+ok 225 - native ignores unlisted parts, maps groups, rich text, table spans, image crops and notes
+  ---
+  duration_ms: 21.2131
+  type: 'test'
+  ...
+# Subtest: Bento compiles 1 images as single-figure-conclusion
+ok 226 - Bento compiles 1 images as single-figure-conclusion
+  ---
+  duration_ms: 10.784
+  type: 'test'
+  ...
+# Subtest: Bento compiles 2 images as two-figure-compare
+ok 227 - Bento compiles 2 images as two-figure-compare
+  ---
+  duration_ms: 6.3844
+  type: 'test'
+  ...
+# Subtest: Bento compiles 4 images as four-grid
+ok 228 - Bento compiles 4 images as four-grid
+  ---
+  duration_ms: 7.4239
+  type: 'test'
+  ...
+# Subtest: Bento compiles 6 images as six-grid
+ok 229 - Bento compiles 6 images as six-grid
+  ---
+  duration_ms: 7.1425
+  type: 'test'
+  ...
+# Subtest: Bento converts data cells and a three-item list to editable blocks
+ok 230 - Bento converts data cells and a three-item list to editable blocks
+  ---
+  duration_ms: 8.3235
+  type: 'test'
+  ...
+# Subtest: unsupported embedded graphics warn, declarations fail, no external loads
+ok 231 - unsupported embedded graphics warn, declarations fail, no external loads
+  ---
+  duration_ms: 4.8289
+  type: 'test'
+  ...
+# Subtest: one graph chooses a wide or sidebar layout according to aspect ratio and note positions
+ok 232 - one graph chooses a wide or sidebar layout according to aspect ratio and note positions
+  ---
+  duration_ms: 7.3305
+  type: 'test'
+  ...
+# Subtest: hidden pages are backups and hidden objects stay out of public content
+ok 233 - hidden pages are backups and hidden objects stay out of public content
+  ---
+  duration_ms: 4.7376
+  type: 'test'
+  ...
+# Subtest: PPTX theme slots, primary ink, warm background and East Asian mappings
+ok 234 - PPTX theme slots, primary ink, warm background and East Asian mappings
+  ---
+  duration_ms: 1.5982
+  type: 'test'
+  ...
+# Subtest: master override has priority and low contrast theme ink is discarded
+ok 235 - master override has priority and low contrast theme ink is discarded
+  ---
+  duration_ms: 0.6665
+  type: 'test'
+  ...
+# Subtest: corner or header logo is normalised to 960 x 540, rejecting oversized or central art
+ok 236 - corner or header logo is normalised to 960 x 540, rejecting oversized or central art
+  ---
+  duration_ms: 0.8863
+  type: 'test'
+  ...
+# Subtest: cleanup works on an isolated clone, preserving alias identities and the original source
+ok 237 - cleanup works on an isolated clone, preserving alias identities and the original source
+  ---
+  duration_ms: 3.8734
+  type: 'test'
+  ...
+# Subtest: physical cropping keeps surviving labels, ROI, and clipped arrows in normalized bounds
+ok 238 - physical cropping keeps surviving labels, ROI, and clipped arrows in normalized bounds
+  ---
+  duration_ms: 0.4916
+  type: 'test'
+  ...
+# Subtest: JPEG, PNG, WebP and SVG metadata are counted by format
+ok 239 - JPEG, PNG, WebP and SVG metadata are counted by format
+  ---
+  duration_ms: 0.5957
+  type: 'test'
+  ...
+# Subtest: library persists through restarts and accepts only confined archive identifiers; public export refuses overwrite
+ok 240 - library persists through restarts and accepts only confined archive identifiers; public export refuses overwrite
+  ---
+  duration_ms: 11.9508
+  type: 'test'
+  ...
+# Subtest: a logo restricted to removed backup slides is discarded too
+ok 241 - a logo restricted to removed backup slides is discarded too
+  ---
+  duration_ms: 1.5095
+  type: 'test'
+  ...
+# Subtest: hidden footer and its metadata mirror disappear after the last visible backup is removed
+ok 242 - hidden footer and its metadata mirror disappear after the last visible backup is removed
+  ---
+  duration_ms: 1.1387
+  type: 'test'
+  ...
+# Subtest: backup cover metadata cannot return via author option true
+ok 243 - backup cover metadata cannot return via author option true
+  ---
+  duration_ms: 1.2422
+  type: 'test'
+  ...
+# Subtest: hidden header stays out of the metadata even with author option true
+ok 244 - hidden header stays out of the metadata even with author option true
+  ---
+  duration_ms: 0.5671
+  type: 'test'
+  ...
+# Subtest: backup cover metadata cannot return via author option false
+ok 245 - backup cover metadata cannot return via author option false
+  ---
+  duration_ms: 0.7602
+  type: 'test'
+  ...
+# Subtest: hidden header stays out of the metadata even with author option false
+ok 246 - hidden header stays out of the metadata even with author option false
+  ---
+  duration_ms: 1.0248
+  type: 'test'
+  ...
+# Subtest: rebuild visible rich cover text, preserve independent footer and reject stale mirrors
+ok 247 - rebuild visible rich cover text, preserve independent footer and reject stale mirrors
+  ---
+  duration_ms: 0.8725
+  type: 'test'
+  ...
+# Subtest: public projection removes unknown fields recursively, including merged cells and AI data
+ok 248 - public projection removes unknown fields recursively, including merged cells and AI data
+  ---
+  duration_ms: 2.4887
+  type: 'test'
+  ...
+# Subtest: public verifier inspects the ZIP directly and rejects stale mirrors, private links and residual entries
+ok 249 - public verifier inspects the ZIP directly and rejects stale mirrors, private links and residual entries
+  ---
+  duration_ms: 10.398
+  type: 'test'
+  ...
+# Subtest: auditor rejects hidden SVG and metadata independently of renderer; transient keyframe fades allowed
+ok 250 - auditor rejects hidden SVG and metadata independently of renderer; transient keyframe fades allowed
+  ---
+  duration_ms: 8.7076
+  type: 'test'
+  ...
+# Subtest: orphaned EXIF image cannot disappear in a normalizing import
+ok 251 - orphaned EXIF image cannot disappear in a normalizing import
+  ---
+  duration_ms: 1.3575
+  type: 'test'
+  ...
+# Subtest: player subset drops footer linked to excluded cover, keeps independent footer
+ok 252 - player subset drops footer linked to excluded cover, keeps independent footer
+  ---
+  duration_ms: 0.5611
+  type: 'test'
+  ...
+# Subtest: only canonical asset UUID paths are exempt from numeric contact heuristics
+ok 253 - only canonical asset UUID paths are exempt from numeric contact heuristics
+  ---
+  duration_ms: 2.6712
+  type: 'test'
+  ...
+# Subtest: public player is independently checked for script integrity, private data and outgoing URLs
+ok 254 - public player is independently checked for script integrity, private data and outgoing URLs
+  ---
+  duration_ms: 4.677
+  type: 'test'
+  ...
+# Subtest: show gesture commits exactly once at 8px / 400ms and ignores later movement
+ok 255 - show gesture commits exactly once at 8px / 400ms and ignores later movement
+  ---
+  duration_ms: 0.6463
+  type: 'test'
+  ...
+# Subtest: lens stays on screen and the wheel cannot escape its zoom bounds
+ok 256 - lens stays on screen and the wheel cannot escape its zoom bounds
+  ---
+  duration_ms: 0.1385
+  type: 'test'
+  ...
+# Subtest: material names and recency survive reload, mixed invalid batch keeps every asset
+ok 257 - material names and recency survive reload, mixed invalid batch keeps every asset
+  ---
+  duration_ms: 20.0542
+  type: 'test'
+  ...
+# Subtest: material cleanup is confined to selected generated entries and removes stored bytes
+ok 258 - material cleanup is confined to selected generated entries and removes stored bytes
+  ---
+  duration_ms: 20.9742
+  type: 'test'
+  ...
+# Subtest: preserves CSS motion and printable layer geometry
+ok 259 - preserves CSS motion and printable layer geometry
+  ---
+  duration_ms: 2.4112
+  type: 'test'
+  ...
+# Subtest: retains gradient fragments and local symbols only
+ok 260 - retains gradient fragments and local symbols only
+  ---
+  duration_ms: 0.3485
+  type: 'test'
+  ...
+# Subtest: strips active content and remote CSS
+ok 261 - strips active content and remote CSS
+  ---
+  duration_ms: 0.2267
+  type: 'test'
+  ...
+# Subtest: rejects malformed and ambiguous XML
+ok 262 - rejects malformed and ambiguous XML
+  ---
+  duration_ms: 0.5183
+  type: 'test'
+  ...
+# Subtest: animated example vector scenes sanitize without external links
+ok 263 - animated example vector scenes sanitize without external links
+  ---
+  duration_ms: 0.8279
+  type: 'test'
+  ...
+# Subtest: merges require a bounded, integer, non-overlapping rectangular range
+ok 264 - merges require a bounded, integer, non-overlapping rectangular range
+  ---
+  duration_ms: 1.2063
+  type: 'test'
+  ...
+# Subtest: reverse drag expands through multiple touching merges, splitting recovers data
+ok 265 - reverse drag expands through multiple touching merges, splitting recovers data
+  ---
+  duration_ms: 1.0328
+  type: 'test'
+  ...
+# Subtest: row and column edits translate, grow, shrink or retire spans
+ok 266 - row and column edits translate, grow, shrink or retire spans
+  ---
+  duration_ms: 0.312
+  type: 'test'
+  ...
+# Subtest: decimal marker accepts signed, grouped, exponential values and uses ± for uncertainty
+ok 267 - decimal marker accepts signed, grouped, exponential values and uses ± for uncertainty
+  ---
+  duration_ms: 1.1345
+  type: 'test'
+  ...
+# Subtest: numerical column uses the widest two halves and falls back when they cannot fit
+ok 268 - numerical column uses the widest two halves and falls back when they cannot fit
+  ---
+  duration_ms: 0.8547
+  type: 'test'
+  ...
+# Subtest: decimal columns and optional striping round-trip in a valid table
+ok 269 - decimal columns and optional striping round-trip in a valid table
+  ---
+  duration_ms: 2.4389
+  type: 'test'
+  ...
+# Subtest: Pure White is available in Markdown, AI schema and the borderless v4 template
+ok 270 - Pure White is available in Markdown, AI schema and the borderless v4 template
+  ---
+  duration_ms: 5.0047
+  type: 'test'
+  ...
+# Subtest: relative compiler resolves forward aliases, matches an edge and honors preference defaults
+ok 271 - relative compiler resolves forward aliases, matches an edge and honors preference defaults
+  ---
+  duration_ms: 7.1984
+  type: 'test'
+  ...
+# Subtest: relative positioning rejects impossible placements and cycles
+ok 272 - relative positioning rejects impossible placements and cycles
+  ---
+  duration_ms: 2.8129
+  type: 'test'
+  ...
+# Subtest: mixed selectors respect scope and original object graph
+ok 273 - mixed selectors respect scope and original object graph
+  ---
+  duration_ms: 16.109
+  type: 'test'
+  ...
+# Subtest: a failed selector, stale revision, invalid geometry or unit change rolls back every operation
+ok 274 - a failed selector, stale revision, invalid geometry or unit change rolls back every operation
+  ---
+  duration_ms: 3.4849
+  type: 'test'
+  ...
+# Subtest: manual overrides skip only the relevant property and opt-out cannot bypass granular permissions
+ok 275 - manual overrides skip only the relevant property and opt-out cannot bypass granular permissions
+  ---
+  duration_ms: 3.6911
+  type: 'test'
+  ...
+# Subtest: overflow and manual selectors only touch identified objects
+ok 276 - overflow and manual selectors only touch identified objects
+  ---
+  duration_ms: 1.5686
+  type: 'test'
+  ...
+# Subtest: sequential references insert a free node and avoid an obstruction
+ok 277 - sequential references insert a free node and avoid an obstruction
+  ---
+  duration_ms: 1.8379
+  type: 'test'
+  ...
+# Subtest: locked card in a batch rejects earlier permitted modifications
+ok 278 - locked card in a batch rejects earlier permitted modifications
+  ---
+  duration_ms: 8.3082
+  type: 'test'
+  ...
+# Subtest: linked image replacement retains crop, annotations and unrelated images
+ok 279 - linked image replacement retains crop, annotations and unrelated images
+  ---
+  duration_ms: 1.6627
+  type: 'test'
+  ...
+# Subtest: intermediate unauthorized data edits cannot be masked by a later rewrite
+ok 280 - intermediate unauthorized data edits cannot be masked by a later rewrite
+  ---
+  duration_ms: 1.4116
+  type: 'test'
+  ...
+# Subtest: four-card alignment updates all four plots while preserving neighbors
+ok 281 - four-card alignment updates all four plots while preserving neighbors
+  ---
+  duration_ms: 5.0939
+  type: 'test'
+  ...
+# Subtest: page title and accent selectors address only their intended objects
+ok 282 - page title and accent selectors address only their intended objects
+  ---
+  duration_ms: 4.6815
+  type: 'test'
+  ...
+# Subtest: card table protects manual grid dimensions, style and structure, while admitting content-only edits
+ok 283 - card table protects manual grid dimensions, style and structure, while admitting content-only edits
+  ---
+  duration_ms: 11.1688
+  type: 'test'
+  ...
+# Subtest: card table lockGeometry vetoes direct, collateral and legacy edits even with all bypass flags
+ok 284 - card table lockGeometry vetoes direct, collateral and legacy edits even with all bypass flags
+  ---
+  duration_ms: 5.3587
+  type: 'test'
+  ...
+# Subtest: free-table.table protects manual grid dimensions, style and structure, while admitting content-only edits
+ok 285 - free-table.table protects manual grid dimensions, style and structure, while admitting content-only edits
+  ---
+  duration_ms: 7.7771
+  type: 'test'
+  ...
+# Subtest: free-table.table lockGeometry vetoes direct, collateral and legacy edits even with all bypass flags
+ok 286 - free-table.table lockGeometry vetoes direct, collateral and legacy edits even with all bypass flags
+  ---
+  duration_ms: 4.3749
+  type: 'test'
+  ...
+# Subtest: manual plots and explicit image geometry locks protect plotBox independently of zoom
+ok 287 - manual plots and explicit image geometry locks protect plotBox independently of zoom
+  ---
+  duration_ms: 2.0805
+  type: 'test'
+  ...
+# Subtest: unit changes roll back notes and identify operation two even when explicit data lock overrides global permission
+ok 288 - unit changes roll back notes and identify operation two even when explicit data lock overrides global permission
+  ---
+  duration_ms: 5.8063
+  type: 'test'
+  ...
+# Subtest: update_text preserves uniform user formatting, skips ambiguous ranges and still enforces data
+ok 289 - update_text preserves uniform user formatting, skips ambiguous ranges and still enforces data
+  ---
+  duration_ms: 3.4611
+  type: 'test'
+  ...
+# Subtest: mixed paragraph styles are retained per paragraph, unmatched paragraphs skip by default
+ok 290 - mixed paragraph styles are retained per paragraph, unmatched paragraphs skip by default
+  ---
+  duration_ms: 2.0155
+  type: 'test'
+  ...
+# Subtest: variant filters by name or ID with stable order and shared slides
+ok 291 - variant filters by name or ID with stable order and shared slides
+  ---
+  duration_ms: 1.9095
+  type: 'test'
+  ...
+# Subtest: deleted pages and duplicate IDs cannot duplicate a projection or expose an empty talk
+ok 292 - deleted pages and duplicate IDs cannot duplicate a projection or expose an empty talk
+  ---
+  duration_ms: 0.1805
+  type: 'test'
+  ...
+# Subtest: variant drag preserves the relative order of the selection
+ok 293 - variant drag preserves the relative order of the selection
+  ---
+  duration_ms: 0.2064
+  type: 'test'
+  ...
+# Subtest: named milestone survives rolling history with path-bound reads
+ok 294 - named milestone survives rolling history with path-bound reads
+  ---
+  duration_ms: 34.7343
+  type: 'test'
+  ...
+# Subtest: legacy manifest after images, compressed manifest and bounded inflation
+ok 295 - legacy manifest after images, compressed manifest and bounded inflation
+  ---
+  duration_ms: 26.6738
+  type: 'test'
+  ...
+# Subtest: success retains 5 distinct preimages, failure cannot evict a version or touch a sibling
+ok 296 - success retains 5 distinct preimages, failure cannot evict a version or touch a sibling
+  ---
+  duration_ms: 27.9559
+  type: 'test'
+  ...
+# Subtest: current file history keys and PNG paths cannot select an arbitrary sibling
+ok 297 - current file history keys and PNG paths cannot select an arbitrary sibling
+  ---
+  duration_ms: 3.9168
+  type: 'test'
+  ...
+1..297
+# tests 297
+# suites 0
+# pass 297
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3823.9411

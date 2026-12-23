@@ -7,6 +7,7 @@ function sheetSurface(page,s,doc){
   page.style.backgroundColor=doc.theme.surface?t.canvasBg:s.backgroundColor||'white';
   const tokens={primary:t.inkPrimary,secondary:t.inkSecondary,muted:t.inkMuted,rule:t.dividerColor,th:t.tableHeaderBg,card:t.cardBg};
   for(const [key,value] of Object.entries(tokens))page.style.setProperty('--ns-'+key,value);
+  page.style.setProperty('--org-color',doc.theme.palette[0]);
   page.style.setProperty('--accent',surfaceAccent(doc.theme,doc.theme.palette[0]));
 }
 function surfaceAccent(theme,hex){
@@ -17,7 +18,8 @@ function paperSurface(el,card,s,theme){
   const color=surfaceAccent(theme,a?.customColor||theme.palette[a?.slot??0]);
   el.style.setProperty('--accent',color);
   el.style.setProperty('--ns-accent',Bento.accentShown(s,a,theme)?color:surfaceAccent(theme,theme.palette[0]));
-  if(t?.presetId==='pure-white'){
+  const look=card.paperLook||{},bare=t?.presetId==='pure-white';
+  if(bare&&!look.background&&!look.border&&!look.shadow){
     Object.assign(el.style,{backgroundColor:'transparent',borderRadius:'0',boxShadow:'none'});
     return color;
   }
@@ -25,8 +27,12 @@ function paperSurface(el,card,s,theme){
   const st=card.style,base=t?.cardBg??st.fill,border=t?.cardBorderColor??st.borderColor;
   const radius=t?banner?({'apple-light':13,'dark-keynote':12,'swiss-paper':4})[t.presetId]:t.cardRadiusPt:st.radiusPt;
   const edge=card.tinted?blendHex(border,color,dark ? 0.3:.18):border;
-  Object.assign(el.style,{backgroundColor:card.tinted?blendHex(base,color,dark ? 0.12:.05):base,borderRadius:radius+'pt',
-    boxShadow:'inset 0 0 0 '+(t?.cardBorderWidthPt??st.borderWidthPt)+'pt '+edge+((t?.cardShadow??st.shadow)?',0 2.7pt 9.8pt rgba(32,32,32,.095)':'')});
+  const shadows=[];
+  if(look.border??(!bare&&(t?.cardBorderWidthPt??st.borderWidthPt)>0))
+    shadows.push('inset 0 0 0 '+(t?.cardBorderWidthPt||st.borderWidthPt||.5)+'pt '+edge);
+  if(look.shadow??t?.cardShadow??st.shadow)shadows.push('0 2.7pt 9.8pt rgba(32,32,32,.095)');
+  Object.assign(el.style,{backgroundColor:(look.background??!bare)?card.tinted?blendHex(base,color,dark ? 0.12:.05):base:'transparent',
+    borderRadius:(radius??0)+'pt',boxShadow:shadows.join(',')||'none'});
   return color;
 }
 function fieldInk(doc,color){

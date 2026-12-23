@@ -13,7 +13,8 @@ function startCrop(card){
   const bar=element(area,'div','cropBar editOnly');
   button(bar,'stopCrop','取消裁切','取消',()=>finishCrop(false));
   button(bar,'applyCrop','完成裁切','完成裁切',()=>finishCrop(true));
-  cropping={crop,area,card};showQuick();
+  const view={...(card.imageTransform||original())};
+  cropping={crop,area,card,view};showQuick();
   document.body.classList.add('cropping');
   area.classList.add('cutting');
   area.closest('.card')?.classList.add('cropParent');
@@ -25,6 +26,31 @@ function startCrop(card){
         .map(([x,y])=>100*x+'% '+100*y+'%').join(',')+')';
   }
   refresh();
+  edge.title='拖动平移取景范围，拖动边角裁切';
+  edge.onpointerdown=e=>{
+    if(e.button||e.target!==edge)return;
+    e.preventDefault();e.stopPropagation();
+    const start={...crop},t={...view},r=layer.getBoundingClientRect();
+    edge.setPointerCapture(e.pointerId);
+    edge.onpointermove=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      host.cropPending(true);
+      if(t.zoom>1){
+        const limit=(t.zoom-1)*50,box=area.getBoundingClientRect();
+        view.offsetX=clamp(t.offsetX+(ev.clientX-e.clientX)*100/box.width,-limit,limit);
+        view.offsetY=clamp(t.offsetY+(ev.clientY-e.clientY)*100/box.height,-limit,limit);
+        img.style.transform='translate('+view.offsetX+'%,'+view.offsetY+'%) scale('+view.zoom+')';
+        layer.style.overflow='hidden';
+      }else{
+        const dx=clamp((ev.clientX-e.clientX)/r.width,-start.left,start.right);
+        const dy=clamp((ev.clientY-e.clientY)/r.height,-start.top,start.bottom);
+        crop.left=start.left+dx;crop.right=start.right-dx;
+        crop.top=start.top+dy;crop.bottom=start.bottom-dy;
+        refresh();FigureSuite.previewCrop(card,crop);
+      }
+    };
+    edge.onlostpointercapture=()=>edge.onpointermove=null;
+  };
   for(const dir of ['nw','n','ne','e','se','s','sw','w']){
     const h=element(edge,'div','cropHandle');
     h.dataset.dir=dir;
@@ -36,12 +62,14 @@ function startCrop(card){
       h.setPointerCapture(e.pointerId);
       h.onpointermove=ev=>{
         host.cropPending(true);
+        Object.assign(view,original());img.style.transform='';layer.style.overflow='';
         const dx=(ev.clientX-e.clientX)/rect.width,dy=(ev.clientY-e.clientY)/rect.height;
         if(dir.includes('w')) crop.left=clamp(init.left+dx,0,.9-init.right);
         if(dir.includes('e')) crop.right=clamp(init.right-dx,0,.9-init.left);
         if(dir.includes('n')) crop.top=clamp(init.top+dy,0,.9-init.bottom);
         if(dir.includes('s')) crop.bottom=clamp(init.bottom-dy,0,.9-init.top);
         refresh();
+        FigureSuite.previewCrop(card,crop);
       };
       h.onlostpointercapture=()=>h.onpointermove=null;
     };
@@ -49,7 +77,7 @@ function startCrop(card){
 }
 function finishCrop(apply){
   if(!cropping) return;
-  const {card,crop,area}=cropping;
+  const {card,crop,area,view}=cropping;
   cropping=null;
   if(!apply) host.cropPending(false);
   document.body.classList.remove('cropping');
@@ -59,7 +87,9 @@ function finishCrop(apply){
     record('','裁切图片');
     if(Object.values(crop).some(Boolean)) card.imageCrop=crop;
     else delete card.imageCrop;
-    card.imageTransform=original();
+    card.imageTransform=view;
+    FigureSuite.crop(card);
+    if(view.zoom!==1)FigureSuite.zoom(card,true);
   }
   paint(current);
 }
@@ -106,6 +136,7 @@ async function autoTrim(card){
     record('','去除图片白边');
     card.imageCrop=next;
     card.imageTransform=original();
+    FigureSuite.crop(card);
     paint(current);
     message('已自动裁除多余白边');
   }catch{message('无法读取原图像素，请尝试手动裁切。')}
@@ -148,7 +179,7 @@ function trimDeck(){
     if(!changes.length)return message('未裁切任何图片'+suffix);
     record('','全稿图片去白边');
     for(const {block,crop} of changes){
-      block.imageCrop={...crop};
+      HumanEdits.mark(block,'crop');block.imageCrop={...crop};
       block.imageTransform=original();
     }
     redraw(selected?.id);
@@ -161,7 +192,7 @@ function bindCrop(){
   $('autoTrim').onclick=()=>autoTrim(selected);
   $('resetCrop').onclick=()=>{
     if(cropping) finishCrop(false);
-    record('','裁切图片');delete selected.imageCrop;selected.imageTransform=original();paint(current);
+    record('','裁切图片');delete selected.imageCrop;selected.imageTransform=original();FigureSuite.crop(selected);paint(current);
   };
   document.addEventListener('keydown',e=>{
     if(!cropping) return;

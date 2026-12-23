@@ -5,7 +5,7 @@ const Reveal=(()=>{
   const cards=s=>Object.values(s.cards).sort((a,b)=>
     Number(a.variant==='banner')-Number(b.variant==='banner')||
     a.rect.y-b.rect.y||a.rect.x-b.rect.x);
-  function enabled(s){return !fixedPage(s)&&!!(s.revealEnabled??project.defaultRevealEnabled)}
+  function enabled(s){return !fixedPage(s)&&!!(project.defaultRevealEnabled||s.revealEnabled)}
   function steps(s){
     return enabled(s)?[...new Set(cards(s).map((c,i)=>c.revealStep??i+1).filter(n=>n>0))].sort((a,b)=>a-b):[];
   }
@@ -13,6 +13,12 @@ const Reveal=(()=>{
     for(const el of stage.querySelectorAll('.card[data-reveal]')){
       el.inert=+el.dataset.reveal>step;
       el.classList.toggle('waiting',el.inert);
+      for(const sibling of stage.querySelectorAll('[data-parent-card]')){
+        if(sibling.dataset.parentCard===el.dataset.card){
+          sibling.inert=el.inert;
+          sibling.classList.toggle('waiting',el.inert);
+        }
+      }
     }
   }
   function bind(){
@@ -67,7 +73,7 @@ const Reveal=(()=>{
 
 function captionControls(s){
   for(const c of Object.values(s.cards)){
-    if(c.variant==='banner'||!c.title)continue;
+    if(c.variant==='banner')continue;
     for(const [i,image] of c.blocks.entries()){
       if(image.type!=='image')continue;
       const next=c.blocks[i+1];
@@ -96,6 +102,7 @@ function captionControls(s){
       }else if(next&&next.type!=='image')continue;
       const btn=button(nodeEl(image),'','添加图注','图注',()=>{
         if(cropping||preview||isLocked(image))return;
+        if(!caption&&c.hiddenParts?.caption)return PaperControls.part(c,'caption',true);
         const b=caption||makeBlock('caption',image.rect.w,30);
         if(!caption){
           record('','添加图注');

@@ -1,4 +1,14 @@
 'use strict';
+function pastedCell(value,tabular=false){
+  if(!tabular)return {blocks:value.split('\n').map(line=>rich(line).blocks[0])};
+  const runs=tabularRuns(value);
+  for(const r of runs){
+    if(r.type!=='math')continue;
+    try{renderMath(document.createElement('span'),r.latex)}
+    catch{return rich(value)}
+  }
+  return {blocks:[{runs}]};
+}
 function paperFromPaste(data){
   const {kind}=data;
   const paper=makePaper(({table:10,math:7,list:4,text:5,images:1})[kind]);
@@ -7,13 +17,14 @@ function paperFromPaste(data){
   if(kind==='images'){
     const asset=data.asset;
     FigureModel.apply(block('image'),asset,data.source,data.trim);
-    title.doc=rich(asset.filename.replace(/\.[^.]+$/,'').slice(0,38));
+    // A source filename is not an authored heading. Leave the full area for the image.
   }else if(kind==='table'){
     title.doc=rich('实验数据');
     const grid=block('table');
     Object.assign(grid,makeTable(grid,data.rows.length,data.aligns.length));
     grid.colAligns=data.aligns;
-    grid.rows=data.rows.map(row=>row.map(value=>({blocks:value.split('\n').map(s=>rich(s).blocks[0])})));
+    grid.rows=data.rows.map(row=>row.map(value=>pastedCell(value,data.tabular)));
+    TableLayout.fit(grid);
   }else if(kind==='math'){
     renderMath(document.createElement('span'),data.latex,true);
     title.doc=rich('公式推导');

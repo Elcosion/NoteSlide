@@ -58,7 +58,7 @@ const canvasView=(()=>{
       const delta=wheelPixels(e);
       if(zoom>1){y-=delta;position();return}
       const dir=step(delta);
-      if(dir)go(current+dir);
+      if(dir)goRelative(dir);
     },{passive:false});
     $('workspace').addEventListener('wheel',e=>{
       if(!(e.ctrlKey||e.metaKey)||preview||isPresenting())return;
@@ -72,7 +72,7 @@ const canvasView=(()=>{
       if(e.isComposing||preview||isPresenting()||cropping||document.querySelector('dialog[open],#overview:popover-open'))return;
       if((e.ctrlKey||e.metaKey)&&e.key==='0'){e.preventDefault();reset();return}
       if(eventElement(e).isContentEditable||eventElement(e).matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
-      if((e.key==='PageDown'||e.key==='PageUp')&&host.idle()){e.preventDefault();go(current+(e.key==='PageDown'?1:-1));return}
+      if((e.key==='PageDown'||e.key==='PageUp')&&host.idle()){e.preventDefault();goRelative(e.key==='PageDown'?1:-1);return}
       if(e.key==='?'||e.key==='？'||(e.code==='Slash'&&e.shiftKey)){e.preventDefault();showShortcuts()}
       if(e.code==='Space'&&!dragging){
         e.preventDefault();e.stopImmediatePropagation();grab=true;v.classList.add('grab');
@@ -106,7 +106,7 @@ function showShortcuts(){
       ['编辑',[['撤销 / 重做','Ctrl Z / Y'],['拷贝 / 粘贴样式','Ctrl Shift C / V'],['查找 / 替换','Ctrl F / H'],['插入公式','Alt =']]],
       ['画布',[['缩放','Ctrl 滚轮'],['平移放大画布','空格 + 拖动'],['最佳适配','Ctrl 0'],['专注模式','\\']]],
       ['文稿',[['设置','Ctrl ,'],['指令面板','Ctrl K'],['看片台','Ctrl G'],['新建 / 关闭标签','Ctrl T / W'],['保存 / 导出 PDF','Ctrl S / P']]],
-      ['放映',[['从头 / 从当前页','F5 / Shift F5'],['答疑搜索','Q'],['返回讲解进度','Backspace'],['聚光灯','L'],['激光笔','右键'],['红笔 / 擦除','P / E'],['黑屏 / 白屏','B / W'],['退出放大或放映','Esc']]]
+      ['放映',[['从头 / 从当前页','F5 / Shift F5'],['答疑 / 总览','Q / G'],['放大镜','静止按住 0.4 秒'],['返回讲解进度','Backspace'],['聚光灯','L'],['激光笔','右键'],['红笔 / 擦除','P / E'],['黑屏 / 白屏','B / W'],['退出放大或放映','Esc']]]
     ]){
       const list=element(help,'div','helpList');
       element(list,'strong','',String(group));
@@ -120,15 +120,16 @@ function bindInteractions(){
   const tip=element($('workspace'),'div','editOnly');tip.id='historyToast';tip.hidden=true;tip.setAttribute('role','status');
   canvasView.bind();
   bindSmartMenu();
+  LayoutTools.bind();
 }
-async function exportOriginal(card){
+async function exportOriginal(card,ask=false){
   const a=project.assets[card.imageAssetId];
   await host.run(async()=>{
     await host.hydrate();
     const src=host.source(a);
     if(host.desktop){
       const bytes=Uint8Array.fromBase64(src.slice(src.indexOf(',')+1));
-      if(!await host.saveImage(bytes,a.mimeType,a.filename))return;
+      if(!await host.saveImage(bytes,a.mimeType,a.filename,host.exportOptions(ask)))return;
     }else{
       const link=document.createElement('a');link.download=a.filename;link.href=src;link.click();
     }
@@ -156,10 +157,10 @@ function bindSmartMenu(){
     menu.addEventListener('toggle',()=>{if(!menu.matches(':popover-open'))menu.replaceChildren()});
   const item=(id,label,fn,disabled=false)=>{
     const deck=project,page=slide();
-    const b=button(menu,id,label,label,()=>{
+    const b=button(menu,id,label,label,event=>{
       if(!menu.matches(':popover-open'))return;
       menu.hidePopover();
-      if(deck===project&&page===slide()&&host.idle())fn();
+      if(deck===project&&page===slide()&&host.idle())fn(event);
     });
     b.disabled=disabled;
   };
@@ -167,7 +168,7 @@ function bindSmartMenu(){
     if(menu.matches(':popover-open')&&(e.ctrlKey||e.metaKey||!menu.contains(e.target)))menu.hidePopover();
   },true);
   $('deck').addEventListener('contextmenu',e=>{
-    const card=eventElement(e).closest('.card')?.nodeModel;
+    const card=slide()?.cards[eventElement(e).closest('.card')?.getAttribute('data-card')||''];
     const atom=/** @type {HTMLElement | null} */(eventElement(e).closest('.math'));
     const floating=eventElement(e).closest('.freeElement')&&byCard(e.target)||
       (eventElement(e).closest('.freeBox')&&selected);
@@ -176,15 +177,31 @@ function bindSmartMenu(){
     e.preventDefault();
     const img=eventElement(e).closest('.slot')?.nodeModel;
     menu.replaceChildren();
+    HumanEdits.menu(menu,img||floating||card);
     if(atom)MaterialLibrary.menu(menu,'formula',{latex:atom.dataset.latex,displayMode:atom.dataset.display==='true'});
     else if(img?.imageAssetId)MaterialLibrary.menu(menu,'image',img);
     else if(card)MaterialLibrary.menu(menu,'card',card);
+    if(img?.imageAssetId||floating?.imageAssetId){
+      item('copyImagePNG','复制为高清图片',()=>PNGExport.copy(img?.imageAssetId?img:floating));
+      PNGExport.copyOptions(menu);
+    }
     if(img?.imageAssetId)item('menuPlotAlign','对齐多图绘图区',()=>PlotTools.align());
+    if(card&&!floating){
+      const obj=eventElement(e).closest('.blockGrip')?.block||byCard(e.target);
+      const cards=cardTargets().includes(card)?cardTargets():[card];
+      if(cards.length>1)item('mergeCards','合并为一张便签',()=>LayoutTools.merge(cards),cards.some(c=>c.layoutLocked));
+      if(card.blocks.includes(obj)&&!obj.detachedId){
+        if(obj.type!=='image')item('textFloat','转为自由浮动',()=>Free.float(obj,card),isLocked(obj));
+        item('anchorBlock','转为便签内浮动',()=>Free.float(obj,card,true),isLocked(obj));
+      }
+      if(card.blocks.includes(obj))item('splitBlock','拆分为独立便签',()=>LayoutTools.split(card,obj),!!card.layoutLocked);
+      item('lockLayout',card.layoutLocked?'解锁位置与比例':'锁定位置与比例',()=>LayoutTools.lock(cards,!card.layoutLocked));
+    }
     if(floating){
-      select(floating);
+      if(!Free.multi()||!picked.includes(floating))select(floating);
       Free.menu(menu,floating);
-      if(img?.imageAssetId)item('menuOriginal','导出原始图片…',()=>exportOriginal(img));
-    }else if(img){
+      if(img?.imageAssetId)item('menuOriginal','导出原始图片…',event=>exportOriginal(img,event.shiftKey));
+    }else if(img&&!(picked.includes(card)&&picked.length>1)){
       select(img);
       item('menuFloat','转为自由浮动',()=>Free.float(),isLocked(img));
       const blank=!project.assets[img.imageAssetId??''];
@@ -192,14 +209,15 @@ function bindSmartMenu(){
       item('menuUpload','上传本地图片…',()=>chooseFile(img));
       item('menuCrop','裁切',()=>startCrop(img),blank);
       item('menuAnnotate','标注',()=>startAnnotations(img),blank);
-      item('menuOriginal','导出原始图片…',()=>exportOriginal(img),blank);
+      item('menuOriginal','导出原始图片…',event=>exportOriginal(img,event.shiftKey),blank);
       item('menuClear','清空图片',()=>clearImage(img),blank);
     }else if(card){
       if(!picked.includes(card)||owner)select(card);
       const cards=cardTargets();
       item('menuTint',card.tinted?'取消微底色强调':'微底色强调',()=>setTint(!card.tinted,cards));
       item('menuCopy','复制便签',()=>{select(card);addBlock('copy')});
-      item('copyCardPNG','复制此便签为高清 PNG（剪贴板）',()=>PNGExport.copy(card));
+      item('copyCardPNG','复制为高清图片 · 便签',()=>PNGExport.copy(card));
+      PNGExport.copyOptions(menu);
       const dots=element(menu,'div');
       ThemeSlotDots(dots,i=>{menu.hidePopover();(/** @type {HTMLElement} */($('themeSlot').children[i])).click()});
       dots.update(card.accent?.customColor?-1:card.accent?.slot);
@@ -219,7 +237,7 @@ function bindSmartMenu(){
   document.addEventListener('drop',async e=>{
     const files=Array.from(e.dataTransfer?.files||[]);
     if(!files.length)return;
-    const decks=files.filter(f=>/\.(?:noteslide|nstpl)$/i.test(f.name));
+    const decks=files.filter(f=>/\.(?:noteslide|nstpl|pptx?)$/i.test(f.name));
     const sidebar=eventElement(e).closest('nav');
     if(!decks.length&&!sidebar)return;
     e.preventDefault();e.stopImmediatePropagation();
@@ -230,7 +248,16 @@ function bindSmartMenu(){
     }else{
       const tile=eventElement(e).closest('.thumb');
       let index=tile?thumbs.findIndex(t=>tile.contains(t))+(e.clientY>tile.getBoundingClientRect().top+tile.offsetHeight/2?1:0):pages.length;
-      for(const f of files)if(['image/png','image/jpeg','image/webp','image/svg+xml','application/pdf'].includes(f.type)||/\.pdf$/i.test(f.name)){
+      const images=files.filter(f=>['image/png','image/jpeg','image/webp','image/svg+xml','application/pdf'].includes(f.type)||/\.(png|jpe?g|webp|svg|pdf)$/i.test(f.name));
+      if(images.length>=4){
+        const target=project,original=slide(),decoded=[];
+        try{
+          for(const file of images)decoded.push(await FigureLinks.decode(file));
+          if(project===target&&slide()===original&&host.idle())await FigureTools.batch(decoded,index,false);
+        }catch(error){message(error.message||'无法读取图片。')}
+        return;
+      }
+      for(const f of images){
         const count=pages.length;await dropFigure(f,index);if(pages.length>count)index++;
       }
     }

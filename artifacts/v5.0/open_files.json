@@ -1,0 +1,116 @@
+{
+  "rows": [
+    {
+      "mode": "inner",
+      "step": "cold",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 1,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    },
+    {
+      "mode": "inner",
+      "step": "second",
+      "title": "二次打开 乙.noteslide · NoteSlide",
+      "meta": "二次打开 乙",
+      "pages": 2,
+      "tabs": 2,
+      "body": "二次打开 乙   /   SVG\n图注\n1 / 2",
+      "path": "二次打开 乙.noteslide"
+    },
+    {
+      "mode": "inner",
+      "step": "template",
+      "title": "未命名 - 来自 派生 模板 · NoteSlide",
+      "meta": "派生 模板",
+      "pages": 3,
+      "tabs": 3,
+      "body": "派生 模板   /   SVG\n图注\n1 / 3",
+      "path": null
+    },
+    {
+      "mode": "inner",
+      "step": "url-refocus",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 3,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    },
+    {
+      "mode": "inner",
+      "step": "url-cold",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 1,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    },
+    {
+      "mode": "inner",
+      "step": "busy-queued",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 1,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    },
+    {
+      "mode": "inner",
+      "step": "multi-after-dialog",
+      "title": "未命名 - 来自 派生 模板 · NoteSlide",
+      "meta": "派生 模板",
+      "pages": 3,
+      "tabs": 3,
+      "body": "派生 模板   /   SVG\n图注\n1 / 3",
+      "path": null
+    },
+    {
+      "mode": "portable",
+      "step": "cold",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 1,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    },
+    {
+      "mode": "portable",
+      "step": "second",
+      "title": "二次打开 乙.noteslide · NoteSlide",
+      "meta": "二次打开 乙",
+      "pages": 2,
+      "tabs": 2,
+      "body": "二次打开 乙   /   SVG\n图注\n1 / 2",
+      "path": "二次打开 乙.noteslide"
+    },
+    {
+      "mode": "portable",
+      "step": "template",
+      "title": "未命名 - 来自 派生 模板 · NoteSlide",
+      "meta": "派生 模板",
+      "pages": 3,
+      "tabs": 3,
+      "body": "派生 模板   /   SVG\n图注\n1 / 3",
+      "path": null
+    },
+    {
+      "mode": "portable",
+      "step": "url-refocus",
+      "title": "冷启动 甲.noteslide · NoteSlide",
+      "meta": "冷启动 甲",
+      "pages": 1,
+      "tabs": 3,
+      "body": "冷启动 甲   /   SVG\n图注\n1 / 1",
+      "path": "冷启动 甲.noteslide"
+    }
+  ],
+  "errors": [],
+  "sourceUnchanged": true
+}

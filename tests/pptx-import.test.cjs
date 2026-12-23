@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const zip=require('../src/vendor/fflate.js');
 const ctx=vm.createContext({TextDecoder,crypto,structuredClone});
-for(const name of ['core/pptx-importer','core/table-merge','core/schema','core/sync','core/bento','core/layouts','core/migrate','core/ai-compiler','render/table','ui/presets','ui/colors'])
+for(const name of ['core/pptx-importer','core/table-merge','core/schema','core/table-layout','core/sync','core/bento','core/layouts','core/migrate','core/ai-compiler','render/table','ui/presets','ui/colors'])
   vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),ctx,{filename:name});
 const {PptxImporter,makeTable,makeBlock,makePaper,presets,plain,Bento}=vm.runInContext('({PptxImporter,makeTable,makeBlock,makePaper,presets,plain,Bento})',ctx);
 const rich='<a:p><a:pPr><a:buChar char="•"/></a:pPr><a:r><a:rPr sz="1650" b="1" i="1"><a:solidFill><a:srgbClr val="0B65CA"/></a:solidFill></a:rPr><a:t>Text &amp; $A$ &#x3B1;</a:t></a:r></a:p>';

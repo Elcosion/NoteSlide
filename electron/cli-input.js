@@ -30,28 +30,34 @@ function asset(c,base){
   c.url='data:'+(pdf?'application/pdf':'image/'+mime[ext(file)])+';base64,'+bytes.toString('base64');
 }
 
+const queries=[...require('./live-session').methods].filter(k=>!['snapshot','apply_operations'].includes(k));
 const usage={
+  ...Object.fromEntries(queries.map(q=>[q,'noteslide '+q+' [@active|deck.noteslide] [--params request.json] [--slide N] [--element-id ID] [-o preview.png]'])),
+  apply:'noteslide apply deck.noteslide|@active --ops ops.json [--dry-run] [--expected-revision ID] [-o copy.noteslide]',
   'import-pptx':'noteslide import-pptx source.pptx --mode bento|native [--auto-trim] -o target.noteslide',
   sanitize:'noteslide sanitize source.noteslide -o public.noteslide',
   build:'noteslide build talk.md -o talk.noteslide [--template master.nstpl] [--contact-sheet overview.png] [--pdf talk.pdf]',
   'export-md':'noteslide export-md talk.noteslide -o talk.md [--assets-dir dir]',
   fix:'noteslide fix talk.noteslide --layout-only [-o copy.noteslide] [--dry-run]',
-  patch:'noteslide patch talk.noteslide [--expected-revision HASH] [--dry-run] [--slide-id ID --card-id ID --replace-image img.png] [--slide 2 --file page.md | --slide 2 --card 1 --replace-image img.png [--auto-trim] | --slide 2 --set-notes "..." | --append-file extra.md] [-o copy.noteslide]',
-  render:'noteslide render talk.noteslide [--contact-sheet overview.png --cols 4 --thumb-width 480] [--pdf talk.pdf] [--pptx talk.pptx] [--handout notes.pdf] [--png-dir images --scale 2] [--slides 1,2 | --include-backup]',
+  patch:'noteslide patch talk.noteslide [--sandbox] [--allow-data-change] [--expected-revision HASH] [--dry-run] [--slide-id ID --card-id ID --replace-image img.png] [--slide 2 --file page.md | --slide 2 --card 1 --replace-image img.png [--auto-trim] | --slide 2 --set-notes "..." | --append-file extra.md] [-o copy.noteslide]',
+  'audit-public':'noteslide audit-public file.noteslide|file.html',
+  render:'noteslide render talk.noteslide [--variant ID_OR_NAME] [--contact-sheet overview.png --cols 4 --thumb-width 480] [--pdf talk.pdf] [--html-player talk_present.html] [--pptx talk.pptx] [--handout notes.pdf] [--png-dir images --scale 2] [--slides 1,2 | --include-backup]',
   inspect:'noteslide inspect talk.noteslide',check:'noteslide check talk.noteslide',
   'extract-template':'noteslide extract-template source.pptx -o style.nstpl',schema:'noteslide schema',
   edit:'noteslide edit talk.noteslide -o copy.noteslide < edit.json'
 };
-const render='--pptx --scale --pdf --handout --png-dir --slides --include-backup --contact-sheet --cols --thumb-width';
+const render='--html-player --pptx --scale --pdf --handout --png-dir --slides --include-backup --contact-sheet --cols --thumb-width';
 function options(mode,args){
-  const keys={'import-pptx':'-o --mode --auto-trim',sanitize:'-o','export-md':'-o --assets-dir',fix:'-o --layout-only --dry-run --expected-revision',build:'--dry-run -o --open --template --base --format '+render,render,
-    edit:'-o --base --dry-run --expected-revision',inspect:'--open',check:'','extract-template':'-o',
+  const keys={...Object.fromEntries(queries.map(q=>[q,'--params --slide --slide-id --since-revision --element-id --scale -o'])),
+    apply:'--ops --expected-revision --sandbox --dry-run --allow-data-change -o','audit-public':'','import-pptx':'-o --mode --auto-trim',sanitize:'-o','export-md':'-o --assets-dir --variant',fix:'-o --layout-only --dry-run --expected-revision',build:'--dry-run -o --open --template --base --format --allow-data-change '+render,render:render+' --variant',
+    edit:'-o --base --dry-run --expected-revision',inspect:'--open',check:'--variant','extract-template':'-o',
     patch:'--slide-id --card-id --dry-run --expected-revision -o --base --format --slide --card --file --auto-trim --replace-image --set-notes --append-file'};
   const flags=Object.create(null),allowed=keys[mode].split(' ');
+  if(['patch','edit','fix'].includes(mode))allowed.push('--sandbox','--allow-data-change','--open');
   for(let i=0;i<args.length;i++){
     const k=args[i];
     if(!k||!allowed.includes(k)||k in flags)throw Error('未知或重复选项 '+k+'。示例 '+usage[mode]);
-    if(['--layout-only','--dry-run','--open','--include-backup','--auto-trim'].includes(k))flags[k]=true;
+    if(['--layout-only','--dry-run','--open','--include-backup','--auto-trim','--sandbox','--allow-data-change'].includes(k))flags[k]=true;
     else{
       const value=args[++i];
       if(value==null||k!=='--set-notes'&&(!value||value.startsWith('--')||value==='-o'))throw Error(k+' 缺少参数。示例 '+usage[mode]);
@@ -61,14 +67,14 @@ function options(mode,args){
   for(const key of ['--slide','--card','--thumb-width']){
     if(key in flags&&(!/^[1-9]\d*$/.test(flags[key])||!Number.isSafeInteger(+flags[key])))throw Error(key+' 请填写从 1 开始的整数');
   }
-  for(const [key,list] of Object.entries({'--mode':['native','bento'],'--cols':['3','4'],'--scale':['2','3'],'--format':['md','json']})){
+  for(const [key,list] of Object.entries({'--mode':['native','bento'],'--cols':['3','4'],'--scale':queries.includes(mode)?['1','2','3','4']:['2','3'],'--format':['md','json']})){
     if(key in flags&&!list.includes(flags[key]))throw Error(key+' 可选 '+list.join(' / '));
   }
   if((flags['--cols']||flags['--thumb-width'])&&!flags['--contact-sheet'])throw Error('请指定 --contact-sheet overview.png');
   if(flags['--thumb-width']&&(+flags['--thumb-width']<160||+flags['--thumb-width']>1920))throw Error('--thumb-width 范围 160–1920');
   if(mode==='fix'&&!flags['--layout-only'])throw Error(usage.fix);
   if(['import-pptx','sanitize','build','edit','export-md','extract-template'].includes(mode)&&!flags['-o'])throw Error('缺少输出文件。示例 '+usage[mode]);
-  for(const [key,suffix] of [['--contact-sheet','.png'],['--pptx','.pptx'],['--pdf','.pdf'],['--handout','.pdf']]){
+  for(const [key,suffix] of [['--html-player','.html'],['--contact-sheet','.png'],['--pptx','.pptx'],['--pdf','.pdf'],['--handout','.pdf']]){
     if(key in flags&&ext(local(flags[key]))!==suffix)throw Error(key+' 请指定 '+suffix+' 文件');
   }
   return flags;

@@ -45,7 +45,7 @@ function switchLayout(s,layout,doc=project){
     const pending=from?.blocks.slice()||[];
     if(from){
       t.id=from.id;
-      for(const key of ['aiLock','cardKey','tinted','revealStep'])if(from[key]!=null)t[key]=from[key];
+      for(const key of ['aiLock','cardKey','tinted','revealStep','paperLook','paperSize','hiddenParts'])if(from[key]!=null)t[key]=from[key];
       if(from.accent){
         for(const k of ['slot','customColor','visible']) if(k in from.accent)t.accent[k]=from.accent[k];
       }else t.accent.visible=false;

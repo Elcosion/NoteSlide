@@ -11,6 +11,9 @@ function syncInspectorMode(globalMode=$('globalTab').getAttribute('aria-pressed'
   $('globalTab').setAttribute('aria-pressed',String(globalMode));
   $('currentTab').setAttribute('aria-pressed',String(!globalMode));
   $('stripeOn').title=project.theme.hideAllAccents?'彩线已全稿隐藏，可在全稿设置中恢复':slide().hideAccents?'请先取消隐藏本页彩线':'设置本卡彩线';
+  const numbered=cardTargets().filter(c=>c.step);
+  $('stepOption').hidden=numbered.length===0;
+  $('inlineStep').checked=numbered.every(c=>c.stepLayout!=='stacked');
   $('cardAdd').hidden=!cardTargets().length||picked.length>1;
   $('layerPanel').hidden=globalMode||!(free||owner&&['image','table'].includes(mode));
   $('floatBlock').hidden=!!free;
@@ -24,9 +27,13 @@ function syncInspectorMode(globalMode=$('globalTab').getAttribute('aria-pressed'
   $('freeFill').value=free.backgroundColor||'transparent';
 }
 function bindInspector(){
+  $('inlineStep').onchange=()=>mutate(()=>{
+    for(const c of cardTargets())if(c.step)c.stepLayout=$('inlineStep').checked?'inline':'stacked';
+  },'调整编号位置');
   $('currentTab').onclick=()=>syncInspectorMode(false);
   $('globalTab').onclick=()=>syncInspectorMode(true);
-  for(const area of ['stage','insert'])$(area).addEventListener('pointerdown',()=>{
+  for(const area of ['stage','insert'])$(area).addEventListener('pointerdown',e=>{
+    if(area==='stage'&&!eventElement(e).closest('.field,.card,.freeElement,.pageLogo'))return;
     if($('globalTab').getAttribute('aria-pressed')==='true')syncInspectorMode(false);
   },true);
   for(const b of $('cardAdd').querySelectorAll('button'))b.onclick=()=>addBlock(b.dataset.block);

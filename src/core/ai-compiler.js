@@ -101,6 +101,10 @@ function aiTable(spec,makeTable,rect={x:0,y:0,w:240,h:90}){
       throw Error('高亮行从 0 起且不能超出表格范围');
     table.highlightRows=Array.from(new Set(spec.highlightRows));
   }
+  if(spec.tableStyle!=null){
+    if(!Object.hasOwn(TableStyle.presets,spec.tableStyle))throw Error('无效的表格风格');
+    table.tableStyle=spec.tableStyle;
+  }
   return table;
 }
 function aiFree(spec,index,media,makeTable){
@@ -135,8 +139,11 @@ function aiCards(s){
 }
 function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper}){
   if(!Array.isArray(input.slides)||!input.slides.length)throw Error('需要至少一页 slides');
+  const pref=input.stylePreference||{};
   const meta={title:'未命名',meetingAndDate:'',...input.meta};
   const theme={...(!template?{hideAllAccents:true}:{}),...template?.theme,...input.theme};
+  if(!template&&pref.surface&&!theme.surface&&!theme.surfacePreset)theme.surfacePreset=pref.surface;
+  if(!template&&pref.showAccents!=null&&input.theme?.hideAllAccents==null)theme.hideAllAccents=!pref.showAccents;
   if(theme.surfacePreset!=null||!theme.surface)theme.surface=surfacePreset(theme.surfacePreset);
   delete theme.surfacePreset;
   theme.presetId??='bright';
@@ -148,7 +155,7 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
   const doc=/** @type {any} */({schemaVersion:4,meta,theme,assets:{},slides:[],
     footer:{text:meta.meetingAndDate,showFooterText:true,hideOnCover:true,showPageNumber:true,
       pageNumberFormat:'number-total',...template?.footer,...input.footer}});
-  for(const key of ['typography','logo','progressBar']){
+  for(const key of ['typography','logo','identity','progressBar']){
     if(template?.[key]||input[key])doc[key]={...(key==='typography'?{cjkFont:'sans',latinFont:'sans'}:
       key==='progressBar'?{enabled:true,position:'bottom',slot:0}:{}),...structuredClone(template?.[key]),...input[key]};
   }
@@ -157,6 +164,8 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
   if(!['none','fade','push'].includes(doc.transition))throw Error('未知翻页动效');
   if(input.theme?.surfacePreset||!template?.typography)
     doc.typography={...masterFonts(theme.surface.presetId),...input.typography};
+  const secondary=doc.identity?.secondaryAssetId;
+  if(secondary&&template?.assets[secondary])doc.assets[secondary]=template.assets[secondary];
   const logo=doc.logo?.assetId;
   if(logo&&template?.assets[logo])doc.assets[logo]=template.assets[logo];
   for(const {trim,...asset} of media.values())doc.assets[asset.id]=asset;
@@ -166,7 +175,14 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
     const s=Bento.createSlide(source.layout,!!source.subtitle,doc);
     aiIdentity(s,source,'slide',ids);
     doc.slides.push(s);
-    if(source.freeElements)s.freeElements=source.freeElements.map((spec,i)=>aiFree(spec,i,media,makeTable));
+    if(source.freeElements)s.freeElements=source.freeElements.map((spec,i)=>{
+      // Defer target resolution until all slide nodes have permanent IDs.
+      const relative=spec.relativeTo!=null||spec.position!=null||spec.matchWidthOf!=null||spec.matchHeightOf!=null;
+      if(!relative)return aiFree(spec,i,media,makeTable);
+      const staged={...spec,rect:{x:0,y:0,w:1,h:1}};
+      const draft=aiFree(staged,i,new Map([[staged,media.get(spec)]]),makeTable);
+      return draft;
+    });
     s.freeElements?.forEach((n,i)=>aiIdentity(n,source.freeElements[i],'element',ids));
     if(source.citation!=null){
       const cite=typeof source.citation==='string'?aiRich(source.citation):structuredClone(source.citation);
@@ -220,7 +236,8 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
         Bento.addBlock(c,b,null);return b;
       };
       const step=find('step');
-      if(step)step.doc=aiRich(spec.stepLabel??String(i+1).padStart(2,'0'));
+      if(step)step.doc=aiRich(spec.stepLabel??(pref.showNumbers===false?'':String(i+1).padStart(2,'0')));
+      if(pref.inlineNumbers!=null)c.stepLayout=pref.inlineNumbers?'inline':'stacked';
       if(spec.title!=null)(find('title')||add('title')).doc=aiRich(spec.title);
       if(spec.metric!=null)(find('metric')||add('metric')).doc=aiRich(spec.metric);
       const image=find('image');
@@ -259,7 +276,18 @@ function compileAI(input,{template,media,presets,makeBlock,makeTable,makePaper})
       if(note.step!=null||s.revealEnabled)banner.revealStep=note.step??1+Math.max(0,...items.map(c=>c.revealStep||0));
     }
     aiSplits(s.bento,source.splits);
+    const prefer=(n,spec)=>{
+      if(n.type==='table'&&spec.tableStyle==null&&Object.hasOwn(TableStyle.presets,pref.tableStyle))n.tableStyle=pref.tableStyle;
+      if(n.type.endsWith('image')&&spec.radiusPt==null&&Number.isFinite(pref.imageRadiusPt)&&pref.imageRadiusPt>=0)n.radiusPt=pref.imageRadiusPt;
+      if((n.kind==='body'||n.type==='free-text')&&Number.isFinite(pref.minBodyPt)&&pref.minBodyPt>=11&&pref.minBodyPt<=96)
+        n.defaultFontSizePt=Math.max(n.defaultFontSizePt||16,pref.minBodyPt);
+    };
+    if(input.stylePreference){
+      items.forEach((c,i)=>c.blocks.forEach(n=>prefer(n,cards[i]||{})));
+      s.freeElements?.forEach((n,i)=>prefer(n.table||n,source.freeElements[i]));
+    }
     Bento.enableFonts(s);Bento.layout(s,theme);
+    if(s.freeElements&&typeof RelativeLayout!=='undefined')RelativeLayout.compile(s,source.freeElements);
   }
   return doc;
 }

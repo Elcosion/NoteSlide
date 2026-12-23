@@ -1,0 +1,11 @@
+body:not(.preview,.presenting) #deck:not(.moving) .active .boundValue{background:#1682ff1c;box-shadow:0 0 0 1pt #1682ff20;border-radius:4pt}
+.dataDialog{width:min(530px,86vw)}
+.dataDialog input{display:block;width:100%;margin-top:6px;padding:6px 8px;height:34px;border:1px solid #92929555;border-radius:8px;color:inherit}
+.dataDialog .dataFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;font-size:13px}
+.variables{display:grid;gap:4px;max-height:155px;overflow:auto}
+.variables div{display:flex;justify-content:space-between;border-radius:9px;background:#1682ff0c}
+.variables button{max-width:82%;text-overflow:ellipsis;overflow:hidden}
+.dataPreview{white-space:pre-wrap;max-height:160px;overflow:auto;padding:8px 12px;border-radius:10px;background:#1682ff0b;font-variant-numeric:tabular-nums}
+#historyFreeze,#linkTable,#unlinkTable{color:var(--blue);font-size:12px;padding:6px 8px;border-radius:8px}
+#historyFreeze:hover,#linkTable:hover,#unlinkTable:hover{background:var(--soft)}
+@media print{#deck .boundValue{background:none!important;box-shadow:none!important}}

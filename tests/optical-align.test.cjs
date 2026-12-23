@@ -4,10 +4,10 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const vm=require('node:vm');
-const load=(file,expression)=>vm.runInNewContext(readFileSync(join(__dirname,'../src/',file),'utf8')+'\n'+expression,{}, {filename:file});
+const load=(file,expression,context={})=>vm.runInNewContext(readFileSync(join(__dirname,'../src/',file),'utf8')+'\n'+expression,context, {filename:file});
 const {align}=load('layout/autofit.js','HeightFit');
 const validTable=load('render/table.js','validTable');
-const shiftHighlights=load('ui/tables.js','shiftHighlights');
+const shiftHighlights=load('ui/tables.js','shiftHighlights',{TableLayout:load('core/table-layout.js','TableLayout')});
 const slot=(content,height=100)=>({content,height});
 
 test('optical inset uses 45% of spare height below the exact 72% cutoff',()=>{

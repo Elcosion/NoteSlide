@@ -1,15 +1,32 @@
 'use strict';
 const Magnifiers=(()=>{
-  let tools;
+  let tools,bindCard,lensColor;
+  function target(m,id){
+    if(!m||id===(m.targetCardId||''))return;
+    const s=slide(),target=s.cards[id],source=annotating.card;
+    if(target&&(isLocked(target)||target===parentOf(source)))return;
+    if(target&&!target.blocks.some(n=>n.type==='image'&&!n.imageAssetId)){
+      // Add a fresh detail slot, never cover existing content.
+      record('','跨便签展示特写');
+      Bento.addBlock(target,makeBlock('image',target.rect.w-32,100),null);
+      m.targetCardId=id;paint(current);select(source);
+      message('已添加联动特写。重新选择局部放大图可继续调整。');
+      return;
+    }
+    commit('切换特写位置',()=>{
+      if(id)m.targetCardId=id;
+      else delete m.targetCardId;
+    });
+  }
   const get=()=>annotating?.card.magnifiers?.find(m=>m.id===annotating.id);
   function commit(action,apply){
-    record('',action);apply();
+    record('',action);HumanEdits.mark(annotating?.card,'annotations');apply();
     annoRepaint();syncAnnotationTools();changed(pages[current]);
   }
   function remove(){
     const s=annotating;
     if(!get())return;
-    commit('删除放大镜',()=>{
+    commit('删除局部放大图',()=>{
       s.card.magnifiers=s.card.magnifiers.filter(m=>m.id!==s.id);
       s.id=null;
     });
@@ -27,7 +44,7 @@ const Magnifiers=(()=>{
     activate();
   }
   function bind(bar){
-    button(bar,'','在原图中拖出采样区','放大镜',activate).dataset.mode='lens';
+    button(bar,'','在原图中拖出采样区','局部放大图',activate).dataset.mode='lens';
     tools=element(bar,'div','lensTools');
     for(const [shape,name] of [['rect','矩形'],['circle','圆形']]){
       button(tools,'',name+'特写',name,()=>{
@@ -46,9 +63,17 @@ const Magnifiers=(()=>{
     button(tools,'','显示或隐藏引导线','连线',()=>{
       const m=get(),s=annotating;
       s.connectors=!s.connectors;
-      if(m)commit('调整放大镜连线',()=>{m.showConnectors=s.connectors});
+      if(m)commit('调整局部放大图连线',()=>{m.showConnectors=s.connectors});
       else syncAnnotationTools();
     }).dataset.mode='lines';
+    lensColor=element(tools,'input');
+    lensColor.type='color';lensColor.title='特写边框颜色';
+    lensColor.onchange=()=>{
+      const m=get();
+      if(m)commit('修改特写颜色',()=>{m.borderColor=lensColor.value});
+    };
+    bindCard=element(tools,'select');bindCard.title='特写显示位置';bindCard.id='detailTarget';
+    bindCard.onchange=()=>target(get(),bindCard.value);
     button(tools,'','拖出新的采样框','新建',activate);
   }
   function sync(s){
@@ -61,6 +86,18 @@ const Magnifiers=(()=>{
     for(const b of tools.querySelectorAll('[data-shape]'))b.setAttribute('aria-pressed',String(b.dataset.shape===s.shape));
     tools.querySelector('[data-mode=lines]').setAttribute('aria-pressed',String(s.connectors));
     $('annoDelete').disabled=!m;
+    bindCard.hidden=lensColor.hidden=!m;
+    if(!m)return;
+    lensColor.value=m.borderColor||project.theme.palette[0];
+    bindCard.replaceChildren(new Option('原图内特写',''));
+    const cards=slide().elements.filter(c=>c.type==='card'&&c.variant!=='banner');
+    cards.sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
+    cards.forEach((c,i)=>{
+      if(c===parentOf(s.card)||isLocked(c))return;
+      const name=plain(c.blocks.find(n=>n.kind==='title')?.doc).trim();
+      bindCard.add(new Option('便签 '+(i+1)+(name?' · '+name.slice(0,14):''),c.id));
+    });
+    bindCard.value=m.targetCardId||'';
   }
   // Rank candidate corners by local luminance variation. Read just one
   // 48x48 preview on pointer down, never the whole bitmap during a drag.
@@ -102,7 +139,7 @@ const Magnifiers=(()=>{
     s.id=hit?.dataset.lens;
     const m=get();
     if(m&&!part)return;
-    const draft=m?structuredClone(m):{id:uid(),shape:s.shape,showConnectors:s.connectors};
+    const draft=m?structuredClone(m):{id:uid(),shape:s.shape,showConnectors:s.connectors,borderColor:project.theme.palette[(card.magnifiers?.length||0)%6]};
     const density=m?undefined:sampleDensity(s.area.querySelector('img'),asset);
     const avoid=(card.magnifiers||[]).flatMap(m=>[Inset.pixels(m.source,asset),Inset.pixels(m.target,asset)]);
     const rect=m?Inset.pixels(m[part],asset):bounds;
@@ -139,7 +176,7 @@ const Magnifiers=(()=>{
       if(accepted)annoRepaint(draft);
     },ok=>{
       if(annotating!==s)return;
-      if(ok&&accepted)commit(m?'调整放大镜':'添加放大镜',()=>{
+      if(ok&&accepted)commit(m?'调整局部放大图':'添加局部放大图',()=>{
         if(m)Object.assign(m,draft);
         else (card.magnifiers??=[]).push(draft);
       });

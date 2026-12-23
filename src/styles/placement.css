@@ -1,0 +1,17 @@
+#deck .slot .photoBar{width:max-content;pointer-events:none}
+#deck .slot .photoBar button{pointer-events:auto}
+#deck .slot .photoBar.compactFigure{display:none!important}
+.sheet .dragGhost{z-index:30!important;pointer-events:none!important;opacity:.88}
+.sheet .dragOrigin{opacity:0!important}
+.sheet .selectionBand{pointer-events:none;z-index:45;border:1px solid #007aff;background:#007aff13;border-radius:3px}
+.sheet .cardGrab{position:absolute;z-index:7;top:0;left:50%;width:58px;height:16px;transform:translateX(-50%) scale(var(--inverse,1));transform-origin:50% 0;cursor:grab;touch-action:none;opacity:0}
+.sheet .cardGrab:before{content:"";position:absolute;inset:5px 9px;background:#8d939c;border-radius:6px}
+.sheet .card:hover .cardGrab,.sheet .selected>.cardGrab{opacity:.75}
+.sheet .card .cardGrab:hover:before{background:#007aff}
+#restoreFlow{position:fixed;z-index:120;left:50%;transform:translateX(-50%);bottom:70px;box-shadow:0 6px 30px #1b2c4938;padding:8px 12px;background:#26262a;color:white;border-radius:14px;display:flex;align-items:center;gap:12px;font-size:13px}
+#restoreFlow button{color:#82c5ff;padding:4px 6px}
+#contextMulti #organizeGrid{width:auto;white-space:nowrap;color:var(--blue);font-size:12px}
+.sheet .freeBox{z-index:34}
+.sheet .freeElement.waiting{visibility:hidden}
+#smartMenu{max-height:calc(100vh - 12px);overflow:auto}
+.cropping .cropEdge{pointer-events:auto;cursor:move;touch-action:none}

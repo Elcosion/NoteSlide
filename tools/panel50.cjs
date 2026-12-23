@@ -1,0 +1,83 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),url=require('url'),assert=require('assert/strict');
+(async()=>{
+const channel=process.argv[2]||'chrome';
+const c=await chromium.launchPersistentContext(fs.mkdtempSync(path.resolve('output/v5.0/web-')),{channel,headless:true,offline:true,viewport:{width:1600,height:980}});
+try{
+const p=c.pages()[0];p.setDefaultTimeout(3800);const errors=[],out={channel};
+p.on('pageerror',error=>{console.log(error);errors.push(error.message)});p.on('console',msg=>{if(msg.type()==='error'){errors.push(msg.text());console.log(msg.text().slice(0,120))}});
+p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.clip=text}}}));
+await p.goto(url.pathToFileURL(path.resolve('dist/index.html')).href);
+await p.waitForSelector('#quickAI');await p.waitForFunction(()=>typeof AIWorkspace!=='undefined'&&pages[1]);
+assert.equal(await p.evaluate(()=>pages.length),5);
+assert.match(await p.locator('#pages').innerText(),/NoteSlide/);
+assert.match(await p.evaluate(()=>JSON.stringify(project.slides)),/Ctrl\+Shift\+A/);
+assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(project.slides)),/\bCEE\b|eTOF|CEPC/i);
+await p.evaluate(()=>{go(1);select(Object.values(slide().cards)[0])});
+await p.locator('#quickAI').click();await p.waitForSelector('#aiWorkspace');
+await p.locator('.aiTasks button').first().click();
+await p.waitForTimeout(330);
+const shot=async name=>p.screenshot({path:path.join('artifacts/v5.0',name+'.png')});
+if(channel==='chrome'){
+  const image=await shot('ai_panel');
+  const encoded=await p.evaluate(async src=>{
+    const img=new Image();img.src=src;await img.decode();
+    const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+    canvas.getContext('2d').drawImage(img,0,0);
+    return canvas.toDataURL('image/webp',.94).split(',')[1];
+  },'data:image/png;base64,'+image.toString('base64'));
+  fs.writeFileSync('site/assets/ai_workspace.webp',Buffer.from(encoded,'base64'));
+}
+await p.click('#copyAITask'); const task=await p.evaluate(()=>window.clip);
+assert(task?.includes('noteslide_apply_operations'));out.task=true;
+await p.keyboard.press('Control+Shift+a');const m=await p.locator('#aiLasso .aiMask').boundingBox();
+await p.mouse.move(m.x+m.width*.045,m.y+m.height*.185);await p.mouse.down();
+await p.mouse.move(m.x+m.width*.627,m.y+m.height*.78,{steps:10});await p.mouse.up();
+await p.waitForSelector('.aiChoice button');await p.waitForTimeout(250);
+if(channel==='chrome')await shot('region_to_ai');
+await p.locator('.aiChoice button').first().click();
+await p.waitForSelector('img.aiCrop');await p.click('#copyAITask');
+const section=await p.evaluate(()=>{const t=JSON.parse(window.clip.split('\n').at(-1));return [t.png?.length,t.elementIds?.length,t.protectedElementIds?.length,t.logicalRect]});
+assert(section[0]>1000&&section[1]>0&&section[2]>0);out.section=section;
+await p.click('#closeAIWorkspace');await p.click('#settings');await p.click('#aiTab');
+await p.click('.aiPrefs summary');
+await p.fill('#aiPrefGlobal','Language');await p.fill('#aiPrefDeck','Deck');await p.fill('#aiPrefPage','Page');
+await p.click('#aiShortcut');await p.keyboard.press('Control+Shift+q');await p.click('#saveAIPreferences');
+out.preferences=await p.evaluate(()=>AIWorkspace.preferences());assert.equal(out.preferences.page,'Page');
+await p.click('#settingsClose');
+await p.keyboard.press('Control+Shift+q');
+const frame=await p.locator('#aiLasso .aiMask').boundingBox();
+await p.mouse.move(frame.x+12,frame.y+60);await p.mouse.down();await p.mouse.move(frame.x+360,frame.y+320,{steps:5});await p.mouse.up();await p.locator('.aiChoice button').first().click();
+await p.waitForSelector('img.aiCrop');out.customShortcut=true;
+await p.click('#closeAIWorkspace');
+await p.evaluate(()=>{select(null)});
+const grip=await p.evaluate(()=>{const grips=[...pages[current].querySelectorAll('.seamHandle')].map(el=>el.getBoundingClientRect().toJSON());return grips.find(b=>b.height>b.width)});
+await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await p.mouse.down();
+await p.mouse.move(grip.x+grip.width/2+20,grip.y+grip.height/2,{steps:6});await p.mouse.up();
+out.manual=await p.evaluate(()=>Object.values(slide().cards).map(n=>n.manualOverrides||{}));
+assert(out.manual.some(n=>n.size));
+const box=await p.evaluate(()=>nodeEl(Object.values(slide().cards).find(n=>n.manualOverrides?.size)).getBoundingClientRect().toJSON());
+await p.mouse.click(box.x+7,box.y+35,{button:'right'});await p.click('#aiObjectProtection');await p.click('#resetManualOverrides');
+await p.locator('input[name=lockData]').check();await p.click('#saveAIPermissions');
+out.reset=await p.evaluate(()=>Object.values(slide().cards).some(n=>n.aiPermissions?.lockData&&!n.manualOverrides));
+assert(out.reset);await p.keyboard.press('Control+z');
+out.restored=await p.evaluate(()=>Object.values(slide().cards).every(n=>!n.aiPermissions)&&Object.values(slide().cards).some(n=>n.manualOverrides?.size));assert(out.restored);
+await p.evaluate(()=>{const b=allCards(slide()).find(n=>n.imageAssetId);select(b);setZoom(b,1.2)});
+assert(await p.evaluate(()=>selected.manualOverrides.crop));out.zoom=true;
+await p.click('#freeTable');await p.waitForSelector('.freeBox .freeHandle[data-dir=se]');
+const h=await p.locator('.freeBox .freeHandle[data-dir=se]').first().boundingBox();
+await p.mouse.move(h.x+h.width/2,h.y+h.height/2);await p.mouse.down();await p.mouse.move(h.x+50,h.y+30,{steps:4});await p.mouse.up();
+out.free=await p.evaluate(()=>Free.node(selected)?.manualOverrides);assert(out.free?.size);
+await p.goto(url.pathToFileURL(path.resolve('artifacts/v5.0/standalone_player.html')).href);
+await p.waitForSelector('#screen article');
+out.publicPages=await p.locator('#screen article').count();
+assert.equal(out.publicPages,9);
+await p.keyboard.press('ArrowRight');
+await p.keyboard.press('g');
+await p.waitForTimeout(120);
+out.publicControls=await p.locator('#controls button').count();
+assert(out.publicControls>=4);
+assert.deepEqual(errors,[]);out.errors=errors;out.external=0;
+console.log(out);fs.writeFileSync(path.join('artifacts/v5.0',channel+'.json'),JSON.stringify(out,null,2));
+}finally{await c.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

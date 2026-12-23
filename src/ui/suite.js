@@ -4,26 +4,42 @@ const fixedPage=s=>!!(coverPage(s)||pageAccent(s));
 const progressDefaults=()=>({enabled:false,position:'bottom',slot:0,hideOnCoverAndThanks:true});
 function drawProgress(page,s,doc){
   page.querySelector('.slideProgress')?.remove();
+  const org=page.querySelector('.orgBar');
+  if(org)org.style.bottom='';
   const cfg=doc.progressBar;
   if(!cfg?.enabled||page.deferred)return;
   const show=n=>!n.isBackup&&(!cfg.hideOnCoverAndThanks||!(coverPage(n)||n.thankAccent));
   if(!show(s))return;
   // Preserve the M4 cover/thanks convention on existing decks. With backups
   // use the same main-slide index and count as the footer and slideshow.
-  const counted=doc.slides.some(n=>n.isBackup)?doc.slides.filter(n=>!n.isBackup):doc.slides.filter(show);
+  const visible=VariantOrder.slides(doc);
+  const counted=visible.some(n=>n.isBackup)?visible.filter(n=>!n.isBackup):visible.filter(show);
+  if(org&&cfg.position==='bottom')org.style.bottom='2.5pt';
   const bar=box(page,'slideProgress',[0,cfg.position==='bottom'?537.5:0,960,2.5]);
   const fill=element(bar,'div');
   fill.style.width=100*(counted.indexOf(s)+1)/counted.length+'%';
   fill.style.background=surfaceAccent(doc.theme,cfg.customColor||doc.theme.palette[cfg.slot]);
 }
 function updateLayoutPanel(){
+  const density=project.theme.forceDensity&&project.theme.density;
+  $('pageDensity').value=density||slide().density||'inherit';
+  $('globalDensity').value=density||'local';
+  $('pptxStrategy').hidden=!importSource();
+  syncPowerPointChoice();
+  $('importMode').value=slide().pptxMode||'';
   syncSurfaces();
   const s=slide(),fixed=fixedPage(s);
   $('revealEnabled').checked=Reveal.enabled(s);
-  $('inheritReveal').hidden=fixed||s.revealEnabled==null;
+  $('inheritReveal').hidden=fixed||project.defaultRevealEnabled||s.revealEnabled==null;
   $('defaultRevealEnabled').checked=!!project.defaultRevealEnabled;
-  $('revealEnabled').disabled=fixed;
-  $('hideAccents').checked=!!s.hideAccents;
+  const hidden=!!project.theme.hideAllAccents,f=project.footer;
+  const footerOff=(!f.showFooterText&&!f.showPageNumber)||(coverPage(s)&&f.hideOnCover);
+  $('hideAccents').checked=hidden||!!s.hideAccents;
+  $('hideFooter').checked=footerOff||!!s.hideFooter;
+  followDeck($('hideFooter'),footerOff);
+  followDeck($('pageDensity'),!!density);
+  followDeck($('hideAccents'),hidden);
+  followDeck($('revealEnabled'),!fixed&&!!project.defaultRevealEnabled,fixed);
   $('hideAllAccents').checked=!!project.theme.hideAllAccents;
   if($('layoutOptions').hidden!==fixed)$('layoutOptions').hidden=fixed;
   if(!fixed){

@@ -1,0 +1,117 @@
+{
+  "before": {
+    "sha256": "66f5e3a958f3459485ed4a000b3f03f233b6debbc174e7ccf77f53ee277d7e69",
+    "pages": [
+      {
+        "page": 1,
+        "text": "Vector text   /   SVG\nSVG-VECTOR\n1 / 3",
+        "paths": 10,
+        "images": []
+      },
+      {
+        "page": 2,
+        "text": "Vector text   /   PNG\n2 / 3",
+        "paths": 10,
+        "images": [
+          {
+            "px": [
+              3200,
+              1600
+            ],
+            "pt": [
+              793.5,
+              396.75
+            ],
+            "dpi": 290.36,
+            "colorspace": "ICCBased RGB",
+            "filters": [
+              "FlateDecode"
+            ],
+            "exactRGB": true
+          }
+        ]
+      },
+      {
+        "page": 3,
+        "text": "Vector text   /   PDF\n3 / 3",
+        "paths": 8,
+        "images": [
+          {
+            "px": [
+              1468,
+              718
+            ],
+            "pt": [
+              811.5,
+              396.75
+            ],
+            "dpi": 130.25,
+            "colorspace": "ICCBased RGB",
+            "filters": [
+              "FlateDecode"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "sha256": "0dd980e586a7d549e0eaf7264b1a73901004bd7d6a07f07078e5fe92b22af376",
+    "pages": [
+      {
+        "page": 1,
+        "text": "Vector text   /   SVG\nSVG-VECTOR\n1 / 3",
+        "paths": 10,
+        "annotation": false,
+        "images": []
+      },
+      {
+        "page": 2,
+        "text": "Vector text   /   PNG\n2 / 3",
+        "paths": 10,
+        "annotation": true,
+        "images": [
+          {
+            "px": [
+              3200,
+              1600
+            ],
+            "pt": [
+              793.5,
+              396.75
+            ],
+            "dpi": 290.36,
+            "colorspace": "ICCBased RGB",
+            "filters": [
+              "FlateDecode"
+            ],
+            "exactRGB": true
+          }
+        ]
+      },
+      {
+        "page": 3,
+        "text": "Vector text   /   PDF\n3 / 3",
+        "paths": 8,
+        "annotation": false,
+        "images": [
+          {
+            "px": [
+              6205,
+              3022
+            ],
+            "pt": [
+              814.5,
+              396.75
+            ],
+            "dpi": 548.42,
+            "colorspace": "ICCBased RGB",
+            "filters": [
+              "FlateDecode"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

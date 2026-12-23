@@ -1,4 +1,50 @@
 'use strict';
+// Keep escaped separators and separators inside a brace group or math cell.
+// Unknown constructs remain literal; pasted input is never executed.
+function parseTabular(text){
+  const match=/\\begin\s*\{tabular\}\s*(?:\[[tbc]\]\s*)?\{((?:[^{}]|\{[^{}]*\})*)\}([\s\S]*?)\\end\s*\{tabular\}/.exec(text);
+  if(!match)return;
+  const aligns=[...match[1].replace(/[@!><]\{[^}]*\}|\{[^}]*\}/g,'')].flatMap(ch=>
+    /[lcrpmb]/.test(ch)?[ch==='c'?'center':ch==='r'?'right':'left']:[]);
+  const body=match[2].replace(/(?<!\\)%[^\n]*/g,'').replace(/\\(?:hline|toprule|midrule|bottomrule)\b(?:\[[^\]]*\])?/g,'');
+  const rows=[];
+  let cells=[],field='',math=false,depth=0;
+  function end(){
+    cells.push(field.trim());field='';
+    if(cells.length>1||cells[0])rows.push(cells);
+    cells=[];
+  }
+  for(let i=0;i<body.length;i++){
+    const c=body[i],next=body[i+1];
+    if(c==='\\'&&next){
+      if(next==='\\'&&!math&&!depth){
+        end();i++;
+        if(body[i+1]==='[')i+=/^\[[^\]]*\]/.exec(body.slice(i+1))?.[0].length||0;
+      }else{field+=c+next;i++}
+      continue;
+    }
+    if(c==='$')math=!math;
+    if(c==='{')depth++;
+    if(c==='}')depth--;
+    if(c==='&'&&!math&&!depth){cells.push(field.trim());field=''}
+    else field+=c;
+  }
+  end();
+  if(!rows.length||depth||math||rows.some(row=>row.length!==rows[0].length))return;
+  return {rows,aligns,tabular:true};
+}
+function tabularRuns(value){
+  const runs=[];
+  const text=s=>{if(s)runs.push({type:'text',text:s.replace(/\\([&%$#_{}])/g,'$1')})};
+  let pos=0;
+  for(const m of value.matchAll(/(?<!\\)\$((?:\\.|[^$\\])+)\$/g)){
+    text(value.slice(pos,m.index));
+    runs.push({type:'math',displayMode:false,latex:m[1].trim()});
+    pos=m.index+m[0].length;
+  }
+  text(value.slice(pos));
+  return runs;
+}
 // Respect quoted spreadsheet fields (embedded tabs, escaped quotes and newlines).
 function parseTableText(raw){
   const text=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'');
@@ -92,16 +138,17 @@ function parseClipboard({text='',html='',files=[]}){
   const value=text.trim();
   if(files.length)return {kind:'images',files};
   if(/^(?:<\?xml[^>]*>\s*)?<svg\b[\s\S]*(?:<\/svg>|\/>)$/i.test(value))return {kind:'svg',value};
-  const table=parseHtmlTable(html)||parseTableText(text);
+  const tabular=parseTabular(text);
+  const table=tabular||parseHtmlTable(html)||parseTableText(text);
   if(table){
     const {rows}=table,width=rows.reduce((max,row)=>Math.max(max,row.length),0);
     if(rows.length*width>10000)throw Error('表格超过一万格，请分段粘贴。');
-    if(rows.length>=2&&width>=2&&rows.every(r=>r.length===width)){
+    if(tabular||rows.length>=2&&width>=2&&rows.every(r=>r.length===width)){
       const aligns=rows[0].map((_,i)=>{
         const values=rows.slice(1).map(r=>r[i].trim()).filter(Boolean);
         return table.aligns?.[i]||(values.length&&values.every(s=>/^[+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/i.test(s))?'right':'left');
       });
-      return {kind:'table',rows,aligns};
+      return {kind:'table',rows,aligns,tabular:!!tabular};
     }
   }
   if(!value)return {kind:'empty'};

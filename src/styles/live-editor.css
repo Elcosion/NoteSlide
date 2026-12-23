@@ -1,0 +1,25 @@
+.liveNotice{position:fixed;z-index:160;top:99px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #4279dc38;border-radius:16px;background:#f6faff;color:#16467c;box-shadow:0 8px 32px #142f5422;font-size:13px;white-space:nowrap}
+.liveNotice button,#liveReview button{padding:7px 10px;font-size:12px;color:inherit;background:#3775db10}
+.liveNotice .primary,#liveReview .primary{background:#176ddd;color:white}
+#liveReview{width:min(1160px,94vw);max-width:94vw;max-height:90vh;padding:22px;border-radius:22px}
+#liveReview header,#liveReview footer{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#liveReview header{font-size:18px;font-weight:650}
+#liveReview footer{justify-content:flex-end;margin-top:15px}
+#liveReview .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+#liveReview .liveFrame{margin-top:8px;width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:10px;box-shadow:0 1px 8px #15153920}
+#liveReview .pair>div{min-width:0}
+#liveReview .sheet{position:absolute;left:0;top:0;transform-origin:top left}
+#liveReview .liveItems{display:grid;gap:5px;max-height:22vh;overflow:auto}
+#liveReview label{display:flex;align-items:center;gap:10px}
+#liveReview .liveItems button{flex:1;text-align:left;white-space:normal}
+#liveReview .before .pair,#liveReview .after .pair{grid-template-columns:minmax(0,1fr)}
+#liveReview .before .pair>div+div,#liveReview .after .pair>div:first-child{display:none}
+#liveReview .before .pair,#liveReview .after .pair{max-width:710px;margin-inline:auto}
+@media(max-width:1120px){.liveNotice{font-size:12px;top:96px;gap:3px;white-space:normal;width:max-content;max-width:92vw}}
+
+#liveReview .liveDetails{max-height:12vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin-top:10px}
+#liveReview .liveItems label{display:flex;flex-wrap:wrap}
+#liveReview .liveItems button{flex:none}
+#liveReview .liveItems span{min-width:120px;flex:0 0 auto;text-align:left}
+#liveReview .liveItems input{width:16px;height:16px;accent-color:#176ddd}
+body[data-mode=dark] .liveNotice{color:#e5efff;background:#222b3d}

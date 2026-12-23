@@ -23,19 +23,21 @@ async function mergeSlides({doc},indices,keep){
     for(const c of allCards(s)){
       // All image links point into the destination asset table after remapping.
       if(keep&&c.accent) c.accent.customColor ||= doc.theme.palette[c.accent.slot];
-      const ref=c.imageAssetId;
-      if(!ref) continue;
-      if(!remap.has(ref)){
-        const a=doc.assets[ref];
-        let id=uid();
-        if(a){
-          const key=await digestAsset(a);
-          if(ids.has(key)) id=ids.get(key);
-          else{newAssets[id]={...a,id};ids.set(key,id)}
+      for(const key of ['imageAssetId','compareAssetId']){
+        const ref=c[key];
+        if(!ref) continue;
+        if(!remap.has(ref)){
+          const a=doc.assets[ref];
+          let id=uid();
+          if(a){
+            const key=await digestAsset(a);
+            if(ids.has(key)) id=ids.get(key);
+            else{newAssets[id]={...a,id};ids.set(key,id)}
+          }
+          remap.set(ref,id);
         }
-        remap.set(ref,id);
+        c[key]=remap.get(ref);
       }
-      c.imageAssetId=remap.get(ref);
     }
   }
   // Check the combined package before committing a single undoable change.

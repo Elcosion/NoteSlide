@@ -1,0 +1,45 @@
+@media screen {
+  aside.aiWorking>:not(.actions,#aiWorkspace){display:none!important}
+  #quickAI[aria-expanded=true]{background:var(--selected);color:var(--blue)}
+  #aiWorkspace:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:13px}
+  #aiWorkspace strong{font-size:15px;flex:1}
+  #aiWorkspace h4{margin:5px 0 0;font-size:12px}
+  #aiWorkspace .aiDoc,#aiWorkspace small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;font-size:12px}
+  #aiWorkspace small:is([role=status],.aiPrivacy){white-space:normal}
+  #aiWorkspace small[role=status]{color:var(--blue)}
+  #aiWorkspace small:empty{display:none}
+  .aiRow,.aiBadges,.aiTabs,.aiTasks,.aiChoice{display:flex;align-items:center;gap:4px}
+  .aiRow{justify-content:flex-end;flex-wrap:wrap}
+  .aiBadges,.aiTasks{flex-wrap:wrap}
+  .aiBadges span{font-size:11px;color:var(--blue);background:var(--selected);padding:4px 7px;border-radius:99px}
+  .aiTabs{padding:3px;background:var(--soft);border-radius:12px}
+  #aiWorkspace button,.humanPermissions button,.aiChoice button{font-size:12px;background:var(--soft);color:var(--ink-ui);min-height:30px;padding:4px 8px;border-radius:9px;border:0}
+  #aiWorkspace .aiTabs button{flex:1;padding:0;min-height:26px;white-space:nowrap}
+  #aiWorkspace .aiTabs button[aria-pressed=true]{background:var(--elevated);box-shadow:0 1px 3px #0002}
+  #aiWorkspace .aiTasks{gap:6px}
+  #aiWorkspace .aiTasks button{flex:auto;min-height:32px}
+  #aiWorkspace>button{font-size:13px;min-height:35px;font-weight:550}
+  #aiWorkspace button:enabled:hover,.aiChoice button:hover,.humanPermissions button:enabled:hover,#aiWorkspace #aiRegion{color:var(--blue);background:var(--selected)}
+  #aiWorkspace #aiRegion:hover{filter:brightness(.95)}
+  #aiWorkspace button:disabled{opacity:.5;cursor:not-allowed}
+  #aiWorkspace .primary,.humanPermissions .primary,.aiPrefs .primary{background:#086bdc;color:white}
+  #aiWorkspace .primary:enabled:hover,.humanPermissions .primary:enabled:hover{background:#0060c8;color:white}
+  #aiWorkspace textarea,.aiPrefs textarea,.aiPrefs #aiShortcut{display:block;width:100%;resize:vertical;box-sizing:border-box;font:13px/1.6 var(--font-ui);color:var(--ink-ui);background:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:8px}
+  #aiWorkspace textarea:focus,.aiPrefs textarea:focus{outline:2px solid var(--blue);outline-offset:-1px}
+  #aiWorkspace .aiCrop{width:100%;max-height:128px;object-fit:contain;background:var(--soft);border-radius:10px}
+  .aiPrefs{padding-bottom:15px;font-size:13px}
+  .aiPrefs details{margin-top:10px}
+  .aiPrefs summary{color:var(--blue);cursor:pointer}
+  .aiPrefs label,.humanPermissions label{display:block;margin:8px 0}
+  .aiPrefs input[type=checkbox],.humanPermissions input{accent-color:var(--blue);vertical-align:middle;margin-right:7px}
+  .humanPermissions{padding:24px;border:0;width:315px;color:var(--ink-ui);background:var(--panel);border-radius:18px;box-shadow:var(--overlay-shadow)}
+  .humanPermissions p{color:var(--muted)}
+  .humanPermissions .aiRow{margin-top:18px}
+  .aiLasso{position:fixed;inset:0;z-index:10000;cursor:crosshair;user-select:none;touch-action:none}
+  .aiMask{position:absolute;overflow:hidden;box-shadow:0 0 0 100vmax #0b112436;outline:2px solid #2186ed}
+  .aiBox{position:absolute;background:#2186ed10;border:2px solid #167ce6;border-radius:5px;box-shadow:0 0 0 100vmax #0b112440;pointer-events:none}
+  body:has(.aiLasso) :is(#quick,.freeBox,#multi,.seamHandle){visibility:hidden}
+  body:has(.aiLasso) #deck .selected{outline:none}
+  .aiChoice svg{width:17px;height:17px;fill:none;stroke:var(--blue);stroke-width:1.75px}
+  .aiChoice:not([hidden]){position:fixed;padding:7px 8px 7px 14px;border-radius:15px;background:var(--elevated);box-shadow:var(--overlay-shadow);border:var(--panel-edge);font-size:13px;cursor:default;gap:6px;color:var(--ink-ui)}
+}

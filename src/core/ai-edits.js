@@ -56,7 +56,7 @@ const AIEdit=(()=>{
     if(span&&(span.row!==i||span.col!==j))fail('请修改合并区域左上角的单元格');
     t.rows[i][j]={...t.rows[i][j],blocks:aiRich(asText(e.value)).blocks};
   }
-  function table(node,e){
+  function tableDraft(node,e){
     const t={...node};
     if(e.table!=null){
       if(!Array.isArray(e.table)||!e.table.every(Array.isArray))fail('表格应为二维数组');
@@ -65,15 +65,18 @@ const AIEdit=(()=>{
       if(replacement.rows[0].length!==t.rows[0].length){
         t.colAligns=replacement.colAligns;t.colWeights=replacement.colWeights;
       }
-      t.rows=replacement.rows;
+      // Replacing cell content must not erase a curated cell background or ink.
+      t.rows=replacement.rows.map((row,i)=>row.map((cell,j)=>({...t.rows[i]?.[j],blocks:cell.blocks})));
+      if(t.rowHeightsPt)t.rowHeightsPt=Object.fromEntries(Object.entries(t.rowHeightsPt).filter(([i])=>+i<rows.length));
+      if(t.highlightCols)t.highlightCols=t.highlightCols.filter(i=>i<rows[0].length);
       if(!TableMerge.valid(t.merges,rows.length,rows[0].length))t.merges=[];
       if(t.highlightRows)t.highlightRows=t.highlightRows.filter(i=>i<rows.length);
     }
-    for(const k of ['hasHeaderRow','highlightRows','colAligns','colWeights','striped','compact','merges']){
+    for(const k of ['hasHeaderRow','highlightRows','highlightCols','colAligns','colWeights','rowHeightsPt','striped','compact','merges','tableStyle','fontSizePt','verticalAlign']){
       if(e[k]!=null)t[k]=structuredClone(e[k]);
     }
     if(!validTable(t,()=>{}))fail('无效的表头、行索引、列设置或合并范围');
-    Object.assign(node,t);
+    return t;
   }
   function annotate(b,a){
     if(!b.imageAssetId||!['rect','arrow','label','magnifier'].includes(a?.type))fail('请指定有效的图片和标注类型');
@@ -136,6 +139,38 @@ const AIEdit=(()=>{
     }
     if(e.typography!=null)doc.typography={...masterFonts(doc.theme.surface?.presetId),...doc.typography,...e.typography};
   }
+  const inlineKeys=['bold','italic','underline','sup','sub','accent','color','fontPreset'];
+  const marks=run=>Object.fromEntries(inlineKeys.filter(k=>run[k]!=null).map(k=>[k,run[k]]));
+  function styleSignature(doc){
+    if(!doc)return null;
+    return [doc.fontSizePt,doc.autoFontSize,doc.fontPreset,doc.align,doc.lineHeight,doc.listType,
+      doc.blocks.map(b=>[marks(b),b.listType,b.align,b.lineHeight,b.fontSizePt,
+        b.runs.map(r=>JSON.stringify([r.type,marks(r)])).filter((v,i,a)=>!i||v!==a[i-1])])];
+  }
+  function textDraft(n,text,protectedStyle){
+    const parsed=aiRich(asText(text)).blocks,old=n.doc.blocks;
+    // Keep paragraph metrics and the live headerRow alias. For a manual
+    // style, only one-to-one paragraphs with a single text style can be
+    // safely reworded. A moving run boundary has no dependable new offset.
+    const blocks=parsed.map((b,i)=>({...old[i],listType:undefined,...b}));
+    if(!protectedStyle)return {blocks,unmappable:false};
+    if(parsed.length!==old.length)return {blocks,unmappable:true};
+    const mapped=[];
+    for(const [i,b] of parsed.entries()){
+      const prior=old[i],runs=prior.runs;
+      if(b.listType&&b.listType!==prior.listType)return {blocks,unmappable:true};
+      const single=runs.length&&runs.every(r=>r.type==='text'&&!differs(marks(r),marks(runs[0])));
+      const plain=b.runs.every(r=>r.type==='text');
+      if(!single||!plain||!b.runs.length){
+        if(differs(runs,b.runs))return {blocks,unmappable:true};
+        mapped.push(prior);continue;
+      }
+      const style=marks(runs[0]);
+      if(b.runs.some(r=>Object.keys(marks(r)).some(k=>style[k]!==r[k])))return {blocks,unmappable:true};
+      mapped.push({...prior,runs:b.runs.map(r=>({...r,...style}))});
+    }
+    return {blocks:mapped,unmappable:false};
+  }
   function apply(doc,e){
     resolve(doc,e);
     if(e.action==='change_theme')return theme(doc,e);
@@ -147,13 +182,16 @@ const AIEdit=(()=>{
     switch(e.action){
       case 'update_text':{
         const n=target(s,c,e,'text');
-        const blocks=aiRich(asText(e.text)).blocks;
-        // Keep existing paragraph metrics and the live headerRow alias.
-        n.doc.blocks=blocks.map((b,i)=>({...n.doc.blocks[i],listType:undefined,...b}));
+        const draft=textDraft(n,e.text,n.manualOverrides?.style||c?.manualOverrides?.style);
+        if(draft.unmappable)fail('manual_style_unmappable','MANUAL_OVERRIDE');
+        n.doc.blocks=draft.blocks;
         break;
       }
       case 'set_cell':cell(target(s,c,e,'table'),e);break;
-      case 'update_table':table(target(s,c,e,'table'),e);break;
+      case 'update_table':{
+        const n=target(s,c,e,'table');
+        Object.assign(n,tableDraft(n,e));break;
+      }
       case 'add_annotation':annotate(target(s,c,e,'image'),e.annotation);break;
       case 'set_layout':setLayout(doc,s,c,e);break;
       case 'move_card':{
@@ -174,7 +212,7 @@ const AIEdit=(()=>{
   }
   function images(n,annotations=false){
     return members(n).filter(b=>b.type==='image'||b.type==='free-image').map(b=>annotations?
-      [b.id,b.annotations,b.magnifiers]:[b.id,b.imageAssetId,b.imageCrop,b.imageTransform,b.imageSource]);
+      [b.id,b.annotations,b.magnifiers]:[b.id,b.imageAssetId,b.imageCrop,b.imageTransform,b.imageSource,b.compareAssetId]);
   }
   // Ignore content and duplicated Bento views when checking a layout-only
   // lock. A new number in a cell is fine; adding an entire row is structural.
@@ -183,7 +221,8 @@ const AIEdit=(()=>{
   function geometry(node){
     return JSON.stringify(node,(k,v)=>k==='rows'&&Array.isArray(v)?v.length:contentKeys.has(k)?undefined:v);
   }
-  function guard(before,after){
+  function guard(before,after,allowDataChange=false,respect=true){
+    if(typeof AITransactions!=='undefined')AITransactions.protect(before,after,respect);
     const styles=differs([before.theme,before.typography],[after.theme,after.typography]);
     function verify(a,b,moved=false){
       const l=a.aiLock;
@@ -195,7 +234,7 @@ const AIEdit=(()=>{
       if(l.lockAnnotations&&differs(images(a,true),images(b,true)))denied('标注');
       if(l.lockImage||l.locked){
         const ids=images(a);
-        if(differs(ids,images(b))||ids.some(([,id])=>id&&before.assets[id]?.src!==after.assets[id]?.src))denied('图片');
+        if(differs(ids,images(b))||ids.some(row=>[row[1],row.at(-1)].some(id=>id&&before.assets[id]?.src!==after.assets[id]?.src)))denied('图片');
       }
       if(l.lockLayout&&(moved||styles||geometry(a)!==geometry(b)))denied('排版');
     }
@@ -208,6 +247,10 @@ const AIEdit=(()=>{
       const byId=new Map(next?localCards(next.s).map(c=>[c.id,c]):[]);
       for(const c of all)if(c.aiLock)verify(c,byId.get(c.id),!!s.cards[c.id]!==!!next?.s.cards[c.id]);
     });
+    // Rebuilds and snapshot restores may change content, never the active guard.
+    if(before.aiGuard)after.aiGuard=structuredClone(before.aiGuard);
+    else delete after.aiGuard;
+    AIGuard.enforce(before,after,allowDataChange);
   }
-  return {resolve,apply,guard,checkRevision};
+  return {resolve,apply,guard,checkRevision,tableDraft,textDraft,styleSignature};
 })();

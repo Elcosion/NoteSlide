@@ -1,7 +1,8 @@
 'use strict';
 const ThumbSet=(()=>{
   function mark(indices){
-    pageSet=indices.slice().sort((a,b)=>a-b);
+    const order=VariantOrder.indices(project);
+    pageSet=indices.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b));
     for(const [i,index] of pageSet.entries()){
       const row=thumbs[index].closest('.thumb');
       row.classList.add('multi');
@@ -17,6 +18,7 @@ const ThumbSet=(()=>{
     mark(group.map((_,i)=>at+i));
   }
   function menu(context,backup){
+    const clean=button(context,'copyLayout','复制版式并清空内容','复制版式并清空内容',()=>{});
     const favorite=button(context,'pageFavorite','收藏到个人素材库','收藏到个人素材库',()=>{});
     const ai=button(context,'pageAILock','','',()=>{});
     const duplicate=button(context,'bulkCopy','','',()=>{context.hidePopover();copy()});
@@ -24,7 +26,12 @@ const ThumbSet=(()=>{
     return target=>{
       if(!pageSet.includes(target))pickPage({},target);
       const indices=pageSet.slice(),many=indices.length>1;
-      favorite.hidden=many;
+      clean.hidden=favorite.hidden=many;
+      clean.onclick=()=>{
+        context.hidePopover();
+        const copy=PageTools.blankCopy(project.slides[target]);
+        mutate(()=>{current=target+1;project.slides.splice(current,0,copy)},'复制空白版式');
+      };
       favorite.onclick=()=>{context.hidePopover();MaterialLibrary.save('page',project.slides[target])};
       const n=many?' ('+indices.length+')':'';
       const enable=!indices.every(i=>project.slides[i].isBackup);
@@ -77,6 +84,7 @@ const ThumbSet=(()=>{
       const from=dragPage,indices=pageSet.slice(),marker=i+Number(after(e));
       const at=marker-indices.filter(k=>k<marker).length;
       end();
+      if(VariantUI.drop(indices,i,marker>i))return;
       if(indices.length<=1){movePage(from,at);return}
       const moved=indices.map(k=>project.slides[k]),others=project.slides.filter((_,k)=>!indices.includes(k));
       others.splice(at,0,...moved);

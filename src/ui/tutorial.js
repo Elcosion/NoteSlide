@@ -65,7 +65,7 @@ function tutorialProject(){
   };
   const cover=page('cover-minimal','','');
   const field=(s,role)=>s.elements.find(n=>n.role===role);
-  field(cover,'cover-eyebrow').doc=rich('NOTESLIDE  4.0     /     快速上手');
+  field(cover,'cover-eyebrow').doc=rich('NOTESLIDE  5.0     /     快速上手');
   field(cover,'cover-title').doc={blocks:[{runs:[{type:'text',text:'Note'},{type:'text',text:'Slide',color:'#0879ED'}]}]};
   field(cover,'cover-authors').doc=rich('从一份旧 PPT 开始，做一场清晰的科研报告');
   field(cover,'cover-affiliation').doc=rich('文件 → 导入 PowerPoint，或按 PageDown 直接练习');
@@ -96,11 +96,11 @@ function tutorialProject(){
   cards(grid,[['拖拽停靠','拖住便签顶边，移到另一张卡的边缘分栏，移到中央互换位置。',0],
     ['拉动小药丸','拖动图文之间的短条，三张卡一起调节。按住 Alt 只改一张。',1],
     ['字号自适应','多写几行，同组文字会一起缩小。删掉文字，字号自动回弹。',2]]);
-  banner(grid,'试一试','右键收藏一张便签，再从左下「素材库」拖进另一份文稿。');
+  banner(grid,'试一试','把便签拖到底部「素材库」收藏，再拖进另一份文稿。');
   grid.notes='双击分隔条恢复自动排版。手动指定字号后，点字号旁的复位按钮恢复自动。';
   const lab=page('three-column-cards','让图、表和公式说清结果','把 PDF 科研图拖入图片框，选择页码。对照多张图时，点「对齐多图绘图区」并核对边界。');
   Bento.setHeader(lab,'footer',false);
-  const [data,,math]=cards(lab,[['Ctrl+V 智能建卡','',3],['标注和放大镜','选图后先去白边，再画高亮框或箭头。用放大镜展示局部，保留全图供对照。',4],['极速科研公式','',null]]);
+  const [data,,math]=cards(lab,[['Ctrl+V 智能建卡','',3],['标注和局部放大图','选图后先去白边，再画高亮框或箭头。用局部放大图展示局部，保留全图供对照。',4],['极速科研公式','',null]]);
   Bento.unsync(lab,Object.values(lab.cards));
   const table=makeTable(makeBlock('table',240,78),3,2);
   table.compact=true;
@@ -120,8 +120,8 @@ function tutorialProject(){
   const stage=page('two-figure-compare','从现场答疑到公开分享','打开「放映前检查」，按 F5 开始。演讲者视图中按 Q 搜索，观众屏保持当前页。');
   cards(stage,[['跳到备用页，再回到原处','Q 搜索后按回车跳页，Backspace 返回原讲解步序。按 L 开聚光灯，滚轮调大小。',5],
     ['分享前，先生成脱敏副本','文件 → 公开分享脱敏导出。检查备注、备用页与裁外像素。重开副本可导出 PDF 或 PPTX。',6]]);
-  banner(stage,'AI 协作','桌面版「设置 → AI 接入」复制 MCP 配置。用 Markdown 写稿，预演改动后再合并。');
-  stage.notes='排练时可以查看下一页和备注。按 E 清除临时笔迹，按 Esc 退出放映。';
+  banner(stage,'AI 协作','打开右上角 AI，按 Ctrl+Shift+A 框选局部。桌面端连接 MCP 后，可逐项接受修改。');
+  stage.notes='在「设置 → AI 接入」管理本地会话。AI 读取未保存的内容，接受提案后按 Ctrl+Z 可撤销。按住后立即拖动画红笔，静止长按打开临时放大镜。按 E 擦除笔迹，按 G 查看总览。';
   const end=page('thank-you-minimal','','');
   field(end,'thanks-subtitle').doc=rich('Ctrl+, 切换编辑器深浅色，按 ? 查看快捷键');
   field(end,'thanks-contact').doc=rich();

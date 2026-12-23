@@ -4,11 +4,15 @@ const call=name=>(...args)=>ipcRenderer.invoke('noteslide:'+name,...args);
 const onEvent=fn=>ipcRenderer.on('tabs:event',(_,type,data)=>fn(type,data));
 contextBridge.exposeInMainWorld('noteSlideHost',process.argv.includes('--noteslide-audience')?
   {audience:call('audience'),onEvent}:{
+  selectedData:file=>{const f=webUtils.getPathForFile(file);return f?call('data-file')('selected',f):null},
+  dataFile:(mode,file,hash)=>call('data-file')(mode==='read'?'read':'check',file,hash),
   figureSource:file=>{const f=webUtils.getPathForFile(file);return f?call('figure-file')('selected',f):null},
   figureFile:(mode,file,hash)=>call('figure-file')(mode==='read'?'read':'check',file,hash),
-  integration:call('integration'),batch:call('batch'),versions:call('versions'),maintenance:call('maintenance'),
-  screen:call('screen'),pptx:call('pptx'),png:call('png'),sheetCSS:call('sheet-css'),
+  liveSession:call('live-session'),integration:call('integration'),batch:call('batch'),versions:call('versions'),maintenance:call('maintenance'),
+  exportAction:call('export-action'),exportFolder:call('export-folder'),
+  screen:call('screen'),player:call('player'),extractAssets:call('extract-assets'),pptx:call('pptx'),png:call('png'),sheetCSS:call('sheet-css'),
   original:call('original'),importPages:call('import-pages'),copy:call('copy'),paste:call('paste'),
+  associations:call('associations'),getPendingOpenFiles:call('pending-open-files'),
   start:call('start'),open:call('open'),register:call('register'),discard:call('discard'),
   uiTheme:call('ui-theme'),library:call('library'),publicCopy:call('public-copy'),
   external:call('external'),markdown:call('markdown'),

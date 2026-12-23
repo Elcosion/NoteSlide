@@ -10,7 +10,10 @@ function annotationState(){
 }
 function annoRepaint(draft){
   const s=annotating;
-  if(s)projectAnnotations(s.area,s.card,draft);
+  if(s){
+    projectAnnotations(s.area,s.card,draft);
+    if(s.tool==='lens')FigureSuite.details(pages[current],slide(),project,draft);
+  }
 }
 function endAnnotations(){
   if(!annotating)return;
@@ -76,7 +79,7 @@ function startAnnotations(card){
 function changeAnnotation(props,key=''){
   const a=annotationState();
   if(a){
-    record(key,'调整标注');Object.assign(a,props);
+    record(key,'调整标注');HumanEdits.mark(annotating?.card,'annotations');Object.assign(a,props);
     annoRepaint();changed(pages[current]);
   }
   if(!key)syncAnnotationTools();
@@ -85,7 +88,7 @@ function deleteAnnotation(){
   if(annotating?.tool==='lens')return Magnifiers.remove();
   if(!annotationState())return;
   const s=annotating;
-  record('','编辑标注');
+  record('','编辑标注');HumanEdits.mark(annotating?.card,'annotations');
   s.card.annotations=s.card.annotations.filter(a=>a.id!==s.id);
   s.id=null;
   annoRepaint();syncAnnotationTools();changed(pages[current]);
@@ -108,7 +111,7 @@ function drawAnnotation(e){
   const item=existing?{...existing}:{type:s.tool,id:uid(),color:s.color};
   s.id=item.id;
   if(!existing&&item.type==='label'){
-    record('','编辑标注');
+    record('','编辑标注');HumanEdits.mark(annotating?.card,'annotations');
     Object.assign(item,{x,y,fontSizePt:13,text:$('annoLabel').value||'Signal',pillBg:s.pillBg});
     (card.annotations??=[]).push(item);changed(pages[current]);annoRepaint();syncAnnotationTools();return;
   }
@@ -139,7 +142,7 @@ function drawAnnotation(e){
   },ok=>{
     if(annotating!==s)return;
     if(ok&&(item.type!=='rect'||item.w>0&&item.h>0)){
-      record('','编辑标注');
+      record('','编辑标注');HumanEdits.mark(annotating?.card,'annotations');
       if(existing)Object.assign(existing,item);
       else (card.annotations??=[]).push(item);
       changed(pages[current]);
@@ -150,6 +153,8 @@ function drawAnnotation(e){
 function bindAnnotations(){
   const btn=button($('startCrop').parentElement,'annotate','标注图片','标注',()=>startAnnotations(selected));
   $('startCrop').before(btn);
+  const detail=button(btn.parentElement,'detailImage','在图中拖出局部放大区域','局部放大图',()=>Magnifiers.start(selected));
+  btn.after(detail);
   const bar=element(document.body,'div','editOnly');
   bar.id='annoTools';bar.hidden=true;
   for(const [tool,name] of [['rect','圆角框'],['arrow','箭头'],['label','标签']]){
@@ -160,6 +165,7 @@ function bindAnnotations(){
     }).dataset.tool=tool;
   }
   Magnifiers.bind(bar);
+  button(bar,'axisCalibrate','指定两个已知刻度，放映时悬停估读坐标','标定坐标轴',()=>FigureTools.calibrate(annotating?.card));
   const text=element(bar,'input');
   text.id='annoLabel';text.type='text';text.maxLength=80;text.placeholder='标签文字';
   text.oninput=()=>{if(annotationState()?.type==='label')changeAnnotation({text:text.value},'label-'+annotating.id)};

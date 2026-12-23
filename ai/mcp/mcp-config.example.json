@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "noteslide": {
-      "command": "D:/CodexProjects/NoteSlide/release/NoteSlide-win32-x64-4.0.0/NoteSlide.exe",
+      "command": "D:/CodexProjects/NoteSlide/release/NoteSlide-win32-x64-4.1.0/NoteSlide.exe",
       "args": [
         "--mcp"
       ]

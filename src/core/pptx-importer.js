@@ -155,6 +155,51 @@ const PptxImporter=(()=>{
     const sx=map.sx*ext.cx/unit.cx,sy=map.sy*ext.cy/unit.cy;
     return {sx,sy,x:map.x+off.x*map.sx-start.x*sx,y:map.y+off.y*map.sy-start.y*sy};
   }
+  // Only a repeated, small edge label can be inferred without a placeholder.
+  // Count distinct slide numbers, so duplicate shapes on one page never vote twice.
+  function extractFooter(pages){
+    const buckets=new Map(),matches=new Map(),parts=new Set();
+    const kinds=new Set(['dt','sldNum','ftr']);
+    let numbered=false;
+    pages.forEach(({elements},i)=>{
+      for(const n of elements){
+        if(!n.rich)continue;
+        if(kinds.has(n.ph)){matches.set(n,n.ph);continue}
+        const {x,y}=n.rect,text=clean(n.rich).trim();
+        if(n.isTitle||!text||text.length>72||n.defaultFontSizePt>14||y>27&&y<464.4)continue;
+        const kind=/^\d{1,4}(?:\s*\/\s*\d{1,4})?$/.test(text)?'sldNum':
+          /^\d{4}[/.-]\d{1,2}[/.-]\d{1,2}$/.test(text)?'dt':'ftr';
+        const key=kind==='ftr'?kind+':'+text:kind;
+        if(!buckets.has(key))buckets.set(key,[]);
+        const groups=buckets.get(key);
+        let g=groups.find(g=>Math.abs(g.x-x)<=16&&Math.abs(g.y-y)<=9);
+        if(!g){g={x,y,kind,slides:new Set(),items:[]};groups.push(g)}
+        g.slides.add(i);g.items.push(n);
+      }
+    });
+    for(const groups of buckets.values())for(const g of groups){
+      if(g.slides.size>=Math.max(2,Math.ceil(.4*pages.length)))for(const n of g.items)matches.set(n,g.kind);
+    }
+    let date='',explicitDate='';
+    for(const page of pages){
+      page.elements=page.elements.filter(n=>{
+        const kind=matches.get(n);
+        if(!kind)return true;
+        if(!page.flags.isBackup){
+          const value=clean(n.rich).trim();
+          if(kind==='sldNum')numbered=true;
+          else if(kind==='dt'){
+              if(n.ph==='dt')explicitDate||=value;
+              else date||=value;
+            }
+          else if(value)parts.add(value);
+        }
+        return false;
+      });
+    }
+    if(explicitDate||date)parts.add(explicitDate||date);
+    return {count:matches.size,numbered,text:[...parts].join(' · ')};
+  }
   function parse(raw,zip,base64,mode='bento',autoTrim=false){
     if(!['native','bento'].includes(mode))throw Error('未知的导入模式');
     const {files,part,relations}=load(raw,zip);
@@ -191,7 +236,7 @@ const PptxImporter=(()=>{
       }
       return {image:filename,url:media.get(path),filename,autoTrim,imageCrop};
     }
-    const slides=paths.map((path,i)=>{
+    const pages=paths.map((path,i)=>{
       const root=part(path),rels=relations(path),notesPath=[...rels.values()].find(p=>p.startsWith('ppt/notesSlides/'));
       const seen=new Set(),warn=msg=>{if(!seen.has(msg)){stats.warnings.push('第 '+(i+1)+' 页 · '+msg);seen.add(msg)}};
       const notes=kids(find(part(notesPath),'spTree'),'sp').filter(sp=>!['sldImg','sldNum','hdr','ftr','dt'].includes(find(sp,'ph')?.a.type))
@@ -230,7 +275,7 @@ const PptxImporter=(()=>{
           else{
             const body=child(sp,'txBody'),{doc,fontSize}=richText(body,palette);
             if(find(sp,'oMath')||find(sp,'oMathPara'))warn('Office 公式需手动核对');
-            if(!clean(doc).trim()){
+            if(!clean(doc).trim()&&!['ftr','dt','sldNum'].includes(type)){
               if(!ph)warn('装饰形状或连接线已省略');
               continue;
             }
@@ -249,11 +294,25 @@ const PptxImporter=(()=>{
       if(!tree)throw Error('第 '+(i+1)+' 页缺少图形树');
       read(tree,{x:0,y:0,sx:960/width,sy:540/height});
       const flags={notes,isBackup:/^(0|false|off)$/i.test(root.a.show)};
-      if(!elements.length)warn('未找到可编辑内容');
-      if(mode==='native')return {...flags,layout:'blank',hideTitle:true,freeElements:elements};
-      return {...flags,...arrange(elements,warn)};
+      return {flags,elements,warn};
     });
-    return {stats,input:{slides,footer:{showPageNumber:mode==='bento',showFooterText:false}}};
+    const footer=extractFooter(pages);
+    stats.textBoxes-=footer.count;
+    const variants=pages.map(({flags,elements,warn})=>{
+      elements.forEach((n,i)=>n.zIndex=i);
+      if(!elements.length)warn('未找到可编辑内容');
+      const images=elements.filter(n=>n.image);
+      const compact=images.length>=4||elements.some(n=>n.richRows?.length>10);
+      const common={...flags,...(compact?{density:'compact'}:{})};
+      const bento={...common,...arrange(elements,warn)};
+      const r=images[0]?.rect;
+      if(images.length===1&&r.w*r.h>960*540*.4&&bento.cards?.length===1&&
+        !bento.cards[0].richBody&&!bento.cards[0].richHeading&&!bento.footerNote)bento.fullFigure=true;
+      return {bento,native:{...common,layout:'blank',hideTitle:true,freeElements:elements}};
+    });
+    const slides=variants.map(v=>v[mode]);
+    return {stats:{...stats,footers:footer.count},variants,input:{slides,footer:{
+      text:footer.text,showPageNumber:footer.numbered||mode==='bento',showFooterText:!!footer.text}}};
   }
 
   // Reflow is intentionally deterministic. Decide roles before generating any
@@ -316,11 +375,13 @@ const PptxImporter=(()=>{
   function style(doc,input){
     doc.slides.forEach((page,index)=>{
       const source=input.slides[index];
+      if(source.density)page.density=source.density;
+      if(source.fullFigure)page.fullFigure=true;
       if(source.freeElements){
         page.freeElements.forEach((n,i)=>{
           const ref=source.freeElements[i];
           if(ref.rich)n.doc=ref.rich;
-          if(ref.table)n.table.rows=ref.richRows;
+          if(ref.table){n.table.rows=ref.richRows;TableLayout.fit(n.table)}
         });
         return;
       }
@@ -335,14 +396,16 @@ const PptxImporter=(()=>{
       source.cards.forEach((ref,i)=>{
         const card=cards[i];
         const data=card.blocks.find(b=>b.type==='table');
-        if(data)data.rows=ref.richRows;
+        if(data){data.rows=ref.richRows;TableLayout.fit(data)}
         const heading=card.blocks.find(b=>b.kind==='title'),body=card.blocks.find(b=>b.kind==='body')||card.blocks.find(b=>b.kind==='caption');
         if(ref.richHeading&&heading)heading.doc=ref.richHeading;
         if(ref.richBody&&body)body.doc=ref.richBody;
         if(card.headerRow&&card.title)card.headerRow.title=card.title.doc;
       });
+      Bento.flow(page);
+      Bento.layout(page,doc.theme);
     });
     return doc;
   }
-  return {parse,style};
+  return {parse,style,extractFooter,arrange};
 })();

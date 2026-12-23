@@ -51,19 +51,35 @@ function overwrite(root,file,save){
     try{fs.unlinkSync(path.join(dir,key))}catch(e){console.warn('无法轮换旧版',e.message)}
   }
 }
-function bindFiles({app,dialog,shell,handle,lookup,read}){
+function bindFiles({app,dialog,shell,handle,lookup,read,output}){
   const root=path.join(app.getPath('userData'),'backups');
-  handle('versions',(client,id,key)=>{
+  handle('versions',(client,id,key,data)=>{
     const {file}=lookup(client,id);
     if(!file||!file.toLowerCase().endsWith('.noteslide'))return [];
-    const dir=folder(root,file),items=entries(dir);
+    const dir=folder(root,file);
+    // Named checkpoints live outside the rolling filename namespace.
+    if(data!==undefined){
+      if(typeof key!=='string'||!key.trim()||key.length>48||!(data instanceof Uint8Array)||
+        data.length>256*1024*1024||data[0]!==80||data[1]!==75)throw Error('无效的里程碑');
+      const name=Buffer.from(key.trim()).toString('base64url');
+      const filename=Date.now()+'-pin-'+randomUUID().slice(0,8)+'-'+name+'.noteslide';
+      const tmp=path.join(dir,filename+'.tmp');
+      fs.writeFileSync(tmp,data,{flag:'wx'});
+      fs.renameSync(tmp,path.join(dir,filename));
+      return filename;
+    }
+    const pins=fs.readdirSync(dir,{withFileTypes:true})
+      .filter(d=>d.isFile()&&/^\d{13}-pin-[a-f0-9]{8}-[\w-]+\.noteslide$/.test(d.name))
+      .map(d=>d.name);
+    const items=[...entries(dir),...pins].sort().reverse();
     if(key!==undefined){
       if(!items.includes(key))throw Error('该版本已轮换，请重新打开版本列表');
       return read(path.join(dir,key));
     }
     return items.map(key=>{
       const f=path.join(dir,key);
-      return {key,time:Number(key.slice(0,13)),size:fs.statSync(f).size,pages:pageCount(f)};
+      const name=key.includes('-pin-')?Buffer.from(key.slice(27,-10),'base64url').toString():'';
+      return {key,name,time:Number(key.slice(0,13)),size:fs.statSync(f).size,pages:pageCount(f)};
     });
   });
   handle('maintenance',async({win},action)=>{
@@ -74,18 +90,22 @@ function bindFiles({app,dialog,shell,handle,lookup,read}){
   });
   handle('batch',async(client,action,name,data)=>{
     if(action==='start'){
-      client.pngDir=null;
+      client.pngDir=null;client.lastPng=null;
+      if(!name?.ask){
+        client.pngDir=output.target(client,name,true).folder;
+        return true;
+      }
       const result=await dialog.showOpenDialog(client.win,{title:'选择 PNG 输出目录',properties:['openDirectory','createDirectory']});
       if(!result.canceled)client.pngDir=result.filePaths[0];
       return !!client.pngDir;
     }
-    if(action==='end'){client.pngDir=null;return}
+    if(action==='end'){client.pngDir=null;if(client.lastPng&&name)output.report(client,client.lastPng);client.lastPng=null;return}
     if(!client.pngDir||action!=='file'||typeof name!=='string'||!/^\d{2,}_[^<>:"/\\|?*\x00-\x1F]{1,120}\.png$/u.test(name)
       ||!(data instanceof Uint8Array)||data.length>32*1024*1024||Buffer.from(data.subarray(0,8)).toString('hex')!=='89504e470d0a1a0a')
       throw Error('无效的 PNG 数据或文件名');
     for(let i=1;i<=10000;i++){
       const file=path.join(client.pngDir,i===1?name:name.slice(0,-4)+' ('+i+').png');
-      try{fs.writeFileSync(file,data,{flag:'wx'});return}
+      try{fs.writeFileSync(file,data,{flag:'wx'});client.lastPng=file;return}
       catch(e){if(e.code!=='EEXIST')throw e}
     }
     throw Error('同名文件过多，请选择其他目录');

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NoteSlide</title>
+<link rel="stylesheet" href="styles/live-editor.css">
 <link rel="stylesheet" href="katex.css">
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/ui.css">
@@ -16,15 +17,22 @@
 <script defer src="sample.js"></script>
 <script defer src="core/svg-sanitizer.js"></script>
 <script defer src="core/ink-stroke.js"></script>
+<script defer src="core/table-layout.js"></script>
+<script defer src="core/table-style.js"></script>
 <script defer src="core/table-merge.js"></script>
 <script defer src="core/table-numbers.js"></script>
 <script defer src="core/ink-history.js"></script>
 <script defer src="core/free.js"></script>
+<script defer src="core/placement.js"></script>
 <script defer src="core/pptx-style.js"></script>
 <script defer src="core/schema.js"></script>
 <script defer src="core/sync.js"></script>
 <script defer src="core/commands.js"></script>
 <script defer src="core/bento.js"></script>
+<script defer src="core/variants.js"></script>
+<script defer src="core/layout-candidates.js"></script>
+<script defer src="core/equation-numbers.js"></script>
+<script defer src="core/ai-guard.js"></script>
 <script defer src="core/layouts.js"></script>
 <script defer src="core/migrate.js"></script>
 <script defer src="ui/controls.js"></script>
@@ -42,8 +50,12 @@
 <script defer src="ui/smart-paste.js"></script>
 <script defer src="render/media.js"></script>
 <script defer src="core/auto-trim.js"></script>
+<link rel="stylesheet" href="styles/data-links.css">
+<script defer src="core/data-binding.js"></script>
+<script defer src="ui/data-links.js"></script>
 <link rel="stylesheet" href="styles/figure-links.css">
 <script defer src="ui/figure-links.js"></script>
+<script defer src="ui/figures41.js"></script>
 <script defer src="ui/images.js"></script>
 <script defer src="ui/colors.js"></script>
 <script defer src="render/print.js"></script>
@@ -58,6 +70,8 @@
 <script defer src="ui/privacy.js"></script>
 <script defer src="ui/library.js"></script>
 <link rel="stylesheet" href="styles/library.css">
+<script defer src="ui/variants.js"></script>
+<script defer src="ui/timeline.js"></script>
 <script defer src="ui/session.js"></script>
 <script defer src="ui/workspace.js"></script>
 <script defer src="ui/crop.js"></script>
@@ -68,9 +82,11 @@
 <script defer src="render/canvas.js"></script>
 <script defer src="ui/selection.js"></script>
 <script defer src="ui/presets.js"></script>
+<script defer src="ui/basic-paper.js"></script>
 <link rel="stylesheet" href="styles/seams.css">
 <script defer src="layout/seams.js"></script>
 <script defer src="ui/pills.js"></script>
+<script defer src="core/identity.js"></script>
 <script defer src="ui/logo.js"></script>
 <link rel="stylesheet" href="styles/tabs.css">
 <script defer src="ui/tabs.js"></script>
@@ -80,12 +96,17 @@
 <link rel="stylesheet" href="styles/suite.css">
 <script defer src="core/plotbox-detector.js"></script>
 <script defer src="ui/plotbox.js"></script>
+<script defer src="core/figure-analysis.js"></script>
+<script defer src="ui/figure-tools.js"></script>
+<link rel="stylesheet" href="styles/figure-tools.css">
 <script defer src="ui/qa.js"></script>
 <link rel="stylesheet" href="styles/qa.css">
 <link rel="stylesheet" href="styles/plotbox.css">
+<script defer src="core/show-gesture.js"></script>
 <script defer src="ui/present.js"></script>
 <script defer src="render/png.js"></script>
 <script defer src="ui/png.js"></script>
+<script defer src="ui/exports.js"></script>
 <script defer src="render/table.js"></script>
 <script defer src="ui/tables.js"></script>
 <script defer src="render/annotation.js"></script>
@@ -104,6 +125,7 @@
 <script defer src="layout/font-fit.js"></script>
 <script defer src="layout/autofit.js"></script>
 <script defer src="ui/autofit.js"></script>
+<script defer src="ui/layout-candidates.js"></script>
 <script defer src="ui/interactions.js"></script>
 <link rel="stylesheet" href="styles/files.css">
 <link rel="stylesheet" href="styles/settings.css">
@@ -112,32 +134,56 @@
 <script defer src="ui/tutorial.js"></script>
 <link rel="stylesheet" href="styles/m8.css">
 <script defer src="core/figures.js"></script>
+<script defer src="core/relative-layout.js"></script>
 <script defer src="core/ai-compiler.js"></script>
 <script defer src="ui/reveal.js"></script>
 <script defer src="ui/thumbs.js"></script>
 <script defer src="core/ai-edits.js"></script>
+<script defer src="ui/transaction-images.js"></script>
+<script defer src="core/ai-transactions.js"></script>
 <script defer src="core/md-deck-exporter.js"></script>
+<script defer src="core/player.js"></script>
+<script defer src="ui/player-export.js"></script>
 <script defer src="ui/markdown.js"></script>
 <script defer src="core/layout-repair.js"></script>
 <script defer src="ui/visual-check.js"></script>
+<script defer src="ui/ai-vision.js"></script>
 <script defer src="ui/headless.js"></script>
 <link rel="stylesheet" href="styles/surface.css">
 <script defer src="ui/surface.js"></script>
 <link rel="stylesheet" href="styles/free.css">
+<link rel="stylesheet" href="styles/placement.css">
 <link rel="stylesheet" href="styles/inspector.css">
+<script defer src="core/pptx-session.js"></script>
+<script defer src="ui/open-hints.js"></script>
 <script defer src="ui/pptx-import.js"></script>
 <script defer src="ui/powerpoint.js"></script>
+<script defer src="ui/insert43.js"></script>
 <script defer src="ui/free.js"></script>
+<script defer src="core/page-tools.js"></script>
+<script defer src="ui/shortcuts42.js"></script>
 <script defer src="ui/inspector.js"></script>
 <script defer src="core/magnifier.js"></script>
 <script defer src="render/magnifier.js"></script>
 <script defer src="ui/magnifiers.js"></script>
 <link rel="stylesheet" href="styles/context.css">
 <script defer src="ui/context.js"></script>
+<script defer src="ui/live-editor.js"></script>
+<link rel="stylesheet" href="styles/ai-workspace.css">
+<script defer src="ui/ai-access.js"></script>
+<script defer src="ui/ai-workspace.js"></script>
 <script defer src="ui/editor.js"></script>
 <link rel="stylesheet" href="render/handout.css">
 <script defer src="render/handout.js"></script>
 <link rel="stylesheet" href="styles/appearance.css">
+<link rel="stylesheet" href="styles/variants.css">
+<link rel="stylesheet" href="styles/shortcuts42.css">
+<link rel="stylesheet" href="styles/insert43.css">
+<link rel="stylesheet" href="styles/open-hints.css">
+<link rel="stylesheet" href="styles/layout-candidates.css">
+<link rel="stylesheet" href="styles/figures41.css">
+<link rel="stylesheet" href="styles/exports.css">
+<link rel="stylesheet" href="styles/basic-paper.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -165,9 +211,9 @@
   <header id="ribbon">
     <div id="tools" role="toolbar" aria-label="插入与格式" data-mode="none">
       <div id="insert" class="editOnly"><button id="addCard" title="添加便签" aria-label="添加便签" data-icon="plus">便签</button>
-        <button id="freeText" title="插入自由文本框" aria-label="插入自由文本框" data-icon="text"></button>
-        <button id="freeImage" title="插入独立图片" aria-label="插入独立图片"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg></button>
-        <button id="freeTable" title="插入独立表格" aria-label="插入独立表格"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M2 15h20M9 9v12M16 9v12"/></svg></button></div>
+        <button id="freeText" title="文本框 · T，单击自动宽度，拖动固定宽度" aria-label="插入自由文本框" data-icon="text">文本框</button>
+        <button id="freeImage" title="插入独立图片" aria-label="插入独立图片"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg><span>图片</span></button>
+        <button id="freeTable" title="插入独立表格" aria-label="插入独立表格"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M2 15h20M9 9v12M16 9v12"/></svg><span>表格</span></button></div>
       <i class="contextRule"></i>
       <div id="contextBar">
         <div id="contextImage"></div>
@@ -196,6 +242,7 @@
         </div></div>
       </div>
       <i></i><button id="symbolsBtn" popovertarget="symbols" title="常用符号">Ω</button>
+      <button id="insertVariable" title="插入动态数值 {{key}}">变量</button>
       <button id="formula" title="插入公式 Ctrl+M"><em>ƒx</em><span>公式</span></button>
       <button id="moreFormat" title="更多格式" popovertarget="morePanel" hidden data-icon="more"></button>
       <div popover id="morePanel"></div></div>
@@ -206,13 +253,13 @@
   <div class="rail railLeft"><nav>
   <div class="leading">
   <div class="files"><button id="save" title="保存工程 Ctrl+S">保存</button></div>
-  <input hidden type="file" id="importFile" accept=".noteslide,.nstpl,.json"><input hidden type="file" id="pageFile" accept=".noteslide"><span id="name"></span>
+  <input hidden type="file" id="importFile" accept=".noteslide,.nstpl,.json,.pptx,.ppt"><input hidden type="file" id="pageFile" accept=".noteslide"><span id="name"></span>
   <div class="history"><button id="undo" aria-label="撤销" title="撤销 Ctrl+Z" data-icon="undo"></button><button id="redo" aria-label="重做" title="重做 Ctrl+Y" data-icon="redo"></button></div>
   <button id="pinLeft" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
-    <h2><span>幻灯片 <small id="count"></small></span><button id="overviewTop" aria-label="看片台总览" title="看片台总览 Ctrl+G"><svg><use href="#gridIcon"/></svg></button><button id="importQuick" title="从其他工程导入页面">导入页</button><button class="upload" id="newPage" aria-label="新建页面" title="新建页面" data-icon="plus">新建页</button></h2>
+    <h2><span id="masterCount">幻灯片 <small id="count"></small></span><button id="variantSwitch" hidden popovertarget="variantPicker" title="切换汇报版本"></button><div id="variantPicker" class="fileList" popover></div><button id="overviewTop" aria-label="看片台总览" title="看片台总览 Ctrl+G"><svg><use href="#gridIcon"/></svg></button><button id="importQuick" title="从其他工程导入页面">导入页</button><div class="newPageGroup"><button class="upload" id="newPage" aria-label="新建页面" title="新建页面" data-icon="plus">新建页</button><button class="upload" id="newPageMenu" aria-label="选择新建页面类型" title="选择新建页面类型" data-icon="down"></button></div></h2>
     <div id="pages"></div>
-    <button id="materialLibrary" title="打开个人素材库"><svg><use href="#gridIcon"/></svg>素材库</button>
+
     <div class="pageActions">
       <button id="upPage" title="上移页面" data-icon="upArrow"></button><button id="downPage" title="下移页面" data-icon="downArrow"></button>
       <button hidden id="transferPage" title="复制整页到其他窗口 Ctrl+C" data-icon="copy"></button><button id="copyPage" title="复制页面">复制</button><button id="removePage" title="删除页面">删除</button>
@@ -220,10 +267,17 @@
   </nav></div>
   <section id="workspace">
     <div popover id="symbols"></div>
+    <div id="powerPointChoice" class="editOnly" hidden>
+      <span>已打开 PowerPoint 文稿</span>
+      <button id="keepNative">保持原排版</button>
+      <button id="organizeSlide">本页整理为 NoteSlide 风格</button>
+      <button id="organizeDeck">全稿智能重排</button>
+    </div>
     <div id="viewport"><div id="stage" tabindex="-1"><div id="deck"></div><div id="quick" class="editOnly" hidden></div><div id="multi" class="editOnly" hidden><b></b><button id="syncQuick">设为同步</button><button id="unsyncQuick">取消同步</button><button id="deleteMany">删除</button></div></div></div>
     <div id="bottom">
       <div id="noteBar">
         <button id="overviewBottom" aria-label="看片台总览" title="看片台总览 Ctrl+G"><svg><use href="#gridIcon"/></svg>总览</button>
+        <button id="materialLibrary" title="打开素材库或拖入收藏"><svg><use href="#gridIcon"/></svg>素材库</button>
         <div class="pager"><button id="prev" aria-label="上一页"><svg><use href="#left"/></svg></button>
         <span id="counter"></span><button id="next" aria-label="下一页"><svg><use href="#right"/></svg></button></div>
         <div id="zoomControl"></div>
@@ -231,23 +285,28 @@
         <button id="helpButton" title="快捷键速查" aria-label="快捷键速查" data-icon="help"></button>
       </div>
       <span id="status" role="status"></span>
+      <span id="contextHint" class="editOnly"></span>
       <div id="noteArea">
         <div id="noteGrip" title="拖动调整备注区高度"></div>
         <textarea id="notes" hidden placeholder="添加本页演讲者备注，不会出现在正文 PDF 中" aria-label="演讲者备注"></textarea>
       </div>
     </div>
   </section>
-  <div class="rail railRight"><aside data-mode="page">
+  <div class="rail railRight"><div id="inspectorGrip" role="separator" aria-label="调整右栏宽度" aria-orientation="vertical" title="拖动调整宽度，双击复位"></div><aside data-mode="page">
   <div class="actions"><span class="local" id="local">本地离线</span>
-    <div class="exports"><div id="pdfGroup"><button id="pdfBackup" aria-pressed="false" hidden>+备用</button>
-    <button class="primary" id="export" title="打印目标选“另存为 PDF”，缩放 100%，无边距，关闭页眉和页脚"><svg><use href="#download"/></svg><span class="verb">导出 </span>PDF</button></div>
-    <div id="pngGroup" aria-label="导出当前页高清 PNG"><button id="png2" title="导出当前页高清 PNG · 1920×1080">2×</button><button id="png3" title="导出当前页高清 PNG · 2880×1620">3×</button></div></div>
+    <div class="exports">
+      <div id="pdfGroup"><button class="primary" id="export">导出 PDF</button><button class="primary" id="chooseFormat" title="选择导出格式" aria-label="选择导出格式" popovertarget="formats" data-icon="down"></button></div>
+      <div id="pngGroup"><button id="saveRaster">PNG</button><button id="chooseRaster" title="PNG 倍率与范围" aria-label="PNG 倍率与范围" popovertarget="rasters" data-icon="down"></button></div>
+      <button id="quickAI" title="AI 工作面板" aria-controls="aiWorkspace" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m10 4 2.2 6 5.8 2.4-5.8 2.3L10 21l-2.3-6.3L2 12.4 7.7 10ZM19 2v6m-3-3h6"/></svg>AI</button>
+    </div>
     <button id="pinRight" class="pin"><svg><use href="#pinIcon"/></svg></button>
   </div>
 
     <div id="inspectorTabs" role="group" aria-label="属性面板"><button id="currentTab" aria-pressed="true">当前选中</button><button id="globalTab" aria-pressed="false">全稿设置</button></div>
     <section id="pageOptions">
       <h2>页面版式 <button id="layout" title="切换版式"></button></h2>
+      <div id="pptxStrategy" hidden>本页导入方式<div class="segments"><input type="hidden" id="importMode"><button value="bento">智能 Bento</button><button value="native">自由层保留</button><button value="bitmap" title="依据已解析图文生成，不含无法解析的图形">底图</button></div></div>
+      <div class="positionRow density">本页密度<div class="segments"><input type="hidden" id="pageDensity"><button value="inherit">跟随</button><button value="spacious">舒展</button><button value="standard">标准</button><button value="compact">紧凑</button></div></div>
       <div id="layoutOptions">
         <div id="visibility"><label>页标题<input id="titleVisible" type="checkbox" role="switch"></label><label>副标题<input id="subtitleVisible" type="checkbox" role="switch"></label><label>结论条<input id="footerVisible" aria-label="底部结论条" type="checkbox" role="switch"></label></div>
         <div class="positionRow">页眉排布<div class="segments" role="group" aria-label="页眉排布">
@@ -264,8 +323,14 @@
     </section>
     <section id="arrange" hidden>
       <h2 id="which">便签</h2>
+      <div id="paperControl" hidden>
+        <div class="segments"><input type="hidden" id="paperSize"><button value="fill">自动填充</button><button value="fit">适应内容</button><button value="custom">自定义大小</button></div>
+        <div id="paperDimensions" hidden><label>宽 <input id="paperWidth" type="number" step="1" min="110"> pt</label><label>高 <input id="paperHeight" type="number" step="1" min="56"> pt</label></div>
+        <div id="paperParts"></div>
+      </div>
       <div id="cardAdd" class="actionsRow"><button data-block="body" data-icon="plus">文本</button><button data-block="image" data-icon="plus">图</button><button data-block="table" data-icon="plus">表</button></div>
       <div id="alignBlock" hidden><div class="positionRow">对齐方式<div class="segments" role="group" aria-label="块垂直对齐"><input type="hidden" id="verticalAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div></div>
+      <label class="backupRow" id="stepOption">编号与标题同行<input type="checkbox" role="switch" id="inlineStep"></label>
       <label class="backupRow" id="tintOption">微底色强调<input id="tinted" type="checkbox" role="switch"></label>
       <div id="syncActions"><button id="syncCards">设为同步</button><button id="unsyncCards">取消同步</button></div>
       <div id="paperTools">
@@ -284,6 +349,7 @@
     </section>
     <section id="images">
       <h2>科研图 <small id="ratio"></small></h2>
+      <div id="imageQuality" hidden></div>
       <div class="actionsRow cropActions">
         <button id="startCrop" title="裁切图片，也可双击图片进入裁切">裁切</button>
         <button id="autoTrim" title="自动裁去图片四周的近白或透明边缘，保留原图">去白边</button>
@@ -294,7 +360,7 @@
       <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,.pdf">
       <div class="zoomrow"><input id="zoom" type="range" min="70" max="160" aria-label="图片缩放" title="双击滑块复位。放大后直接拖动图片对焦，空格拖动画布"><output id="percent"></output><button id="resetZoom" title="恢复 100% 缩放" aria-label="恢复 100% 缩放"><svg><use href="#reset"/></svg></button></div>
     </section>
-    <section id="tablePanel"><h2>表格</h2><button id="highlightRow">高亮此行</button></section>
+    <section id="tablePanel"><h2>表格</h2><button id="highlightRow">高亮此行</button><button id="linkTable">绑定数据文件…</button><button id="unlinkTable" hidden>解除表格数据链接</button></section>
     <section id="freeOptions">
       <h2>自由文本框</h2>
       <div class="positionRow">对齐<div class="segments"><input type="hidden" id="freeAlign" value="auto"><button value="auto">自动</button><button value="top">顶</button><button value="middle">中</button><button value="bottom">底</button></div></div>
@@ -318,9 +384,10 @@
 
     </section>
     <section id="globalOptions">
+      <div class="positionRow density">全稿密度<div class="segments"><input type="hidden" id="globalDensity"><button value="local" title="解除统一密度，恢复各页原设置">按页</button><button value="spacious">舒展</button><button value="standard">标准</button><button value="compact">紧凑</button></div></div>
       <label class="backupRow">全稿默认逐卡显现<input type="checkbox" id="defaultRevealEnabled" role="switch"></label>
       <button id="trimGlobal">全稿图片一键自动去白边</button>
-      <button id="checkFigures">检查实验图更新</button>
+      <button id="checkFigures">检查关联素材更新</button>
       <label class="backupRow">隐藏全稿彩线<input type="checkbox" id="hideAllAccents" role="switch"></label>
       <div class="positionRow">翻页动效<div class="segments" role="group" aria-label="翻页动效">
         <input type="hidden" id="transition" value="none"><button data-transition="none" value="none">无</button><button data-transition="fade" value="fade">淡入</button><button data-transition="push" value="push">轻推</button>
@@ -368,7 +435,10 @@
   <button id="menuSave">保存 <small>Ctrl+S</small></button>
   <button id="saveAs">另存为… <small>Ctrl+Shift+S</small></button>
   <button id="templateSave">另存为模板 (.nstpl)…</button>
-  <button id="historyFiles" hidden>恢复此前保存的版本…</button>
+  <button id="manageVariants">管理汇报版本…</button>
+  <button id="historyFiles">版本历史…</button>
+  <button id="manageData">数据源与动态数值…</button>
+  <button id="freezeData">冻结当前数据与素材快照</button>
   <hr>
   <button id="importPages">导入其他工程页面…</button>
   <button id="importPptx">导入 PowerPoint (.pptx)…</button>
@@ -378,6 +448,8 @@
   <div popover class="fileList" id="exportList" role="menu" aria-label="导出">
     <button id="bodyPDF">导出正文 PDF…</button>
     <button id="handout">导出讲义 PDF（含备注）…</button>
+    <button id="exportPlayer">导出独立 HTML 放映包 (.html)…</button>
+    <button id="extractAssets">批量提取工程资产…</button>
     <button id="exportMarkdown">导出为 Markdown (.md)…</button>
     <button id="exportPptx">导出 PowerPoint (.pptx)…</button>
     <button id="batchPNG">导出全部页为 PNG（2× / 3×）…</button>
@@ -387,7 +459,7 @@
 </div>
 <dialog id="commands" class="editOnly"><input type="search" placeholder="搜索页面、操作或科研符号" aria-label="搜索页面和指令" autocomplete="off" spellcheck="false"><div role="listbox"></div><footer>↑ ↓  选择　　Enter  执行　　Esc  关闭</footer></dialog>
 <dialog id="library"><h2>插入便签<button data-close>取消</button></h2><div id="cards"></div></dialog>
-<dialog id="newDialog"><h2><span id="layoutTitle">新建页面</span><button data-close>取消</button></h2><div id="newLayouts"></div></dialog>
+<dialog id="newDialog"><h2><span id="layoutTitle">新建页面</span><button data-close>取消</button></h2><div id="pageTypes"></div><div id="recentPages"></div><div id="newLayouts"></div></dialog>
 <dialog id="importDialog">
   <h2>导入其他工程页面<button data-close>取消</button></h2>
   <div class="importOptions"><label><input type="checkbox" id="allPages">全选</label>
@@ -422,6 +494,14 @@
       <div class="preference">
         <div><strong>本地文件后台自动保存</strong><p id="autoSaveHint">首次保存到本地后，停止编辑 2.5 秒即自动保存。</p></div>
         <button id="autoSave" hidden role="switch" aria-label="本地文件后台自动保存" aria-checked="true"></button>
+      </div>
+      <div id="exportFolder" class="preference" hidden>
+        <div><strong>默认导出目录</strong><p id="exportLocation"></p></div>
+        <div class="settingButtons"><button id="chooseFolder">自定义…</button><button id="resetFolder">恢复默认</button></div>
+      </div>
+      <div class="preference" id="associationRow" hidden>
+        <div><strong>Windows 文件关联</strong><p id="associationState">检测 .noteslide 和 .nstpl…</p></div>
+        <button id="repairAssociation">修复关联</button>
       </div>
       <h3>默认外观</h3>
       <p>新建空白工程时沿用当前配色、字体、Logo、页脚和进度条。</p>
@@ -465,7 +545,7 @@ title: 下一步
     <div id="aboutPane" role="tabpanel" aria-labelledby="aboutTab" hidden>
       <img id="aboutIcon" width="72" height="72" alt="">
       <h3>NoteSlide</h3>
-      <p>v4.0.0　·　离线科研演示编辑器</p>
+      <p>v5.0.0　·　离线科研演示编辑器</p>
       <h3>开源组件</h3>
       <p>KaTeX、fflate、PptxGenJS、JSZip　·　MIT</p>
       <p>PDF.js 4.10.38　·　Apache 2.0</p>
@@ -475,6 +555,11 @@ title: 下一步
     <div id="settingsStatus" role="status" aria-live="polite"></div>
   </div>
 </dialog>
+<div popover id="formats" class="outputMenu editOnly">
+  <button id="pdfBackup" aria-pressed="false" hidden>导出 PDF 时包含备用页</button>
+</div>
+<div popover id="rasters" class="outputMenu editOnly"></div>
+<div popover id="aiActions" class="outputMenu editOnly"></div>
 <dialog class="filePopup" id="batchDialog">
   <form method="dialog"><button aria-label="关闭" data-icon="close"></button></form>
   <h2>导出全部页为 PNG</h2><p>每页单独保存，文件名按页码排序。</p>
@@ -483,6 +568,10 @@ title: 下一步
 </dialog>
 <dialog class="filePopup" id="versionDialog">
   <form method="dialog"><button aria-label="关闭" data-icon="close"></button></form>
-  <h2>恢复此前保存的版本</h2><small>选择版本在新标签页打开。当前编辑内容会保留。</small><div id="versionList"></div>
+  <h2>版本历史</h2>
+  <div class="milestoneForm"><input id="milestoneName" maxlength="48" aria-label="里程碑名称" placeholder="例如 组会终稿"><button id="saveMilestone">保存里程碑</button></div>
+  <div class="historySplit"><div id="versionList"></div><div class="historyGrid" id="historyGrid"></div></div>
+  <button id="historyFreeze">冻结当前数据与素材快照</button>
+  <small id="timelineStatus" role="status"></small><div class="dialogActions"><button id="historyRestore">恢复整份工程到新标签</button><button id="historyPage" class="primary">仅恢复选中页</button></div>
 </dialog>
 </body></html>

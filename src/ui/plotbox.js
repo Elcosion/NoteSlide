@@ -36,7 +36,7 @@ const PlotTools=(()=>{
       if(!result)return message('需要同排或同列的两张图，请手动标出完整绘图区。');
       mutate(()=>{
         rows.forEach(({block,plotBox},i)=>{
-          block.plotBox=plotBox;block.imageTransform=result.transforms[i];
+          HumanEdits.mark(block,'crop');block.plotBox=plotBox;block.imageTransform=result.transforms[i];
         });
       },'对齐多图绘图区');
       message('已对齐 '+rows.length+' 张图'+(result.exact?'':'，比例不同，优先对齐左轴和底轴')+(missing?'。另有 '+missing+' 张需手动标出绘图区':''));
@@ -93,7 +93,7 @@ const PlotTools=(()=>{
       button(actions,'','取消','取消',()=>modal.close());
       button(actions,'plotConfirm','保存原图中的绘图区','保存绘图区',()=>{
         modal.close();
-        if(page===slide()&&asset===project.assets[n.imageAssetId])mutate(()=>{n.plotBox=bounds},'标记绘图区');
+        if(page===slide()&&asset===project.assets[n.imageAssetId])mutate(()=>{HumanEdits.mark(n,'crop');n.plotBox=bounds},'标记绘图区');
       }).className='primary';
       modal.showModal();update();
     });
@@ -103,5 +103,5 @@ const PlotTools=(()=>{
     button(row,'plotEdit','标记或微调原图上的绘图区','微调绘图区',()=>edit(selected));
     button(row,'plotAlign','识别本页的科研图并对齐绘图区，保留外围刻度','对齐多图绘图区',align);
   }
-  return {bind,align};
+  return {bind,align,estimate};
 })();

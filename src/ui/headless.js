@@ -88,7 +88,7 @@ Object.assign(globalThis,{Headless:(()=>{
   const cache=new Map();
   async function diagnostics(){
     const issues=/** @type {any[]} */([]);
-    const settings=[project.theme,project.typography,project.footer,project.logo,project.meta,project.progressBar,project.slides.length];
+    const settings=[project.theme,project.typography,project.footer,project.logo,project.identity,project.meta,project.progressBar,project.slides.length];
     const last=new Map();
     for(const [i,page] of pages.entries()){
       const s=project.slides[i],start=issues.length;
@@ -164,7 +164,7 @@ Object.assign(globalThis,{Headless:(()=>{
     if(templateCache?.bytes!==bytes)templateCache={bytes,doc:(await read(bytes)).doc};
     return structuredClone(templateCache.doc);
   }
-  async function load({bytes,input,template,edit,inspectOnly,other,expected,dryRun,overwrite}){
+  async function load({bytes,input,template,edit,inspectOnly,other,expected,dryRun,overwrite,allowDataChange,variant,renderMode}){
     replacementWarnings.clear();
     const raw=bytes?Uint8Array.fromBase64(bytes):null;
     const original=raw?await archive.open(raw):null;
@@ -174,7 +174,19 @@ Object.assign(globalThis,{Headless:(()=>{
     let doc=original?original.doc:await compile(input,await readTemplate(template));
     const changed=edit&&!['snapshot','diff'].includes(edit.action);
     if(changed&&doc.slides.flatMap(allCards).some(b=>b.imageAssetId&&!doc.assets[b.imageAssetId]))throw Error('原稿含损坏或缺失的图片，请先在桌面版修复');
-    if(overwrite)AIEdit.guard((await read(overwrite)).doc,doc);
+    if(overwrite)AIEdit.guard((await read(overwrite)).doc,doc,allowDataChange);
+    // Resolve relative coordinates against the exact pre-edit Chromium layout.
+    // Take the baseline afterwards so archive.patch ignores display-only reflow.
+    if(edit?.action==='operations')await measure(structuredClone(doc));
+    if(edit?.action==='operations'){
+      // Rendering can migrate a title into contentTree. Preserve the author's
+      // tree and aliases, borrowing only the geometry from the measured clone.
+      const fields=s=>[...s.elements,...s.elements.flatMap(n=>n.blocks||[]),...(s.freeElements||[])];
+      for(const [i,s] of doc.slides.entries()){
+        const rects=new Map(fields(project.slides[i]).map(n=>[n.id,n.rect]));
+        for(const n of fields(s))if(rects.has(n.id))n.rect=structuredClone(rects.get(n.id));
+      }
+    }
     const before=edit?structuredClone(doc):null;
     const extra=/** @type {any} */({});
     if(other){
@@ -182,6 +194,10 @@ Object.assign(globalThis,{Headless:(()=>{
       if(comparison.kind==='template')throw Error('需要文稿');
       if(edit.action==='restore')doc=comparison.doc;
       else extra.changes=DeckDiff.compare(before,comparison.doc);
+    }else if(edit?.action==='operations'){
+      const req=edit.request;
+      const tx=await AITransactions.apply(doc,req,LiveEditor.measurementContext(req.operations));
+      doc=tx.doc;extra.operations=tx.changes;extra.skipped=tx.skipped;
     }else if(edit?.action==='fix'){
       extra.beforeDiagnostics=await measure(structuredClone(doc));
       extra.repairs=await repairLayout(doc,scanMargins);
@@ -191,19 +207,23 @@ Object.assign(globalThis,{Headless:(()=>{
     }
     archive.validate(doc);
     if(changed){
-      AIEdit.guard(before,doc);
+      AIEdit.guard(before,doc,allowDataChange,edit.request?.respectManualOverrides!==false);
       extra.changes=DeckDiff.compare(before,doc);
     }
     if(input&&dryRun)extra.changes=doc.slides.map((s,i)=>({slideIndex:i+1,slideId:s.id,kind:'added'}));
     // Serialize before layout, which computes transient rects and weights.
-    const packed=input?archive.pack(doc):!changed?null:edit.action==='restore'?Uint8Array.fromBase64(other):
+    const packed=input?archive.pack(doc):!changed?null:edit.action==='restore'?archive.pack(doc):
       edit.patch?await archive.patch(raw,doc,edit):await archive.patch(raw,doc,{action:'atomic',before});
     const deckRevision=packed?await revision(packed):prior;
+    if(variant!=null||renderMode&&doc.activeVariantId){
+      const view=VariantOrder.projectDeck(doc,variant??doc.activeVariantId);
+      doc={...view,footer:Privacy.subset(doc,view.slides).footer};
+    }
     const issues=await measure(doc);
     const slideCount=pages.length,backupSlideCount=doc.slides.filter(s=>s.isBackup).length;
     return {ok:!issues.some(x=>x.code.endsWith('OVERFLOW')),slideCount,mainSlideCount:slideCount-backupSlideCount,backupSlideCount,
       deckRevision,...(changed?{previousRevision:prior}:{}),...extra,
-      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...(inspectOnly?{meta:doc.meta,surfacePreset:doc.theme.surface?.presetId||'apple-light',transition:doc.transition||'none',slides:inspect()}:{}),
+      backups:doc.slides.map(s=>!!s.isBackup),diagnostics:issues,...(inspectOnly?{variants:doc.variants||[],activeVariantId:doc.activeVariantId??null,aiGuard:doc.aiGuard,meta:doc.meta,surfacePreset:doc.theme.surface?.presetId||'apple-light',transition:doc.transition||'none',slides:inspect()}:{}),
       ...(packed&&!dryRun?{encoded:packed.toBase64()}:{})};
   }
   async function contact({indices,cols,width,warnings}){

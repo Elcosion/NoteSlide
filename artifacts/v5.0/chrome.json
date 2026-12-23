@@ -1,0 +1,51 @@
+{
+  "channel": "chrome",
+  "task": true,
+  "section": [
+    264892,
+    11,
+    9,
+    {
+      "x": 43.200009119649806,
+      "y": 99.90000683973736,
+      "w": 558.7200191512646,
+      "h": 321.2999680812257
+    }
+  ],
+  "preferences": {
+    "stylePreference": {
+      "surface": "apple-light",
+      "showAccents": false,
+      "showNumbers": false,
+      "inlineNumbers": true,
+      "tableStyle": "apple-clean",
+      "imageRadiusPt": 0,
+      "minBodyPt": 11
+    },
+    "global": "Language",
+    "project": "Deck",
+    "page": "Page"
+  },
+  "customShortcut": true,
+  "manual": [
+    {
+      "size": true
+    },
+    {
+      "position": true,
+      "size": true
+    },
+    {},
+    {}
+  ],
+  "reset": true,
+  "restored": true,
+  "zoom": true,
+  "free": {
+    "size": true
+  },
+  "publicPages": 9,
+  "publicControls": 6,
+  "errors": [],
+  "external": 0
+}

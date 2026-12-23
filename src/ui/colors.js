@@ -46,6 +46,7 @@ function syncColor(){
 }
 function repaintColors(all=true,live=false){
   (all?pages:[pages[current]]).forEach(page=>{
+    page.style.setProperty('--org-color',project.theme.palette[0]);
     page.style.setProperty('--accent',surfaceAccent(project.theme,project.theme.palette[0]));
     for(const el of page.querySelectorAll('.card')){
       const color=paperSurface(el,byCard(el),project.slides[page.dataset.index],project.theme);
@@ -67,6 +68,7 @@ function applyColor(value,key=''){
     return syncColor();
   }
   record(key,'调整彩线颜色');
+  if(!globalMode)for(const c of cardTargets())HumanEdits.mark(c,'style');
   const color='#'+code;
   for(const a of targets()){
     if(globalMode){

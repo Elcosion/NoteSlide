@@ -39,6 +39,15 @@
   .sheet {break-inside:avoid;break-after:page}
   .sheet:last-child {break-after:auto}
   .sheet * {outline:none!important;caret-color:transparent}
+  html,body,main,#workspace,#viewport,#stage,#deck,.sheet,.sheet * {
+    will-change:auto!important;filter:none!important;backdrop-filter:none!important;
+    transition:none!important;animation:none!important
+  }
+  /* No gratuitous clips. Retain real crop windows, pair boundaries and zoom. */
+  .sheet[data-surface=pure-white] .slot,
+  .sheet .slot:has(.picture) {border-radius:0!important}
+  .sheet .slot:not(.enlarged,.figurePair) > .picture {overflow:visible!important}
+  .sheet .cropView:has(>.printRaster) {overflow:visible!important}
 }
 
 

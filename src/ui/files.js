@@ -4,34 +4,19 @@ function bindFileTools(api,history,restore){
   bindSettings(api);
   bindFileMenu(panel);
   const show=id=>{panel.hidePopover();$(id).showModal()};
-  $('batchPNG').onclick=()=>{
-    $('batchBackupRow').hidden=!project.slides.some(s=>s.isBackup);
+  let ask=false;
+  $('batchPNG').onclick=e=>{
+    ask=e.shiftKey;
+    $('batchBackupRow').hidden=!VariantOrder.slides(project).some(s=>s.isBackup);
     $('batchBackup').checked=true;
     show('batchDialog');
   };
-  for(const scale of [2,3])$('batch'+scale).onclick=()=>{
+  for(const scale of [2,3])$('batch'+scale).onclick=e=>{
     $('batchDialog').close();
-    PNGExport.all(scale,$('batchBackup').checked);
+    PNGExport.all(scale,$('batchBackup').checked,e.shiftKey||ask);
   };
-  if(!api)return;
-  $('recentOptions').hidden=$('historyFiles').hidden=false;
-  $('historyFiles').onclick=()=>{
-    panel.hidePopover();
-    host.run(async()=>{
-      const list=$('versionList'),versions=await history();
-      list.replaceChildren();
-      if(!versions.length)element(list,'p','','暂无历史版本。保存到本地后，每次覆盖保存前会保留上一版，最多五版。');
-      for(const {key,time,size,pages} of versions){
-        const date=new Date(time).toLocaleString('zh-CN',{hour12:false});
-        const item=button(list,'','在新标签页打开 '+date,date,()=>{
-          $('versionDialog').close();
-          host.run(()=>restore(key));
-        });
-        element(item,'small','',(pages?pages+' 页 · ':'')+(size/1024).toFixed(1)+' KB');
-      }
-      show('versionDialog');
-    });
-  };
+  if(api)$('recentOptions').hidden=false;
+  Timeline.bind(api,history,restore);
 }
 
 // Timers and in-flight jobs stay outside tab payloads. A moved tab starts a

@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "sha256": {
+    "sanitized_public.noteslide": "e18a9ee171d46d7f575d5dbaf61f7f269f11a997b272d91db267d0a635a3ecee",
+    "standalone_player.html": "ebd206c110b14e5f2e6782eca546bf7ee4a1a2c8d83b7681707e9c4ced915512"
+  },
+  "downloads": {
+    "reportName": "player_names.json",
+    "sha256": "72918b6c5c9ea4d16b796b9720fe094fd631b312af10c466df65270bb72ff8b5",
+    "passed": 12,
+    "total": 12
+  },
+  "publicDeck": {
+    "ok": true,
+    "issues": [],
+    "counts": {}
+  },
+  "player": {
+    "ok": true,
+    "issues": [],
+    "counts": {},
+    "format": "html",
+    "images": 7,
+    "pages": 9
+  },
+  "hiddenCoverPlayer": {
+    "ok": true,
+    "issues": [],
+    "counts": {},
+    "format": "html",
+    "images": 7,
+    "pages": 8
+  },
+  "hiddenCoverDeck": {
+    "ok": true,
+    "issues": [],
+    "counts": {}
+  },
+  "rejectedMetadata": {
+    "ok": false,
+    "issues": [
+      {
+        "code": "STALE_MIRROR",
+        "location": "meta"
+      }
+    ]
+  },
+  "privateMarkersFound": 0,
+  "sourceUnchanged": true
+}

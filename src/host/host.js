@@ -54,5 +54,5 @@ const storage=(()=>{
       tx.onabort=()=>reject(tx.error);
     });
   }
-  return {api,local,source,hydrate,styleStore};
+  return {api,local,source,hydrate,styleStore,database};
 })();

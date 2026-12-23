@@ -1,0 +1,128 @@
+{
+  "distSha256": "258ccfe4a159876809517e29342b7bb2242f80fc735266c5c369fbf255ef4625",
+  "executableSha256": "aeedb5bd1dc9199b2a73f20afa1cba3b6cb7c56c733e2c73b04a0d85ef987c9c",
+  "cases": [
+    {
+      "platform": "chrome",
+      "source": "unsaved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422825,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "chrome",
+      "source": "saved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422825,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "chrome",
+      "source": "unsaved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422639,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "chrome",
+      "source": "saved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422639,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "msedge",
+      "source": "unsaved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422825,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "msedge",
+      "source": "saved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422825,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "msedge",
+      "source": "unsaved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422639,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "msedge",
+      "source": "saved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422639,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "electron",
+      "source": "unsaved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422861,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "electron",
+      "source": "saved",
+      "scenario": "backup-cover",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422861,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "electron",
+      "source": "unsaved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422700,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    },
+    {
+      "platform": "electron",
+      "source": "saved",
+      "scenario": "hidden-title",
+      "filename": "NoteSlide_present.html",
+      "bytes": 422700,
+      "nameLeaks": 0,
+      "bodyLeaks": 0,
+      "visibleBody": true
+    }
+  ],
+  "total": 12,
+  "passed": 12
+}

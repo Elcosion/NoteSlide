@@ -29,7 +29,18 @@ const maxSize=256*1024*1024;
 const windows=new Map(),sessions=new Map(),moves=new Map();
 let recent=[],recentPath,recoveryDir,first=true;
 const args=process.argv.slice(1);
-const initial=args.find(f=>!f.startsWith('-')&&/\.(noteslide|nstpl)$/i.test(f));
+const {openFiles}=require('./open-files');
+const waiting=openFiles(args);
+function deliver(files){
+  const clients=[...windows.values()].filter(c=>!c.closing&&!c.win.isDestroyed());
+  const client=clients.find(c=>c.win.isFocused())||clients[0];
+  if(!client){waiting.push(...files);return}
+  const {win}=client;
+  if(win.isMinimized())win.restore();
+  win.focus();
+  client.queue.push(...files);
+  if(client.ready&&files.length)notify(win,'open');
+}
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('disable-sync');
@@ -98,7 +109,12 @@ function focusExisting(file,except){
   return false;
 }
 function chooseFile(client,file,recovered=false){
-  if(!file||!/\.(noteslide|nstpl|json)$/i.test(file)) throw Error('不支持此文件');
+  if(!file||!/\.(noteslide|nstpl|json|pptx?)$/i.test(file)) throw Error('不支持此文件');
+  // PowerPoint is import-only. Never bind autosave or recovery writes to its path.
+  if(/\.pptx?$/i.test(file)){
+    client.candidate=null;
+    return {name:path.basename(file),bytes:/\.ppt$/i.test(file)?new Uint8Array():read(file)};
+  }
   if(!recovered&&focusExisting(file)) return;
   const version=stamp(file),bytes=read(file);
   client.candidate={file,recovered,version};
@@ -219,14 +235,6 @@ function bindPresentation(){
   screen.on('display-removed',()=>{
     for(const client of windows.values())if(client.projector)client.projector.win.destroy();
   });
-  handle('png',async({win},bytes,index,scale)=>{
-    if(!(bytes instanceof Uint8Array)||bytes.length>maxSize||![2,3].includes(scale)||
-       !Number.isSafeInteger(index)||Buffer.from(bytes.buffer,bytes.byteOffset,8).toString('hex')!=='89504e470d0a1a0a')
-      throw Error('无效 PNG 图片');
-    const file=await destination(win,'png','导出高清 PNG','第'+(index+1)+'页-'+scale+'x.png');
-    if(!file)return false;
-    atomic(file,bytes);return true;
-  });
   handle('sheet-css',()=>{
     // SVG foreignObject cannot request external fonts. Inline packaged faces only.
     const css=fs.readFileSync(path.join(__dirname,'app.css'),'utf8');
@@ -237,7 +245,21 @@ function bindPresentation(){
   });
 }
 function bind(){
+  const output=require('./exports').bindExports({app,handle,lookup,destination,dialog,notify,shell:require('electron').shell,icon,atomic});
+  handle('png',async(client,bytes,index,scale,options)=>{
+    if(!(bytes instanceof Uint8Array)||bytes.length>maxSize||![1,2,3,4].includes(scale)||
+       !Number.isSafeInteger(index)||index<0||Buffer.from(bytes.subarray(0,8)).toString('hex')!=='89504e470d0a1a0a')
+      throw Error('无效 PNG 图片');
+    const title=String(options.title||'页面').replace(/[<>:"/\\|?*\x00-\x1F]+/g,'_').slice(0,80);
+    return output.save(client,{...options,page:true},'png','导出高清 PNG','',bytes,String(index+1).padStart(2,'0')+'_'+title+'.png');
+  });
+  handle('public-copy',async(client,bytes,options)=>{
+    validate(bytes);
+    return output.save(client,options,'noteslide','保存公开副本','_公开版',bytes);
+  });
   require('./figures').bindFigures(handle,dialog);
+  require('./data-files').bindDataFiles(handle,dialog);
+  require('./associations').bindAssociations({app,dialog,handle,shell:require('electron').shell});
   require('./integration').bindIntegration({app,shell:require('electron').shell,clipboard,handle});
   // A temporary buffer shared only by NoteSlide windows in this user profile.
   const dir=app.getPath('userData'),ttl=30*60*1000;
@@ -274,13 +296,15 @@ function bind(){
     if(!file||expired(file)) return;
     return read(file);
   });
+  handle('pending-open-files',client=>client.queue.map(file=>path.basename(file)));
   handle('start',async client=>{
     const {incoming,win}=client;
     if(incoming)return {recent,incoming};
     if(first){
       first=false;
-      if(initial) return {...chooseFile(client,path.resolve(initial)),recent};
+      if(client.queue.length)return {recent};
       await maintenance;
+      if(client.queue.length)return {recent};
       for(const file of snapshots()){
         const {response}=await dialog.showMessageBox(win,{type:'question',message:'检测到异常退出，恢复上次未保存的工程？',
           detail:fs.statSync(file).mtime.toLocaleString(),buttons:['恢复','以后再说','放弃副本'],cancelId:1});
@@ -293,12 +317,12 @@ function bind(){
   });
   bindBackground({dir,lookup,handle,notify,windows});
   handle('open',async(client,index)=>{
-    if(index==='cli')return chooseFile(client,client.queue.shift());
+    if(index==='cli')return client.queue.length?chooseFile(client,client.queue.shift()):null;
     if(index!==-1&&index!=='template'){
       if(!recent.includes(index)) throw Error('最近项目不存在');
       return chooseFile(client,index);
     }
-    const {canceled,filePaths}=await dialog.showOpenDialog(client.win,{properties:['openFile'],filters:index==='template'?[{name:'NoteSlide 模板',extensions:['nstpl']}]:[{name:'NoteSlide 工程与模板',extensions:['noteslide','nstpl','json']}]});
+    const {canceled,filePaths}=await dialog.showOpenDialog(client.win,{properties:['openFile'],filters:index==='template'?[{name:'NoteSlide 模板',extensions:['nstpl']}]:[{name:'NoteSlide 与 PowerPoint',extensions:['noteslide','nstpl','json','pptx','ppt']}]});
     if(!canceled) return chooseFile(client,filePaths[0]);
   });
   handle('register',(client,accept)=>{
@@ -308,11 +332,11 @@ function bind(){
     client.candidate=null;
     return register(client,file,recovered,version);
   });
-  require('./library').bindLibrary({handle,destination,atomic,app});
+  require('./library').bindLibrary({handle,atomic,app});
   handle('ui-theme',(_,mode)=>{
     if(['dark','light','system'].includes(mode))require('electron').nativeTheme.themeSource=mode;
   });
-  require('./markdown').bindMarkdown({handle,destination,atomic});
+  require('./markdown').bindMarkdown({handle,output});
   handle('external',(client,id,expected,action)=>external(lookup(client,id),expected,action,read));
   handle('discard',async(client,id)=>{
     const tab=lookup(client,id);
@@ -320,12 +344,10 @@ function bind(){
     tab.stopWatch?.();clean(tab.recovery);sessions.delete(id);
   });
   handle('confirm',confirmChanges);
-  const overwrite=require('./versions').bindFiles({app,dialog,shell:require('electron').shell,handle,lookup,read});
-  handle('pptx',async({win},data)=>{
+  const overwrite=require('./versions').bindFiles({app,dialog,shell:require('electron').shell,handle,lookup,read,output});
+  handle('pptx',async(client,data,options)=>{
     validate(data);
-    const file=await destination(win,'pptx','导出为 PowerPoint','演示文稿.pptx');
-    if(!file)return false;
-    atomic(file,data);return true;
+    return output.save(client,options,'pptx','导出为 PowerPoint','',data);
   });
   handle('template',async({win},data)=>{
     validate(data);
@@ -365,29 +387,22 @@ function bind(){
     atomic(file,bytes);
   });
   handle('drop', (client,file)=>{
-    if(typeof file!=='string'||!path.isAbsolute(file)||!/\.(noteslide|nstpl)$/i.test(file))throw Error('请拖入本地工程');
+    if(typeof file!=='string'||!path.isAbsolute(file)||!/\.(noteslide|nstpl|pptx?)$/i.test(file))throw Error('请拖入本地工程');
     return chooseFile(client,file);
   });
   handle('copy-card',async(_,bytes)=>{
     if(!(bytes instanceof Uint8Array)||bytes.length>maxSize||Buffer.from(bytes.subarray(0,8)).toString('hex')!=='89504e470d0a1a0a')throw Error('无效便签图像');
     await clipboard.write([new ClipboardItem({'image/png':new Blob([new Uint8Array(bytes)],{type:'image/png'})})]);
   });
-  handle('save-image',async({win},bytes,type,name)=>{
+  handle('save-image',async(client,bytes,type,name,options)=>{
     const ext=new Map([['image/png','png'],['image/jpeg','jpg'],['image/webp','webp'],['image/svg+xml','svg']]).get(type);
     if(!ext||typeof name!=='string'||!(bytes instanceof Uint8Array)||bytes.length>maxSize)throw Error('无效图像');
-    const file=await destination(win,ext,'导出原始图片',path.parse(name).name.replace(/[<>:"/\\|?*]/g,'_')+'.'+ext);
-    if(!file)return false;
-    atomic(file,bytes);return true;
+    return output.save(client,options,ext,'导出原始图片','',bytes,path.parse(name).name.replace(/[<>:"/\\|?*\x00-\x1F]/g,'_')+'.'+ext);
   });
-  handle('print',async(client,id,range=[],handout=false)=>{
+  handle('print',async(client,id,range=[],handout=false,ask=false,labels=[])=>{
     if(!Array.isArray(range)||!range.every(n=>Number.isSafeInteger(n)&&n>0))throw Error('Invalid page range');
-    const {win}=client,{file:current}=lookup(client,id);
-    const file=await destination(win,'pdf',handout?'导出讲义 PDF':'导出 PDF',handout?'演讲讲义.pdf':current?current.replace(/\.(noteslide|json)$/i,'.pdf'):'演示.pdf');
-    if(!file) return false;
-    const data=await win.webContents.printToPDF({printBackground:true,preferCSSPageSize:true,pageRanges:range.join(','),
-      margins:{top:0,bottom:0,left:0,right:0}});
-    atomic(file,data);
-    return true;
+    return output.save(client,{id,ask},'pdf',handout?'导出讲义 PDF':'导出 PDF',handout?'_讲义':'',()=>client.win.webContents.printToPDF({printBackground:true,preferCSSPageSize:true,pageRanges:range.join(','),
+      margins:{top:0,bottom:0,left:0,right:0}}).then(bytes=>require('./bookmarks').withOutline(bytes,labels)));
   });
   handle('window',(client,action)=>{
     const {win}=client;
@@ -395,7 +410,7 @@ function bind(){
       case 'close': win.close();break;
       case 'max': win.isMaximized()?win.unmaximize():win.maximize();break;
       case 'min': win.minimize();break;
-      case 'ready': client.ready=true;for(let i=0;i<client.queue.length;i++)notify(win,'open');break;
+      case 'ready': client.ready=true;if(client.queue.length)notify(win,'open');break;
       case 'cancel': client.closing=false;break;
       case 'approved':
         if(!client.closing) return;
@@ -455,7 +470,7 @@ function createWindow(incoming,point){
     frame:false,thickFrame:true,...position,backgroundColor:'#F2F2F5',
     webPreferences:{preload:path.join(__dirname,'preload.js'),
       contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}});
-  const id=win.webContents.id,client={win,queue:[],incoming};
+  const id=win.webContents.id,client={win,queue:incoming?[]:waiting.splice(0),incoming};
   windows.set(id,client);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',e=>e.preventDefault());
@@ -479,9 +494,18 @@ function createWindow(incoming,point){
   win.loadURL(entry);
   return client;
 }
-if(!app.requestSingleInstanceLock())app.quit();
-else app.whenReady().then(()=>{
+// Register before readiness. additionalData preserves UTF-8 and ordering
+// when Chromium rewrites argv on a second launch.
+if(!app.requestSingleInstanceLock({openFiles:waiting.slice()}))app.quit();
+else{
+  app.on('second-instance',(_,argv,cwd,data)=>{
+    const files=openFiles(data&&typeof data==='object'&&'openFiles' in data?data.openFiles:null,cwd);
+    deliver(files.length?files:openFiles(argv,cwd));
+  });
+  app.on('open-file',(event,file)=>{event.preventDefault();deliver(openFiles([file]))});
+  app.whenReady().then(()=>{
   const dir=app.getPath('userData');
+  require('./live-session').bindLive({app,windows,handle,sessions,canonical,notify});
   recentPath=path.join(dir,'recent.json');
   recoveryDir=path.join(dir,'recovery');
   fs.mkdirSync(recoveryDir,{recursive:true});
@@ -502,18 +526,7 @@ else app.whenReady().then(()=>{
   bindPresentation();
   setImmediate(()=>require('./integration').refreshLauncher(app));
   createWindow();
-  app.on('second-instance',(_,argv,cwd)=>{
-    const file=argv.find(f=>!f.startsWith('-')&&/\.(noteslide|nstpl)$/i.test(f));
-    const client=[...windows.values()].find(c=>c.win.isFocused())||windows.values().next().value;
-    if(!client)return;
-    const {win}=client;
-    if(win.isMinimized())win.restore();
-    win.focus();
-    if(file){
-      client.queue.push(path.resolve(cwd,file));
-      if(client.ready)notify(win,'open');
-    }
   });
-});
+}
 app.on('window-all-closed',()=>app.quit());
 }

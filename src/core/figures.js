@@ -19,7 +19,7 @@ const FigureModel=(()=>{
     if(!keep.crop)delete block.imageCrop;
     else if(!block.imageCrop&&trim)block.imageCrop={...trim};
     if(!keep.zoom)delete block.imageTransform;
-    if(!keep.annotations){delete block.annotations;delete block.magnifiers}
+    if(!keep.annotations){delete block.axisCalibration;delete block.annotations;delete block.magnifiers}
   }
   return {valid,changed,ratio,warning,apply};
 })();

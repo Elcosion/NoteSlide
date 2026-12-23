@@ -57,6 +57,22 @@ function setupMath(){
   for(const [key,value] of Object.entries(expansions)) element(guide,'code','','\\'+key+'  '+value);
 }
 let undoExpansion,mathRange,displayMode;
+let eqFields;
+function bindNumbering(){
+  const row=element($('mathDialog'),'div','eqOptions');
+  $('mathPreview').before(row);
+  const prompt=element(row,'label');
+  const toggle=element(prompt,'input');toggle.type='checkbox';toggle.id='numbered';
+  prompt.append('自动编号');
+  const label=element(row,'input');label.type='text';label.id='eqLabel';
+  label.placeholder='可选标签，如 eq:res';label.maxLength=96;
+  label.setAttribute('aria-label','公式引用标签');
+  function sync(){
+    toggle.disabled=!displayMode;label.disabled=!displayMode||!toggle.checked;
+  }
+  toggle.onchange=sync;
+  eqFields={toggle,label,sync};
+}
 function previewMath(){
   const el=$('mathPreview'), text=$('latex').value.trim();
   const source=$('latex'),prefix=source.value.slice(0,source.selectionStart);
@@ -76,6 +92,7 @@ function previewMath(){
 }
 function mode(value){
   displayMode=value;
+  eqFields.sync();
   $('inlineMode').setAttribute('aria-pressed',String(!value));
   $('displayMode').setAttribute('aria-pressed',String(value));
   previewMath();
@@ -107,6 +124,8 @@ function openMath(atom){
   $('latex').value=initial;
   $('deleteMath').hidden=!(atom);
   $('saveMath').textContent=atom?'更新公式':'插入公式';
+  eqFields.toggle.checked=atom?.dataset.numbered==='true';
+  eqFields.label.value=atom?.dataset.label||'';
   mode(atom?.dataset.display==='true');
   const panel=$('mathDialog');
   panel.show();
@@ -117,6 +136,7 @@ function openMath(atom){
   $('latex').select();
 }
 function bindMath(){
+  bindNumbering();
   $('formula').onclick=()=>openMath();
   $('deck').addEventListener('click',e=>{
     const atom=eventElement(e).closest('.math');
@@ -154,9 +174,16 @@ function bindMath(){
     if(panel.open&&!panel.contains(eventElement(e))&&!eventElement(e).closest('#formula')) panel.close();
   });
   $('saveMath').onclick=()=>{
-    $('mathDialog').close();
     const atom=units(docOf(editing))[mathRange[0]];
-    insertItems([{...(atom?.type==='math'?atom:{}),type:'math',latex:$('latex').value.trim(),displayMode}],mathRange);
+    const label=eqFields.label.value.trim(),numbered=displayMode&&eqFields.toggle.checked;
+    if(numbered&&label&&(/[{}\s]/.test(label)||atom?.label!==label&&equationState.get(project)?.labels.has(label))){
+      $('mathPreview').textContent='标签不可重复或包含空格、花括号。';eqFields.label.focus();return;
+    }
+    const next={...(atom?.type==='math'?atom:{}),type:'math',latex:$('latex').value.trim(),displayMode};
+    delete next.numbered;delete next.label;
+    if(numbered){next.numbered=true;if(label)next.label=label}
+    $('mathDialog').close();
+    insertItems([next],mathRange);
     document.fonts.ready.then(()=>check(pages[current]));
   };
   $('deleteMath').onclick=()=>{

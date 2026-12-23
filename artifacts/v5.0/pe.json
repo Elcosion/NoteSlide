@@ -1,0 +1,95 @@
+{
+  "exe": "release/NoteSlide-win32-x64-5.0.0/NoteSlide.exe",
+  "sha256": "aeedb5bd1dc9199b2a73f20afa1cba3b6cb7c56c733e2c73b04a0d85ef987c9c",
+  "fields": {
+    "FileVersion": "5.0.0.0",
+    "ProductVersion": "5.0.0",
+    "FileDescription": "NoteSlide 科研演示编辑器",
+    "ProductName": "NoteSlide",
+    "InternalName": "NoteSlide",
+    "OriginalFilename": "NoteSlide.exe",
+    "CompanyName": "NoteSlide"
+  },
+  "groups": 1,
+  "sizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "iconHashes": [
+    "a84d35f4252c153a72b56b9b18a244463d690f0c7246ce1c4491add3372def10",
+    "36b23b3a08f676f4d2a22f65b321431dabf028491924f20caec17665995bb2a5",
+    "bc9cffc02eef1391d31105cd16301df8e7a5b1cd878536e95eb6f7e01232f738",
+    "841ff7991a96463882aa5a7fbe24154eff770cbb61f7496a44fab53b914366e8",
+    "831245eca8ea99473508c0636ad3c04d2e6edaf0381b6eb9a05faa1826824dd7",
+    "aebae498d1ceca86888d5ef71f1223262dc59d5fb1250ec62bfab74d60622a44",
+    "3ab3fa7713f775de1a6a4beed922b8a33dfc0574c528586a46ddb34c1a200089"
+  ],
+  "original": [
+    "a91b53dfa548aadf54a17a7178fc0468929675aba3b7c63ececc67aa98067297",
+    "ebddfa9d9e5eb4c41480849d8c2668a142e73dc72d853e11e90576249f276534",
+    "b6631bf131a080cb0b632a6ed3cb684a4555498fa26492fd2a9f43073e179d9e",
+    "f6d386ce78023523091cd810437c7994531c4b739712841e69572487f36fb43b"
+  ],
+  "blue": 36537,
+  "ratio": 0.5575103759765625,
+  "native": [
+    0.46484375,
+    0.5069444444444444,
+    0.5361328125,
+    0.5342881944444444,
+    0.53955078125,
+    0.553955078125,
+    0.5575103759765625
+  ],
+  "wrappers": [
+    {
+      "file": "release/NoteSlide-Portable-5.0.0-x64.exe",
+      "sha256": "c0699feba9b1539484e466a2417d4ce0f3fe68150f26a81b2ef1b9faaafb9122",
+      "fields": {
+        "FileDescription": "NoteSlide Portable",
+        "FileVersion": "5.0.0.0",
+        "LegalCopyright": "NoteSlide",
+        "ProductName": "NoteSlide",
+        "ProductVersion": "5.0.0"
+      },
+      "blue": 36537,
+      "ratio": 0.5575103759765625,
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
+    },
+    {
+      "file": "release/NoteSlide-Setup-5.0.0-x64.exe",
+      "sha256": "301e362df89ba0ff666cf3de9d1805410d797df82129f17e21de4386188f5e8f",
+      "fields": {
+        "FileDescription": "NoteSlide Setup",
+        "FileVersion": "5.0.0.0",
+        "LegalCopyright": "NoteSlide",
+        "ProductName": "NoteSlide",
+        "ProductVersion": "5.0.0"
+      },
+      "blue": 36537,
+      "ratio": 0.5575103759765625,
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
+    }
+  ]
+}

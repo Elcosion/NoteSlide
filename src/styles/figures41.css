@@ -1,0 +1,47 @@
+/* Shared by the editor, projector, handouts and offline image exporter. */
+.figureChoices{display:flex;width:100%;margin:5px 0}
+#images .figureChoices button{padding:4px 2px;flex:1;font-size:11px}
+#figureSyncQuick[aria-pressed=true]{background:#007aff18;color:var(--blue)}
+.figureTag{position:absolute;z-index:2;pointer-events:none;left:5pt;top:5pt;display:block;padding:2pt 5pt;
+  background:#fffffff0;color:#202026;box-shadow:0 0 0 .5pt #0002;border-radius:5pt;font-weight:650;font-size:11pt;
+  line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.figureLabel[data-position=top-right]{left:auto;right:5pt}
+.figureLabel:is([data-position=bottom-left],[data-position=caption-prefix]){top:auto;bottom:5pt}
+.field[data-figure-prefix]>.para:first-child::before{content:var(--figure-prefix);font-weight:650}
+.figurePair>.picture{position:absolute;inset:0;border-radius:inherit}
+.figurePair>.picture:first-child{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.figurePair>.compareAfter{clip-path:inset(0 0 0 var(--split));pointer-events:none}
+.compareGrip{position:absolute;z-index:2;width:18pt;height:100%;left:var(--split);top:0;transform:translateX(-50%);
+  display:grid;place-items:center;touch-action:none;cursor:ew-resize;user-select:none;pointer-events:auto}
+.compareGrip::before{content:'';position:absolute;width:1.5pt;top:0;bottom:0;background:#fff;box-shadow:0 0 3pt #19192380}
+.compareGrip svg{position:relative;pointer-events:none;width:18pt;height:18pt;border-radius:50%;background:white;
+  color:#2b3542;box-shadow:0 1pt 5pt #19192344}
+.figurePair.annotating>.picture:first-child{clip-path:none}
+.figurePair:is(.annotating,.cutting) :is(.compareGrip,.compareAfter,.figureTag),
+.mini .compareGrip,.figureStatic .compareGrip,.figurePair:not(.figureStatic)>.pairBefore,.figurePair:not(.figureStatic)>.pairAfter{display:none}
+.figureTag:is(.pairBefore,.pairAfter){left:24.5%;transform:translateX(-50%);top:auto;bottom:3pt;font-size:10pt}
+.figureTag.pairAfter{left:75.5%}
+.linkedDetails{display:flex;position:absolute;inset:0;pointer-events:none;gap:6pt}
+.linkedDetail{flex:1;position:relative;overflow:hidden}
+.detailSample{width:100%;height:100%;overflow:hidden}
+.slot:has(>.linkedDetails)>.emptyImage{display:none}
+#annoTools .lensTools select{max-width:140px;border:1px solid #8885;color:inherit;background:transparent;
+  font-size:12px;border-radius:7px;padding:5px}
+#annoTools .lensTools input{width:22px;height:24px;padding:0;background:none;border:0}
+@media print {
+ .figurePair>.picture{clip-path:none!important;width:49%}
+ .figurePair>.compareAfter{left:51%}
+ .figurePair :is(.annotationLayer,.cropView){top:50%!important;left:50%!important;
+   width:var(--pair-w)!important;height:var(--pair-h)!important;transform:translate(-50%,-50%)}
+ .figurePair>.compareGrip{display:none}
+ .figurePair>.figureTag:is(.pairBefore,.pairAfter){display:block!important}
+}
+.figureStatic .figurePair>.picture{clip-path:none!important;width:49%}
+.figureStatic .figurePair>.compareAfter{left:51%}
+.figureStatic .figurePair :is(.annotationLayer,.cropView){top:50%!important;left:50%!important;
+ width:var(--pair-w)!important;height:var(--pair-h)!important;transform:translate(-50%,-50%)}
+.figureStatic .figurePair>.figureTag:is(.pairBefore,.pairAfter){display:block!important}
+/* Small grid cells leave too little clearance for the floating quick bar.
+   All image actions remain available in the contextual toolbar and inspector. */
+#deck .figurePair>.photoBar{display:none!important}
+

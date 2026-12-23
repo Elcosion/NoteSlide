@@ -12,6 +12,19 @@ function makeBlock(kind,w,h,x=0,y=0){
     bold,color:bold?ink:bodyInk,align:kind==='caption'?'center':'left',
     verticalAlign:'auto'};
 }
+const basicPaperNames={text:'纯文本',image:'纯图片',table:'纯表格','title-body':'标题与正文','title-image':'标题与图片','image-caption':'图片与图注'};
+function makeBasicPaper(kind){
+  const result=makePaper(9,true);
+  result.accent.visible=false;
+  const kinds=kind==='text'?['body']:kind.split('-');
+  result.blocks=kinds.map((k,i)=>{
+    const small=k==='title'||k==='caption';
+    const h=small?30:kinds.length===1?158:118;
+    const y=i===0?16:k==='caption'?144:56;
+    return makeBlock(k,248,h,16,y);
+  });
+  return result;
+}
 function makePaper(i,minimal=false){
   const [w,h]=[[276,330],[360,280],[350,256],[510,255],[288,212],[264,280],[270,178],[370,210],[640,80],[280,190],[380,220]][i];
   const n={id:uid(),type:'card',rect:{x:0,y:0,w,h},
@@ -43,13 +56,14 @@ function makePaper(i,minimal=false){
   }
   return n;
 }
-function insertNode(n,action='插入便签'){
+function insertNode(n,action='插入便签',source=null){
   if(cropping)finishCrop(true);
   const c=owner||selected;
   if(fixedPage(slide()))return;
   const anchor=c?.type==='card'?c:null;
   if(!Bento.insert(structuredClone(slide()),structuredClone(n),anchor))return message('当前区域空间不足，请调整布局或另建一页。');
   clearEditing();record('',action);Bento.insert(slide(),n,anchor);
+  if(source)Placement.copyAnchors(slide(),source,slide(),n);
   paint(current);select(n);
   $('stage').focus({preventScroll:true});
 }
@@ -57,10 +71,14 @@ function addBlock(kind){
   const c=owner||selected;
   if(c?.type!=='card')return;
   if(kind==='remove')return removePicked(true);
-  if(kind==='copy')return insertNode(Bento.copy(c),'复制便签');
+  if(kind==='title'&&c.hiddenParts?.title)return PaperControls.part(c,kind,true);
+  const empty=kind==='title'&&c.blocks.find(Bento.collapsedHeader);
+  if(empty){Bento.openTitle(empty,true);paint(current);select(empty);enterText(empty,true);return}
+  if(kind==='copy')return insertNode(Bento.copy(c),'复制便签',c);
   record('',kind==='toggle'?'调整便签布局':'添加内容块');
   if(kind==='toggle'){Bento.toggle(c);paint(current);select(c);return}
   const image=kind==='image',b=makeBlock(kind,c.rect.w-32,image?110:48,16,40);
+  if(kind==='title')Bento.openTitle(b,true);
   const anchor=image?c.blocks.findLast(n=>n.type==='image'):null;
   Bento.addBlock(c,b,anchor||null,anchor?'row':'col');
   paint(current);select(b);
@@ -68,8 +86,8 @@ function addBlock(kind){
   else if(kind==='table')focusTable(b);
   else enterText(b,true);
 }
-function paperIcon(i){
-  const n=makePaper(i,true),r=n.rect;
+function paperIcon(kind){
+  const n=makeBasicPaper(kind),r=n.rect;
   const scale=Math.min(160/r.w,96/r.h),parts=[];
   const rect=(x,y,w,h,fill,rx=2)=>parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" rx="'+rx+'"/>');
   rect(0,0,r.w,r.h,'white',15);
@@ -99,16 +117,26 @@ function paperIcon(i){
 }
 function bindPresets(){
   $('addCard').onclick=()=>{
-    if(!$('cards').childElementCount)[9,0,1,2,3,4,5,6,7,8,10].forEach(i=>{
-      const name=libraryNames[i];
-      const b=button($('cards'),'',name,'',()=>{$('library').close();insertNode(makePaper(i,true))});
-      b.innerHTML=paperIcon(i);element(b,'span','',name);b.dataset.preset=i;
-    });
+    if(!$('cards').childElementCount)for(const [kind,name] of Object.entries(basicPaperNames)){
+      const b=button($('cards'),'',name,'',()=>{
+        $('library').close();
+        const c=makeBasicPaper(kind),first=c.blocks.find(b=>b.kind==='title'||b.kind==='caption');
+        if(first?.kind==='title')Bento.openTitle(first,true);
+        if(first?.kind==='caption')Bento.openCaption(first,true);
+        insertNode(c);
+        if(selected===c){
+          if(first)enterText(first);
+          else if(kind==='text')enterText(c.blocks[0]);
+          else if(kind==='table')focusTable(c.blocks[0]);
+        }
+      });
+      b.innerHTML=paperIcon(kind);element(b,'span','',name);b.dataset.preset=kind;
+    }
     $('library').showModal();
   };
-  for(const [k,label] of Object.entries({body:'文本',image:'图片',table:'表格',toggle:'切换结论条',copy:'复制',remove:'删除便签'})){
+  for(const [k,label] of Object.entries({title:'标题',body:'文本',image:'图片',table:'表格',toggle:'切换结论条',copy:'复制',remove:'删除便签'})){
     const b=button($('quick'),'',label,label,()=>addBlock(k));
     b.dataset.add=k;
-    if(['body','image','table'].includes(k))iconText(b,'plus',label);
+    if(['title','body','image','table'].includes(k))iconText(b,'plus',label);
   }
 }

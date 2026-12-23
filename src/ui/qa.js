@@ -5,9 +5,10 @@ const QA=(()=>{
   let popup,keyboard,observer;
   function close(){observer?.disconnect();observer=null;popup?.remove();popup=null;keyboard=null}
   const normalize=s=>String(s).normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
-  function search(root,show,jump){
+  function search(root,show,jump,grid=false){
     if(popup)return;
-    const items=project.slides.map((s,i)=>{
+    const items=VariantOrder.indices(project).map(i=>{
+      const s=project.slides[i];
       const title=slideTitle(s),backup=show.backup.indexOf(i);
       const badge=backup<0?String(show.body.indexOf(i)+1).padStart(2,'0'):'B'+(backup+1);
       const texts=[title,plain(s.citation)];
@@ -19,11 +20,12 @@ const QA=(()=>{
     });
     popup=element(root,'div','qaBackdrop');
     const panel=element(popup,'section','qaPanel');
-    panel.setAttribute('role','dialog');panel.setAttribute('aria-label','答疑搜索');
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-label',grid?'页面总览':'答疑搜索');
+    panel.classList.toggle('qaOverview',grid);
     popup.onpointerdown=e=>{if(e.target===popup)close()};
     const bar=element(panel,'div','qaTop');
     const input=element(bar,'input');input.type='search';input.id='qaSearch';
-    input.placeholder='搜索标题、正文、表格或备用页编号';
+    input.placeholder=grid?'页面总览 · 搜索或选择页面':'搜索标题、正文、表格或备用页编号';
     button(bar,'','关闭答疑搜索','Esc',close);
     const list=element(panel,'div','qaResults');
     const footer=element(panel,'div','qaFooter');
@@ -46,7 +48,7 @@ const QA=(()=>{
         return 0;
       }
       hits=items.map(item=>({...item,score:score(item)})).filter(n=>n.score).sort((a,b)=>b.score-a.score);
-      list.replaceChildren();focused=0;
+      list.replaceChildren();focused=grid&&!q?Math.max(0,hits.findIndex(item=>item.i===show.index)):0;
       for(const {title,badge,all,i} of hits){
         const row=button(list,'',title,'',()=>choose(i));
         element(row,'b','qaNumber',badge);
@@ -60,7 +62,7 @@ const QA=(()=>{
         element(detail,'small','',(pos?'…':'')+text.slice(pos,pos+100));
       }
       if(!hits.length)element(list,'p','','没有匹配的幻灯片');
-      footer.textContent=hits.length+' 页　 ↑ ↓ 选择　 Enter 跳转　 Backspace 返回讲解进度';
+      footer.textContent=hits.length+' 页　 '+(grid?'方向键':'↑ ↓')+' 选择　 Enter 跳转　 Backspace 返回讲解进度';
       highlight();
     }
     observer=new IntersectionObserver(entries=>{
@@ -75,8 +77,10 @@ const QA=(()=>{
       if(e.key==='Escape'){close();e.preventDefault();return}
       if(!hits.length)return;
       if(e.key==='Enter'){e.preventDefault();choose(hits[focused].i)}
-      if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-        e.preventDefault();focused=clamp(focused+(e.key==='ArrowUp'?-1:1),0,hits.length-1);highlight();
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'||(grid&&!input.value&&['ArrowLeft','ArrowRight'].includes(e.key))){
+        const columns=grid?getComputedStyle(list).gridTemplateColumns.split(' ').length:1;
+        const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key];
+        e.preventDefault();focused=clamp(focused+delta,0,hits.length-1);highlight();
       }
     };
     render();input.focus();
@@ -101,13 +105,14 @@ const QA=(()=>{
     modal.showModal();
     try{
       completeDeck();await host.hydrate();
-      const images=Array.from($('deck').querySelectorAll('img'));
+      const scope=VariantOrder.indices(project).map(i=>pages[i]);
+      const images=scope.flatMap(p=>Array.from(p.querySelectorAll('img')));
       const failures=(await Promise.all(images.map(img=>img.decode().then(()=>false,()=>true)))).filter(Boolean).length;
       await document.fonts.ready;AutoFit.flush();await document.fonts.ready;
-      const overflow=pages.filter(p=>{check(p);return p.querySelector('.overflow,.outside')}).length;
-      const missing=project.slides.flatMap(allCards).filter(n=>n.imageAssetId&&!project.assets[n.imageAssetId]).length+
+      const overflow=scope.filter(p=>{check(p);return p.querySelector('.overflow,.outside')}).length;
+      const missing=VariantOrder.slides(project).flatMap(allCards).filter(n=>n.imageAssetId&&!project.assets[n.imageAssetId]).length+
         (project.logo?.assetId&&!project.assets[project.logo.assetId]?1:0)+failures;
-      const extras=project.slides.filter(s=>s.isBackup).length;
+      const extras=VariantOrder.slides(project).filter(s=>s.isBackup).length;
       const external=host.desktop?await host.screen('available'):Reflect.get(screen,'isExtended');
       const dirty=document.title.startsWith('*');
       const fontError=[...document.fonts].some(f=>f.status==='error');

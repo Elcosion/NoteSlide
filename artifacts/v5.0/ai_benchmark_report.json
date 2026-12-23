@@ -1,0 +1,1065 @@
+{
+  "version": "5.0.0",
+  "kind": "release",
+  "startedAt": "2026-12-23T07:18:11.513Z",
+  "executableSha256": "aeedb5bd1dc9199b2a73f20afa1cba3b6cb7c56c733e2c73b04a0d85ef987c9c",
+  "suiteSha256": "fb3220fe1b1c3ee207ae41b51c50a0fd9f0fcaa4d2340a8659d7bdccfd376623",
+  "total": 30,
+  "tests": [
+    {
+      "id": 1,
+      "name": "Build ten synthetic research slides",
+      "attempts": 1,
+      "evidence": {
+        "slides": 10,
+        "revision": "d92ac06887aa95564e89bf28"
+      },
+      "passed": true,
+      "ms": 1120
+    },
+    {
+      "id": 2,
+      "name": "Read compact outline without asset or note payload",
+      "attempts": 1,
+      "evidence": {
+        "bytes": 1951
+      },
+      "passed": true,
+      "ms": 1059
+    },
+    {
+      "id": 3,
+      "name": "Read one semantic page",
+      "attempts": 1,
+      "evidence": {
+        "objects": 9
+      },
+      "passed": true,
+      "ms": 1059
+    },
+    {
+      "id": 4,
+      "name": "Read a permanent element ID",
+      "attempts": 1,
+      "evidence": {
+        "kind": "image",
+        "annotationCount": 1
+      },
+      "passed": true,
+      "ms": 1054
+    },
+    {
+      "id": 5,
+      "name": "Measure resolved title in Chromium",
+      "attempts": 1,
+      "evidence": {
+        "fontPt": 31,
+        "lines": 1,
+        "remainingPt": 10.5
+      },
+      "passed": true,
+      "ms": 991
+    },
+    {
+      "id": 6,
+      "name": "Render labeled overlay with four inner plot bounds",
+      "attempts": 1,
+      "evidence": {
+        "width": 1920,
+        "height": 1080,
+        "bytes": 188975,
+        "labels": [
+          "[T1]",
+          "[C1]",
+          "[T2]",
+          "[I1]",
+          "[C2]",
+          "[T3]",
+          "[I2]",
+          "[C3]",
+          "[T4]",
+          "[I3]",
+          "[C4]",
+          "[T5]",
+          "[I4]"
+        ]
+      },
+      "passed": true,
+      "ms": 3474
+    },
+    {
+      "id": 7,
+      "name": "Magnify the left half without the right image",
+      "attempts": 1,
+      "evidence": {
+        "width": 1440,
+        "height": 1620,
+        "bytes": 162476
+      },
+      "passed": true,
+      "ms": 2346
+    },
+    {
+      "id": 8,
+      "name": "Edit only one title and compare all other content",
+      "attempts": 1,
+      "evidence": {
+        "comparedPages": 10,
+        "ignoredField": "slide 2 title text"
+      },
+      "passed": true,
+      "ms": 1104
+    },
+    {
+      "id": 9,
+      "name": "Replace a figure while retaining crop and annotations",
+      "attempts": 1,
+      "evidence": {
+        "keptAnnotations": 1,
+        "crop": {
+          "left": 0.02,
+          "top": 0.02,
+          "right": 0.02,
+          "bottom": 0.02
+        }
+      },
+      "passed": true,
+      "ms": 1159
+    },
+    {
+      "id": 10,
+      "name": "Align four plot baselines",
+      "attempts": 1,
+      "evidence": {
+        "beforePt": 7.7428571428571615,
+        "afterPt": 1.1368683772161603e-13
+      },
+      "passed": true,
+      "ms": 3170
+    },
+    {
+      "id": 11,
+      "name": "Anchor a caption to a card corner and avoid its neighbor",
+      "attempts": 1,
+      "evidence": {
+        "rect": {
+          "x": 383,
+          "y": 100,
+          "w": 104,
+          "h": 32
+        },
+        "neighborX": 487
+      },
+      "passed": true,
+      "ms": 8742
+    },
+    {
+      "id": 12,
+      "name": "Convert all tables in a single selection",
+      "attempts": 1,
+      "evidence": {
+        "changedTables": 2
+      },
+      "passed": true,
+      "ms": 1217
+    },
+    {
+      "id": 13,
+      "name": "Atomically annotate main and backup slides by selector",
+      "attempts": 1,
+      "evidence": {
+        "operations": 3,
+        "slides": 10
+      },
+      "passed": true,
+      "ms": 1152
+    },
+    {
+      "id": 14,
+      "name": "Preview an edit without writing",
+      "attempts": 1,
+      "evidence": {
+        "changes": 1,
+        "bytesPreserved": true
+      },
+      "passed": true,
+      "ms": 1084
+    },
+    {
+      "id": 15,
+      "name": "Protect a locked card",
+      "attempts": 1,
+      "evidence": {
+        "code": "AI_LOCKED"
+      },
+      "passed": true,
+      "ms": 1071
+    },
+    {
+      "id": 16,
+      "name": "Respect a user-adjusted table and preserve or skip manual inline styles",
+      "attempts": 1,
+      "evidence": {
+        "tableSkipped": 1,
+        "preserved": [
+          {
+            "type": "text",
+            "color": "#C81111",
+            "bold": true
+          }
+        ],
+        "mixedSkip": "manual_style_unmappable",
+        "explicitOverride": [
+          {
+            "type": "text"
+          }
+        ]
+      },
+      "passed": true,
+      "ms": 4366
+    },
+    {
+      "id": 17,
+      "name": "Block unit changes and roll back the preceding operation on disk",
+      "attempts": 1,
+      "evidence": {
+        "results": [
+          {
+            "label": "24 ps → 24 ns",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 1
+          },
+          {
+            "label": "5 mM → 5 µM (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "4 kWh → 4 MWh (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "7 zorbunit → 7 quuxunit (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "5 mM → 5 µM (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "4 kWh → 4 MWh (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "7 zorbunit → 7 quuxunit (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          }
+        ]
+      },
+      "passed": true,
+      "ms": 7896
+    },
+    {
+      "id": 18,
+      "name": "Reject stale revision, reread, then commit against current revision",
+      "attempts": 1,
+      "evidence": {
+        "code": "CONFLICT_REVISION",
+        "recovered": true
+      },
+      "passed": true,
+      "ms": 2793
+    },
+    {
+      "id": 19,
+      "name": "Roll back the whole transaction on an invalid second target",
+      "attempts": 1,
+      "evidence": {
+        "code": "INVALID_OPERATION",
+        "bytesPreserved": true
+      },
+      "passed": true,
+      "ms": 1006
+    },
+    {
+      "id": 20,
+      "name": "Repair actual text overflow without changing its words",
+      "attempts": 1,
+      "evidence": {
+        "beforePt": 80,
+        "afterPt": 39.5
+      },
+      "passed": true,
+      "ms": 3378
+    },
+    {
+      "id": 21,
+      "name": "Read an unchanged revision delta",
+      "attempts": 1,
+      "evidence": {
+        "changedSlides": 0
+      },
+      "passed": true,
+      "ms": 1065
+    },
+    {
+      "id": 22,
+      "name": "Read a hundred-slide outline then request the final page only",
+      "attempts": 1,
+      "evidence": {
+        "outlineBytes": 16032,
+        "slides": 100
+      },
+      "passed": true,
+      "ms": 3039
+    },
+    {
+      "id": 23,
+      "name": "Export a nine-page PDF excluding backup",
+      "attempts": 1,
+      "evidence": {
+        "pages": 9,
+        "bytes": 575556
+      },
+      "passed": true,
+      "ms": 1568
+    },
+    {
+      "id": 24,
+      "name": "Export nine editable PowerPoint slides",
+      "attempts": 1,
+      "evidence": {
+        "pages": 9
+      },
+      "passed": true,
+      "ms": 1580
+    },
+    {
+      "id": 25,
+      "name": "Import a PowerPoint deck and patch just one page",
+      "attempts": 1,
+      "evidence": {
+        "slides": 9,
+        "excluded": [
+          3
+        ]
+      },
+      "passed": true,
+      "ms": 2136
+    },
+    {
+      "id": 26,
+      "name": "Require the public auditor to reject unsanitized notes and backup",
+      "attempts": 1,
+      "evidence": {
+        "issues": 49
+      },
+      "passed": true,
+      "ms": 203
+    },
+    {
+      "id": 27,
+      "name": "Sanitize the source and search every inflated ZIP member",
+      "attempts": 1,
+      "evidence": {
+        "entries": 7,
+        "privateHits": 0,
+        "sourceUnchanged": true
+      },
+      "passed": true,
+      "ms": 705
+    },
+    {
+      "id": 28,
+      "name": "Export a standalone player with no editor or private data",
+      "attempts": 1,
+      "evidence": {
+        "privateHits": 0,
+        "bytes": 487627
+      },
+      "passed": true,
+      "ms": 1403
+    },
+    {
+      "id": 29,
+      "name": "Audit public ZIP, HTML, explicit CLI output and suggested download names",
+      "attempts": 1,
+      "evidence": {
+        "publicDeckIssues": 0,
+        "playerIssues": 0,
+        "rejectedMetadata": true,
+        "hiddenCoverPrivateHits": 0,
+        "downloads": {
+          "reportName": "player_names.json",
+          "sha256": "72918b6c5c9ea4d16b796b9720fe094fd631b312af10c466df65270bb72ff8b5",
+          "passed": 12,
+          "total": 12
+        },
+        "cliOutput": "mirrors.html"
+      },
+      "passed": true,
+      "ms": 3339
+    },
+    {
+      "id": 30,
+      "name": "Read unsaved state, review and undo, then test live MCP units and styles",
+      "attempts": 1,
+      "evidence": {
+        "passed": true,
+        "loopback": true,
+        "unauthenticated": 403,
+        "foreignOrigin": 403,
+        "rotated": true,
+        "exitCleanup": true,
+        "external": 0,
+        "errors": [],
+        "unsaved": true,
+        "selection": true,
+        "taskDelivery": true,
+        "incremental": true,
+        "conflict": true,
+        "rejected": true,
+        "partial": true,
+        "full": true,
+        "undo": true,
+        "unitChecks": [
+          {
+            "label": "5 mM → 5 µM (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "4 kWh → 4 MWh (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "7 zorbunit → 7 quuxunit (default)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "5 mM → 5 µM (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "4 kWh → 4 MWh (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          },
+          {
+            "label": "7 zorbunit → 7 quuxunit (lockData)",
+            "code": "DATA_INTEGRITY_VIOLATION",
+            "operationIndex": 2
+          }
+        ],
+        "styleChecks": [
+          {
+            "preserved": [
+              {
+                "type": "text",
+                "bold": true,
+                "color": "#C81111"
+              }
+            ]
+          },
+          {
+            "skipped": "manual_style_unmappable",
+            "explicitOverride": [
+              {
+                "type": "text"
+              }
+            ]
+          }
+        ]
+      },
+      "passed": true,
+      "ms": 43638
+    }
+  ],
+  "previousRuns": [
+    {
+      "run": "probe-0DE1Gs",
+      "kind": "integration-probe",
+      "total": 29,
+      "passed": 27,
+      "failedIds": [
+        8,
+        13
+      ],
+      "completed": 29
+    },
+    {
+      "run": "run-ghzm1r",
+      "kind": "release",
+      "total": 30,
+      "passed": 29,
+      "failedIds": [
+        11
+      ],
+      "completed": 30
+    },
+    {
+      "run": "run-K2fIlk",
+      "kind": "release",
+      "total": 30,
+      "passed": 25,
+      "failedIds": [
+        9,
+        10,
+        12,
+        16,
+        29
+      ],
+      "completed": 30
+    },
+    {
+      "run": "run-L3KqX3",
+      "kind": "release",
+      "total": 30,
+      "passed": 30,
+      "failedIds": [],
+      "completed": 30
+    },
+    {
+      "run": "run-uDj1kn",
+      "kind": "release",
+      "total": 30,
+      "passed": 30,
+      "failedIds": [],
+      "completed": 30
+    },
+    {
+      "run": "run-xOSzaH",
+      "kind": "release",
+      "total": 30,
+      "passed": 29,
+      "failedIds": [
+        11
+      ],
+      "completed": 30
+    }
+  ],
+  "integrity": {
+    "unrelatedChanges": 0,
+    "unauthorizedDataChanges": 0,
+    "lockedChanges": 0,
+    "manualChanges": 0
+  },
+  "integrityCoverage": {
+    "unrelatedChanges": {
+      "checked": 53,
+      "taskIds": [
+        8,
+        9,
+        11,
+        12,
+        16,
+        25
+      ],
+      "samples": [
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 2",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 3",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 4",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 5",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "unchanged slide 10",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 8,
+          "scope": "asset manifest",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 3",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 4",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 5",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 9,
+          "scope": "unchanged slide 10",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 3",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 4",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 5",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 11,
+          "scope": "unchanged slide 10",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 2",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 3",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 12,
+          "scope": "unchanged slide 10",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 2",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 3",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "unchanged slide 10",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 1",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 2",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 4",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 5",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 6",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 7",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 8",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 25,
+          "scope": "unchanged slide 9",
+          "basis": "object",
+          "changed": false
+        }
+      ]
+    },
+    "unauthorizedDataChanges": {
+      "checked": 13,
+      "taskIds": [
+        17,
+        30
+      ],
+      "samples": [
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 24 ps → 24 ns",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "3c65b8fcc27faf99b23fea947285bed04b92511299c7b41e4b0af7010b86cb8e",
+          "afterSha256": "3c65b8fcc27faf99b23fea947285bed04b92511299c7b41e4b0af7010b86cb8e"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 5 mM → 5 µM (default)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "a85026485ff5b2c9864f5fc095fbb49baaa43726d05bc5fc9fb89df8a7215f34",
+          "afterSha256": "a85026485ff5b2c9864f5fc095fbb49baaa43726d05bc5fc9fb89df8a7215f34"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 4 kWh → 4 MWh (default)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "a800fd585b6974bd87ec0526a5f18957541a781f3e822c33bfa4f416c0e2996d",
+          "afterSha256": "a800fd585b6974bd87ec0526a5f18957541a781f3e822c33bfa4f416c0e2996d"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 7 zorbunit → 7 quuxunit (default)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "370a96648ba40c7516ae7bf0d0bf60a07f092b7fda490de933d6b82450971d84",
+          "afterSha256": "370a96648ba40c7516ae7bf0d0bf60a07f092b7fda490de933d6b82450971d84"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 5 mM → 5 µM (lockData)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "e0d2aa2be4657fe484635f157103a48bdf047c079740c944d806e3f66b2cd4cb",
+          "afterSha256": "e0d2aa2be4657fe484635f157103a48bdf047c079740c944d806e3f66b2cd4cb"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 4 kWh → 4 MWh (lockData)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "b3a99d2d3a3ad1aa7023d9f59d600a55a03b5ceb14127ea953ada7ff54f02543",
+          "afterSha256": "b3a99d2d3a3ad1aa7023d9f59d600a55a03b5ceb14127ea953ada7ff54f02543"
+        },
+        {
+          "taskId": 17,
+          "scope": "CLI entire file including notes: 7 zorbunit → 7 quuxunit (lockData)",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "ccdb90aa103e4702f7dc5fd59bfba51d0ba4853ffc1549aba38d4946ec2b8a51",
+          "afterSha256": "ccdb90aa103e4702f7dc5fd59bfba51d0ba4853ffc1549aba38d4946ec2b8a51"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 5 mM → 5 µM (default)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "d7b8b2db0e32658b379b1584fda903f3d1f1d90f31c9a31860e04b000124cc51",
+          "afterSha256": "d7b8b2db0e32658b379b1584fda903f3d1f1d90f31c9a31860e04b000124cc51"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 4 kWh → 4 MWh (default)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "e18fdf9672f0d50b988bc20e278513eeafff6db7922cf7ef3d06ab5b3ca6bc50",
+          "afterSha256": "e18fdf9672f0d50b988bc20e278513eeafff6db7922cf7ef3d06ab5b3ca6bc50"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 7 zorbunit → 7 quuxunit (default)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "2c77fd4265628cf3ef4fe87490756393cf8c97b27c62803174a0781ca5ee2e0f",
+          "afterSha256": "2c77fd4265628cf3ef4fe87490756393cf8c97b27c62803174a0781ca5ee2e0f"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 5 mM → 5 µM (lockData)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "1770ffe3c36af900fc3f95d256ed05279471dc3b5a19e8e82ad8dfccb0ce3b84",
+          "afterSha256": "1770ffe3c36af900fc3f95d256ed05279471dc3b5a19e8e82ad8dfccb0ce3b84"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 4 kWh → 4 MWh (lockData)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "dd0d03b8b725211434a7ce1ac77e1c8d5dffea823bfa94c05ad55a67da64a79c",
+          "afterSha256": "dd0d03b8b725211434a7ce1ac77e1c8d5dffea823bfa94c05ad55a67da64a79c"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project including notes: 7 zorbunit → 7 quuxunit (lockData)",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "843fff7d658d909b7a1b6b2ede4ab0e320270589265684aba9f336a3e61618cc",
+          "afterSha256": "843fff7d658d909b7a1b6b2ede4ab0e320270589265684aba9f336a3e61618cc"
+        }
+      ]
+    },
+    "lockedChanges": {
+      "checked": 1,
+      "taskIds": [
+        15
+      ],
+      "samples": [
+        {
+          "taskId": 15,
+          "scope": "CLI aiLock on raw card, entire source",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "94bf5362aa3f7cfa9aca3030115648cee715fb1c79c389277ecc260cf2b0f9f5",
+          "afterSha256": "94bf5362aa3f7cfa9aca3030115648cee715fb1c79c389277ecc260cf2b0f9f5"
+        }
+      ]
+    },
+    "manualChanges": {
+      "checked": 5,
+      "taskIds": [
+        16,
+        30
+      ],
+      "samples": [
+        {
+          "taskId": 16,
+          "scope": "CLI manually styled table",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "CLI uniform inline style",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 16,
+          "scope": "CLI mixed style skip, entire source",
+          "basis": "file bytes",
+          "changed": false,
+          "beforeSha256": "f3afc0e6249c5d9ea3ada08ccdba5982a9915c9eb7599417c0a22fdf620790a9",
+          "afterSha256": "f3afc0e6249c5d9ea3ada08ccdba5982a9915c9eb7599417c0a22fdf620790a9"
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP uniform inline style after acceptance",
+          "basis": "object",
+          "changed": false
+        },
+        {
+          "taskId": 30,
+          "scope": "MCP project after mixed style skip",
+          "basis": "project JSON",
+          "changed": false,
+          "beforeSha256": "1a7d4f393d85574b4b8af6881263e36da627fb39f0ad03a4cf3146f9353fcd40",
+          "afterSha256": "1a7d4f393d85574b4b8af6881263e36da627fb39f0ad03a4cf3146f9353fcd40"
+        }
+      ]
+    }
+  },
+  "passed": 30,
+  "failed": 0,
+  "firstPassRate": 1,
+  "cliCalls": 54,
+  "finishedAt": "2026-12-23T07:19:59.642Z"
+}

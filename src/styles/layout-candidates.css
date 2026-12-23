@@ -1,0 +1,18 @@
+.field .math[data-numbered=true] {position:relative;padding:0 2em;box-sizing:border-box}
+.field .math .eqNumber {position:absolute;top:50%;right:0;transform:translateY(-50%);font:inherit;font-size:.9em;font-variant-numeric:tabular-nums}
+@media screen {
+  #layoutCandidates{color:var(--blue);background:var(--selected);width:100%;padding:6px 10px;margin:6px 0}
+  .candidateList {position:fixed;inset:auto;margin:0;width:214px;padding:6px;background:white;border:var(--panel-edge);border-radius:16px;box-shadow:var(--overlay-shadow);max-height:65vh;overflow:auto}
+  .candidateList button {width:100%;display:flex;justify-content:flex-start;gap:12px;align-items:center;padding:5px}
+  .candidateMini {position:relative;width:76px;aspect-ratio:16/9;background:var(--selected);border-radius:6px}
+  .candidateMini span {position:absolute;opacity:.74;border-radius:2px}
+  .candidatePreview {position:absolute;inset:0;transform-origin:top left;pointer-events:none;z-index:22;overflow:hidden}
+  .candidatePreview .editOnly{display:none!important}
+  .layoutPin{position:absolute;z-index:4;bottom:3pt;right:3pt;border-radius:50%;background:var(--selected);color:var(--blue);padding:3pt;line-height:0}
+  .layoutPin svg{width:10pt;height:10pt}
+  #smartMenu {max-height:calc(100vh - 16px);overflow:auto}
+  .eqOptions{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+  .eqOptions label{display:flex;align-items:center;gap:4px}
+  .eqOptions input[type=text]{flex:1;width:100px}
+  .eqOptions button {color:var(--blue)}
+}

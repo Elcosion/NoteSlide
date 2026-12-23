@@ -105,3 +105,25 @@
  .clockPanel {font-size:20px;gap:8px}
 }
 @media print {#presentation,.outputMenu {display:none!important}}
+
+#presentation.idlePointer[data-tool=pointer] :is(#showCurrent,#showZoom),
+#presentation.idlePointer[data-tool=pointer] :is(#showCurrent,#showZoom) * {cursor:none!important}
+#presentation .stageLens {position:absolute;width:220px;height:220px;border-radius:50%;box-shadow:0 6px 24px #0004;
+  outline:2px solid #fffe;overflow:hidden;background:#18191a;z-index:20;pointer-events:none;isolation:isolate}
+#presentation .stageLens * {pointer-events:none!important}
+#presentation .showEnd {position:absolute;bottom:14%;left:50%;transform:translateX(-50%);border-radius:20px;
+  display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;background:#1c1d22f5;padding:12px 14px 12px 22px;box-shadow:0 6px 24px #0003;z-index:23}
+#presentation #showCapsule {left:50%;transform:translateX(-50%);overflow:auto;scrollbar-width:thin}
+#presentation .speakerBottom {overflow:auto;white-space:nowrap;scrollbar-width:thin}
+#presentation .speakerBottom>* {flex:none}
+#presentation .stageLens[hidden],#presentation .showEnd[hidden]{display:none}
+#presentation .qaPanel.qaOverview{width:min(1220px,95vw)}
+#presentation .qaOverview .qaResults {display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;max-height:70vh}
+#presentation .qaOverview .qaResults button {grid-template-columns:36px minmax(0,1fr);gap:8px;justify-items:stretch}
+#presentation .qaOverview .qaThumb {grid-column:1/-1;grid-row:1;margin:auto;width:208px;height:117px;border-radius:9px}
+#presentation .qaOverview .qaThumb>.sheet {transform:scale(.1625)!important}
+#presentation .qaOverview .qaResults button small {display:none}
+#images .actionsRow.cropActions {flex-wrap:wrap}
+#images .actionsRow.cropActions button {padding-inline:3px}
+#images #detailImage {background:var(--selected);color:var(--blue);font-weight:600}
+#images #detailImage:disabled {opacity:.55}

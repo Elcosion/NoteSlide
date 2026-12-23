@@ -1,0 +1,30 @@
+#imageQuality{font-size:12px;line-height:1.5;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:-2px 0 8px;color:var(--muted,inherit)}
+#imageQuality[data-low=true],#axisEditor .axisWarning{color:light-dark(#aa4f00,#ffb770)}
+#figureGroups,#axisEditor{max-height:94vh;overflow:auto;padding:24px}
+#figureGroups h2,#axisEditor h2{font-size:20px;margin:0}
+#figureGroups p,#axisEditor p{line-height:1.5;margin:8px 0 16px}
+.groupPlans{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#figureGroups .groupPlans button{display:flex;flex-direction:column;height:auto;padding:20px 8px 10px;position:relative;color:inherit;font-size:13px}
+.groupPlans small{position:absolute;right:8px;top:3px;color:var(--blue);font-size:10px}
+.groupIcon{width:82px;height:48px;margin:0 auto 8px;display:grid;gap:3px}
+.groupIcon i{background:#8e8e9333;border:1px solid #8e8e9366;border-radius:4px}
+.groupPlans [aria-pressed=true] .groupIcon i{background:#007aff20;border-color:var(--blue)}
+#figureGroups .groupPlans [aria-pressed=true],#axisEditor .axisInputs [aria-pressed=true]{outline:1.5px solid var(--blue);background:#007aff0b;color:var(--blue)}
+.groupPreview{margin:18px 0;max-height:34vh;overflow:auto;font-size:13px}
+.groupPreview>div{display:flex;gap:16px;padding:9px 0;border-top:1px solid #8883}
+.groupPreview strong{flex:none}
+.groupPreview span{overflow-wrap:anywhere}
+#figureGroups .dialogActions,#axisEditor .dialogActions{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+#axisEditor #confirmAxis,#figureGroups #groupConfirm{color:#fff;background:#006bd6}
+#axisEditor #confirmAxis:hover,#figureGroups #groupConfirm:hover{background:#005ab9}
+@media(max-width:580px){.groupPlans{grid-template-columns:1fr 1fr}.groupPreview{max-height:20vh}}
+#keepGrid,#resetAxis{margin-right:auto}
+#axisEditor .plotPreview{cursor:crosshair;touch-action:none}
+#axisEditor .plotPreview b{font:600 12px/19px system-ui;position:absolute;transform:translate(-50%,-50%);background:#0071e3e0;color:white;text-align:center;width:19px;border-radius:50%;box-shadow:0 0 0 2px white,0 1px 7px #0005;pointer-events:none}
+.axisInputs{display:grid;grid-template-columns:20% 1fr 1fr;gap:8px 12px;align-items:center;margin:16px 0;font-size:13px}
+.axisInputs label{display:flex;justify-content:flex-start;align-items:center;gap:6px}
+.axisInputs input[type=number]{width:100%;padding:7px;border:1px solid #8884;border-radius:8px;color:inherit;background:#8881}
+.axisInputs input[type=checkbox]{margin-left:10px;accent-color:var(--blue)}
+.axisReadout{position:absolute;top:18px;right:20px;z-index:30;pointer-events:none;font:500 15px/1.5 system-ui;font-variant-numeric:tabular-nums;border-radius:10px;background:#17181bde;color:#fff;box-shadow:0 1px 12px #0002;padding:6px 12px}
+#presentation:has(.qaBackdrop:not([hidden]),.stageLens:not([hidden]),#blankView:not([hidden])) .axisReadout{display:none}
+

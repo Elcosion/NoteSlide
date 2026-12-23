@@ -42,16 +42,82 @@ async function createRenderer(){
   return {win,wc,js,styled:false};
 }
 async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
-  const [mode,source,...args]=argv;
+  const {methods,requestLive}=require('./live-session');
+  let [mode,source,...args]=argv;
+  const normalized=mode?.replaceAll('-','_');
+  const query=methods.has(normalized)&&!['apply_operations','snapshot'].includes(normalized);
+  if(query)mode=normalized;
+  if(normalized==='apply_operations')mode='apply';
+  if(query&&(!source||source.startsWith('-')&&source!=='--help')){
+    if(source)args.unshift(source);source='@active';
+  }
   if(!mode||mode==='--help'||source==='--help')return {ok:true,usage:usage[mode]||usage};
   if(mode==='schema')return schema();
   if(!source||!Object.hasOwn(usage,mode))throw Error(usage[mode]||'可用命令 '+Object.keys(usage).join(', '));
   const opts=options(mode,args);
   opts.stdin=stdin;
+  if(mode==='audit-public'){
+    const packaged=fs.existsSync(path.join(root,'public-auditor.js'));
+    const {auditPublic}=require(packaged?'./public-auditor':'../src/core/public-auditor');
+    const zip=require(packaged?'./fflate':'../src/vendor/fflate');
+    return auditPublic(read(local(source),['.noteslide','.html']),zip.unzipSync);
+  }
+  const paramsFile=opts['--params']||opts['--ops'];
+  const payload=paramsFile?JSON.parse((paramsFile==='-'?stdin??fs.readFileSync(0):read(local(paramsFile),['.json'])).toString().replace(/^\uFEFF/,'')):{};
+  const params=Array.isArray(payload)?{operations:payload}:payload;
+  const finishQuery=result=>{
+    if(result.png&&opts['-o']){
+      const target=local(opts['-o']);
+      write(target,Buffer.from(result.png,'base64'),'.png');
+      delete result.png;result.outputs={png:target};
+    }
+    return result;
+  };
+  const file=source==='@active'?'':local(source);
+  if(query||mode==='apply'){
+    if(mode==='apply'){
+      if(!paramsFile)throw Error(usage.apply);
+      for(const [key,flag] of Object.entries({dryRun:'--dry-run',expectedRevision:'--expected-revision',sandbox:'--sandbox',allowDataChange:'--allow-data-change'})){
+        if(opts[flag])params[key]=opts[flag];else if(params[key])opts[flag]=params[key];
+      }
+    }else{
+      if(opts['--slide'])params.slide=+opts['--slide'];
+      if(opts['--scale'])params.scale=+opts['--scale'];
+      for(const [name,key] of [['--element-id','elementId'],['--slide-id','slideId'],['--since-revision','sinceRevision']])if(opts[name])params[key]=opts[name];
+    }
+    if(!query&&(opts['--sandbox']||opts['-o'])&&await requestLive('get_editor_state',{},file))
+      throw Error('LIVE_OUTPUT_UNSUPPORTED: 在线事务只生成审阅提案，另存副本请在编辑器中操作');
+    const live=await requestLive(query?mode:'apply_operations',params,file);
+    if(live)return finishQuery(live);
+    if(mode==='get_editor_state')return {ok:true,connected:false,mode:'offline'};
+    if(!file||['get_task','get_design_preferences'].includes(mode))throw Error('NO_ACTIVE_EDITOR: 请打开编辑器或指定工程文件');
+  }
+  let memory;
+  if(['inspect','render','check','export-md','sanitize'].includes(mode))memory=await requestLive('snapshot',{},file);
+  if(['edit','fix','patch','build','apply'].includes(mode)){
+    const destination=opts['-o']?local(opts['-o']):file;
+    for(const target of new Set([destination,...(['edit','fix','patch'].includes(mode)?[file]:[])])){
+      if(target&&await requestLive('get_editor_state',{},target))throw Error('USE_APPLY: 已打开的工程请用 apply 提交审阅');
+    }
+  }
   const extracting=mode==='extract-template';
   const copying=mode==='sanitize'||mode==='import-pptx';
-  const data=extracting||copying?read(local(source),[mode==='sanitize'?'.noteslide':'.pptx']).toString('base64'):loadData(mode,source,opts);
-  const output=['build','edit','patch','fix'].includes(mode)?local(opts['-o']||source):null;
+  const sandbox=!!opts['--sandbox'];
+  const original=sandbox?local(source):'';
+  if(sandbox&&(ext(original)!=='.noteslide'||opts['-o']&&local(opts['-o']).toLowerCase()!==original.toLowerCase()))
+    throw Error('--sandbox 需要 .noteslide 原稿，分支位置自动管理，请勿另指定 -o');
+  const {stamp}=require('./background');
+  const generation=sandbox?stamp(original):null;
+  const branch=sandbox?require('./watch-deck').branchFor(original,generation):'';
+  const resume=sandbox&&fs.existsSync(branch);
+  if(resume&&fs.lstatSync(branch).isSymbolicLink())throw Error('无效沙盒文件');
+  const data=memory?(copying?memory.encoded:{bytes:memory.encoded,inspectOnly:mode==='inspect'}):extracting||copying?read(local(source),[mode==='sanitize'?'.noteslide':'.pptx']).toString('base64'):loadData(mode,resume?branch:source,opts);
+  if(mode==='apply')data.edit={action:'operations',request:params};
+  if(mode==='build'&&!data.template&&!data.input.stylePreference){
+    const prefs=await requestLive('get_design_preferences');
+    if(prefs?.stylePreference)data.input.stylePreference=prefs.stylePreference;
+  }
+  const output=['build','edit','patch','fix','apply'].includes(mode)?branch||local(opts['-o']||source):null;
   if(output&&ext(output)!=='.noteslide')throw Error('请用 -o 指定 .noteslide 文件');
   if(!session.renderer||session.renderer.win.isDestroyed())session.renderer=await createRenderer();
   const {wc,js}=session.renderer;
@@ -78,11 +144,16 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
     write(file,Buffer.from(encoded,'base64'),'.nstpl');
     return {ok:true,summary,outputs:{template:file}};
   }
-  if(mode==='build'&&output&&fs.existsSync(output)&&!opts['--dry-run']){
+  if(mode==='build'&&output&&fs.existsSync(output)){
     // Rebuilding an existing deck must not sidestep its AI locks.
     data.overwrite=read(output,['.noteslide']).toString('base64');
   }
+  if(mode==='edit'&&data.edit?.action==='update_text'){
+    const op=data.edit;
+    data.edit={action:'operations',request:{operations:[op],allowDataChange:opts['--allow-data-change']===true}};
+  }
   const action=data.edit?.action;
+  if(sandbox&&['snapshot','diff'].includes(action))throw Error('该操作不支持沙盒写入');
   const snap=action==='snapshot',compare=action==='diff';
   let snapshot='';
   if(action==='restore'||snap){
@@ -93,9 +164,20 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   if(compare)data.other=read(local(data.edit.other),['.noteslide']).toString('base64');
   data.expected=opts['--expected-revision'];
   data.dryRun=!!opts['--dry-run'];
-  const result=await js('Headless.load(JSON.parse('+JSON.stringify(JSON.stringify(data))+'))');
+  data.allowDataChange=opts['--allow-data-change']===true;
+  data.variant=opts['--variant'];
+  data.renderMode=['render','check','export-md'].includes(mode);
+  const result=await js('Headless.load(JSON.parse('+JSON.stringify(JSON.stringify(data))+')).catch(e=>{return {operationError:{error:e.message,code:e.code,violations:e.violations,operationIndex:e.operationIndex}}})');
+  if(result.operationError)throw Object.assign(Error(result.operationError.error),{details:result.operationError});
+  if(memory)result.deckRevision=memory.deckRevision;
+  if(query){
+    if(mode.startsWith('render_'))await styles();
+    return finishQuery(await js('LiveEditor.query('+JSON.stringify(mode)+',JSON.parse('+JSON.stringify(JSON.stringify(params))+'),'+JSON.stringify(result.deckRevision)+')'));
+  }
+  if(result.violations)throw Object.assign(Error('DATA_INTEGRITY_VIOLATION: 科研数据变更未获授权，请核实每一项差异。'),{violations:result.violations});
   const out=Object.create(null);
   const {encoded,backups,...report}=result;
+  if(sandbox)report.sandbox=true;
   if(mode==='export-md'){
     const file=local(opts['-o']);
     if(ext(file)!=='.md')throw Error('请指定 .md 文件');
@@ -116,6 +198,7 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
     write(file,markdown,'.md');out.markdown=file;
     return {...report,outputs:out};
   }
+  if(action==='operations'&&(data.dryRun||!report.operations?.length&&(!opts['-o']||local(opts['-o']).toLowerCase()===file.toLowerCase())))return {...report,dryRun:data.dryRun,deckRevision:report.previousRevision,outputs:out};
   if(data.dryRun){
     const changes=report.changes||[];
     const pages=changes.some(c=>!c.slideIndex)?backups.map((_,i)=>i):[...new Set(changes.map(c=>Math.min(c.slideIndex,backups.length)-1).filter(i=>i>=0))];
@@ -138,23 +221,37 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
   }
   const indices=opts['--slides']?opts['--slides'].split(',').map(v=>Number(v)-1):backups.map((_,i)=>i).filter(i=>opts['--include-backup']||!backups[i]);
   if(indices.some(i=>!Number.isInteger(i)||i<0||i>=backups.length)||new Set(indices).size!==indices.length)throw Error('无效的页码范围');
-  if(mode==='render'&&!opts['--contact-sheet']&&!opts['--pptx']&&!opts['--pdf']&&!opts['--png-dir']&&!opts['--handout'])throw Error('请指定 --contact-sheet、--pptx、--pdf、--handout 或 --png-dir');
+  if(mode==='render'&&!opts['--html-player']&&!opts['--contact-sheet']&&!opts['--pptx']&&!opts['--pdf']&&!opts['--png-dir']&&!opts['--handout'])throw Error('请指定 --html-player、--contact-sheet、--pptx、--pdf、--handout 或 --png-dir');
   if(!indices.length&&(opts['--pptx']||opts['--pdf']||opts['--png-dir']||opts['--handout']))throw Error('没有正文页，请使用 --include-backup');
   if(opts['--pdf']&&opts['--handout']&&local(opts['--pdf']).toLowerCase()===local(opts['--handout']).toLowerCase())throw Error('PDF 输出路径重复');
   for(const flag of ['--pdf','--handout'])if(opts[flag]&&ext(local(opts[flag]))!=='.pdf')throw Error('请指定 .pdf 文件');
   if(opts['--png-dir']&&opts['--contact-sheet']&&indices.some(i=>path.join(local(opts['--png-dir']),String(i+1).padStart(2,'0')+'.png').toLowerCase()===local(opts['--contact-sheet']).toLowerCase()))throw Error('拼图路径与单页 PNG 重复，请改用 overview.png');
   if(output){
-    const prior=data.overwrite?Buffer.from(data.overwrite,'base64'):data.bytes&&output.toLowerCase()===local(source).toLowerCase()?Buffer.from(data.bytes,'base64'):undefined;
+    if(sandbox&&generation!==stamp(original))throw Error('CONFLICT_REVISION: 沙盒原稿已更新');
+    const prior=resume?Buffer.from(data.bytes,'base64'):data.overwrite?Buffer.from(data.overwrite,'base64'):data.bytes&&output.toLowerCase()===local(source).toLowerCase()?Buffer.from(data.bytes,'base64'):undefined;
     const next=Buffer.from(encoded,'base64');
     if(mode==='fix'&&prior&&!prior.equals(next)){
       out.undo=output.slice(0,-10)+'-before-fix-'+randomUUID()+'.noteslide';
       write(out.undo,prior,'.noteslide');
     }
-    write(output,next,'.noteslide',prior);out.noteslide=output;
+    if(sandbox&&!resume){
+      fs.mkdirSync(path.dirname(branch),{recursive:true});
+      try{fs.writeFileSync(branch,next,{flag:'wx',flush:true})}
+      catch(e){if(e.code==='EEXIST')throw Error('CONFLICT_REVISION: 沙盒已有更新');throw e}
+    }else{
+      if(!sandbox&&mode!=='build'&&!prior&&fs.existsSync(output))throw Error('请使用新的输出路径，以免覆盖其他工程。');
+      write(output,next,'.noteslide',prior);
+    }
+    out.noteslide=output;
   }
   if(mode==='build'||mode==='render'){
     const blocked=report.diagnostics.some(d=>d.code.endsWith('OVERFLOW')&&indices.includes(d.slideIndex-1));
-    if(opts['--contact-sheet']||opts['--png-dir']||opts['--pptx'])await styles();
+    if(opts['--html-player']||opts['--contact-sheet']||opts['--png-dir']||opts['--pptx'])await styles();
+    if(!blocked&&opts['--html-player']){
+      const file=local(opts['--html-player']);
+      const player=await js('PlayerExport.html('+JSON.stringify(indices)+')');
+      write(file,Buffer.from(player),'.html');out.htmlPlayer=file;
+    }
     if(opts['--contact-sheet']){
       const file=local(opts['--contact-sheet']);
       const selection=opts['--slides']?indices:backups.map((_,i)=>i);
@@ -184,18 +281,19 @@ async function execute(argv,stdin=undefined,session=/** @type {any} */({})){
       const pdf=await wc.printToPDF({printBackground:true,preferCSSPageSize:true,margins:{top:0,right:0,bottom:0,left:0},
         ...(notes?{}:{pageRanges:indices.map(i=>i+1).sort((a,b)=>a-b).join(',')})});
       await js('Headless.reset()');
-      write(file,pdf,'.pdf');out[kind]=file;
+      const labels=notes?[]:await js('outlineLabels('+JSON.stringify([...indices].sort((a,b)=>a-b))+')');
+      write(file,require('./bookmarks').withOutline(pdf,labels),'.pdf');out[kind]=file;
     }
   }
   if(opts['--open']){
-    const target=output||local(source);
+    const target=original||output||local(source);
     spawn(process.execPath,[target],{detached:true,stdio:'ignore'}).unref();
   }
   return {...report,outputs:out};
 }
 function failure(e){
   const error=String(e.message||e);
-  return {ok:false,code:error.match(/\b(CONFLICT_REVISION|AI_LOCKED|INVALID_EDIT)\b/)?.[0]||'COMMAND_FAILED',error};
+  return {ok:false,...e.details,code:e.details?.code||error.match(/\b(CONFLICT_REVISION|AI_LOCKED|INVALID_EDIT|DATA_INTEGRITY_VIOLATION)\b/)?.[0]||'COMMAND_FAILED',error,...(e.violations?{violations:e.violations}:{})};
 }
 function run(worker=false){
   const argv=process.argv.slice(process.argv.indexOf('--cli')+1);
@@ -214,6 +312,6 @@ function run(worker=false){
   }
   const fail=e=>finish(failure(e),1);
   setTimeout(()=>fail(Error('渲染超时')),180000).unref();
-  app.whenReady().then(()=>execute(argv)).then(x=>finish(x,0),fail);
+  app.whenReady().then(()=>execute(argv)).then(x=>finish(x,argv[0]==='audit-public'&&!x.ok?1:0),fail);
 }
 module.exports={run,execute,failure};

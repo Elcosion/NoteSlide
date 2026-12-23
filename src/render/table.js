@@ -11,14 +11,22 @@ function validTable(n,validText){
   if(!n.colWeights.every(w=>Number.isFinite(w)&&w>0)||!Number.isFinite(n.colWeights.reduce((a,b)=>a+b))||
     !n.colAligns.every(a=>['left','center','right','decimal'].includes(a))||
     (n.fontSizePt!=null&&(!Number.isFinite(n.fontSizePt)||n.fontSizePt<=0||n.fontSizePt>1000)))return false;
+  if(n.tableStyle!=null&&!Object.hasOwn(TableStyle.presets,n.tableStyle))return false;
+  if(n.highlightCols!=null&&(!Array.isArray(n.highlightCols)||!n.highlightCols.every(i=>Number.isInteger(i)&&i>=0&&i<cols)))return false;
   if(n.striped!=null&&typeof n.striped!=='boolean'||n.compact!=null&&typeof n.compact!=='boolean')return false;
+  if(n.rowHeightsPt!=null&&(typeof n.rowHeightsPt!=='object'||Array.isArray(n.rowHeightsPt)||
+    Object.entries(n.rowHeightsPt).some(([k,v])=>!/^(0|[1-9]\d*)$/.test(k)||+k>=n.rows.length||
+      typeof v!=='number'||!Number.isFinite(v)||v<18||v>540)))return false;
   if(n.highlightRows!=null&&(!Array.isArray(n.highlightRows)||
     !n.highlightRows.every(i=>Number.isInteger(i)&&i>=0&&i<n.rows.length)))return false;
   if(n.merges!=null&&!TableMerge.valid(n.merges,n.rows.length,cols))return false;
   if(n.verticalAlign!=null&&!['auto','top','middle','bottom'].includes(n.verticalAlign))return false;
   for(const row of n.rows){
     if(!Array.isArray(row)||row.length!==cols)return false;
-    row.forEach(validText);
+    for(const cell of row){
+      validText(cell);
+      if([cell.cellFill,cell.cellInk].some(c=>c!=null&&!/^#[0-9a-f]{6}$/i.test(c)))return false;
+    }
   }
   return true;
 }
@@ -28,13 +36,28 @@ function tableWidths(grid,weights){
   let sum=0;
   grid.querySelectorAll('.columnTrack').forEach((g,j)=>g.style.left=100*(sum+=weights[j])/total+'%');
 }
+function projectRows(grid,n){
+  const m=TableLayout.metrics(n);
+  grid.style.height=m.total+'pt';
+  grid.style.gridTemplateRows=m.heights.map(h=>h+'pt').join(' ');
+  grid.dataset.heights=m.heights.join(',');
+  let y=0;
+  grid.querySelectorAll('.rowTrack').forEach((el,i)=>el.style.top=(y+=m.heights[i])+'pt');
+  for(const cell of grid.querySelectorAll('.cell')){
+    if(cell.binding.size===m.size)continue;
+    cell.binding.size=m.size;
+    if(!docOf(cell).fontSizePt)cell.style.fontSize=m.size+'pt';
+  }
+  return m;
+}
 function drawTable(parent,n,r,field,attach){
   const root=box(parent,'dataTable',r);
   const grid=element(root,'div','tableGrid');
+  grid.dataset.skin=n.tableStyle||'apple-clean';
+  grid.dataset.stripe=String(TableStyle.stripes(n));
   grid.classList.toggle('compact',!!n.compact);
   grid.style.setProperty('--table-rows',String(n.rows.length));
-  grid.style.height='min(100%, '+(n.compact?27:36)*n.rows.length+'pt)';
-  grid.style.gridTemplateRows='repeat('+n.rows.length+',minmax(0,1fr))';
+  const metrics=projectRows(grid,n);
   const count=n.colWeights.length,highlighted=new Set(n.highlightRows);
   n.rows.forEach((row,i)=>row.forEach((_doc,j)=>{
     const span=TableMerge.at(n,i,j);
@@ -42,15 +65,17 @@ function drawTable(parent,n,r,field,attach){
     const rowSpan=span?.rowSpan||1,colSpan=span?.colSpan||1;
     const head=!i&&n.hasHeaderRow;
     const decimal=n.colAligns[j]==='decimal';
-    const el=field(grid,row,j,'第 '+(i+1)+' 行第 '+(j+1)+' 列',[0,0,0,0],n.fontSizePt||12.5,
+    const el=field(grid,row,j,'第 '+(i+1)+' 行第 '+(j+1)+' 列',[0,0,0,0],metrics.size,
       head?ink:bodyInk,head,decimal?'center':n.colAligns[j],head?'cell tableHead':'cell');
     el.dataset.row=i;el.dataset.col=j;
     el.style.gridRow=(i+1)+' / span '+rowSpan;
     el.style.gridColumn=(j+1)+' / span '+colSpan;
     if(!head&&decimal&&colSpan===1)el.classList.add('decimalCell');
-    if(!head&&n.striped&&i%2===(n.hasHeaderRow?0:1))el.classList.add('stripedCell');
+    if(!head&&i%2===(n.hasHeaderRow?0:1))el.classList.add('stripedCell');
     if(colSpan>1)el.classList.add('tableSpanned');
-    if(highlighted.has(i))el.classList.add('rowEmphasis');
+    if(_doc.cellFill)el.style.backgroundColor=_doc.cellFill;
+    if(_doc.cellInk){el.classList.add('cellCustomInk');el.style.setProperty('--custom-ink',_doc.cellInk)}
+    if(highlighted.has(i)||n.highlightCols?.includes(j))el.classList.add('rowEmphasis');
     if(j+colSpan===count)el.classList.add('endCell');
     if(i+rowSpan===n.rows.length)el.classList.add('tableLast');
     el.dataset.placeholder=head?'列 '+(j+1):'';

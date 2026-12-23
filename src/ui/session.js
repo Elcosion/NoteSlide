@@ -25,6 +25,7 @@ const host=(()=>{
       history:{past:[...past],future:[...future]}});
   }
   function mount(t){
+    LiveEditor.dismiss();
     if(canvasView.zoom!==1)canvasView.reset();
     active=t;
     project=t.project;
@@ -71,6 +72,7 @@ const host=(()=>{
   }
   function cropPending(value){if(active&&!active.dirty)api?.dirty(active.tabId,value)}
   function edited(){
+    LiveEditor.dismiss();
     active.rev++;
     if(!active.dirty)mark(true);
     status('编辑中');
@@ -98,7 +100,7 @@ const host=(()=>{
       else active=null;
       throw e;
     }
-    if(t.project.logo?.assetId&&!t.project.assets[t.project.logo.assetId])
+    if([t.project.logo?.assetId,t.project.identity?.secondaryAssetId].some(id=>id&&!t.project.assets[id]))
       message('Logo 文件缺失或无法解码，请重新上传。');
     else if(t.project.slides.flatMap(allCards).some(c=>c.imageAssetId&&!t.project.assets[c.imageAssetId]))
       message('部分原图缺失，已保留图片槽，请重新置入。');
@@ -110,6 +112,10 @@ const host=(()=>{
   }
   async function load(result){
     if(!result?.bytes)return;
+    if(/\.pptx?$/i.test(result.name))return openPowerPoint(result.name,result.bytes,async doc=>{
+      await add(session(doc,doc.meta.title+' · 导入演示',true));
+      mark(true);
+    });
     const {doc,kind}=await archive.open(new Uint8Array(result.bytes));
     if(kind==='template'||/\.nstpl$/i.test(result.name)){
       const t=session(doc,'未命名 - 来自 '+(result.name||doc.meta.title).replace(/\.(nstpl|noteslide)$/i,''));
@@ -163,7 +169,11 @@ const host=(()=>{
   }
   /** @param {string|number} [index] @param {File} [file] */
   async function open(index=-1,file){
-    if(!api&&!file){$('importFile').accept=index==='template'?'.nstpl':'.noteslide,.nstpl,.json';$('importFile').click();return}
+    if(!api&&!file){$('importFile').accept=index==='template'?'.nstpl':'.noteslide,.nstpl,.json,.pptx,.ppt';$('importFile').click();return}
+    if(file&&/\.pptx?$/i.test(file.name)){
+      const notice=PptxSession.warning(file.name,file.size);
+      if(notice)return message(notice);
+    }
     return run(async()=>load(api?await api.open(index):{name:requireValue(file).name,bytes:new Uint8Array(await requireValue(file).arrayBuffer())}));
   }
   function drop(file){
@@ -176,23 +186,29 @@ const host=(()=>{
       if(reset)await styleStore(null);
       else{
         await hydrate();
-        const {theme,typography,logo,footer,progressBar}=project;
+        const {theme,typography,logo,footer,progressBar,identity}=project;
+        const second=project.assets[identity?.secondaryAssetId];
+        if(identity?.secondaryAssetId&&!second)throw Error('请先重新上传副 Logo。');
         const asset=project.assets[logo?.assetId];
         if(logo?.assetId&&!asset)throw Error('请先重新上传缺失的 Logo。');
-        await styleStore({theme,typography,logo,footer,progressBar,asset:asset&&{...asset,src:source(asset)}});
+        await styleStore({theme,typography,logo,footer,progressBar,identity,secondary:second&&{...second,src:source(second)},asset:asset&&{...asset,src:source(asset)}});
       }
       message(reset?'已恢复出厂默认外观':'新建文稿将沿用当前外观');
     });
   }
   async function blank(){
     const doc={schemaVersion:4,meta:{title:'无标题演示',meetingAndDate:'',updatedAt:new Date().toISOString()},
-      theme:{hideAllAccents:true,surface:surfacePreset(),presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
+      theme:{hideAllAccents:true,surface:surfacePreset('apple-light'),presetId:'bright',palette:['#007AFF','#00B785','#FF8A00','#9252F5','#FF375F','#009FCB']},
       footer:{text:'',showFooterText:true,showPageNumber:true,pageNumberFormat:'number',hideOnCover:true},assets:{},slides:[createSlide('blank')]};
     try{
       const defaults=await styleStore();
       if(defaults){
-        const {theme,typography,footer,logo,progressBar,asset}=defaults;
-        const styled={...doc,theme,typography,footer,logo,progressBar,assets:{}};
+        const {theme,typography,footer,logo,progressBar,identity,asset,secondary}=defaults;
+        const styled={...doc,theme,typography,footer,logo,progressBar,identity,assets:{}};
+        if(secondary){
+          if(!/^data:image\/(?:png|webp|svg\+xml);base64,/.test(secondary.src)||secondary.id!==identity?.secondaryAssetId)throw Error();
+          styled.assets[secondary.id]=secondary;
+        }
         if(asset){
           if(!/^data:image\/(?:png|webp|svg\+xml);base64,/.test(asset.src)||asset.id!==logo?.assetId)throw Error();
           styled.assets[asset.id]=asset;
@@ -280,6 +296,8 @@ const host=(()=>{
   }
   async function event(type,data){
     if(!api)return;
+    if(type==='liveChanged')return LiveEditor.status(data);
+    if(type==='exported')return ExportBar.toast(data);
     if(type==='input'||type==='projectorClosed')return Present.remote(type,data);
     if(type==='close'&&isPresenting()){
       await Present.stop();
@@ -301,18 +319,37 @@ const host=(()=>{
     }
     if(!idle())return setTimeout(()=>event(type,data),90);
     if(type==='outside')return review.onDisk(data);
-    if(type==='open')return open('cli');
+    if(type==='open')return drainOpens();
     if(type==='focus')return act('activate',tabs.find(t=>t.tabId===data));
     if(type==='join')return run(async()=>{
       for(const t of [...tabs])await move(t,{windowId:data});
     });
   }
+  // The main process owns the queue. Wake-ups contain no document bytes.
+  // Pull serially so a second arrival cannot replace the current candidate.
+  let draining=false,again=false;
+  async function drainOpens(){
+    if(!api)return;
+    if(draining){again=true;return}
+    draining=true;
+    try{
+      do{
+        again=false;
+        while((await api.getPendingOpenFiles()).length){
+          if(!idle()){
+            if(!active){await new Promise(resolve=>setTimeout(resolve,80));continue}
+            setTimeout(drainOpens,120);return;
+          }
+          await open('cli');
+        }
+      }while(again);
+    }catch(e){message('无法接收待打开文稿。'+e.message)}
+    finally{draining=false}
+  }
   async function start(){
     if(api?.audience)return Present.audience(api);
     bar=TabStore.build(act,api);
-    bindFileTools(api,()=>api?.versions(active.tabId),async key=>{
-      const bytes=await api?.versions(active.tabId,key);
-      const {doc}=await archive.open(new Uint8Array(bytes));
+    bindFileTools(api,(...args)=>api?.versions(active.tabId,...args),async doc=>{
       await add(session(doc,name(active).replace(/\.noteslide$/i,'')+' · 恢复版.noteslide',true));
       mark(true);
     });
@@ -320,16 +357,18 @@ const host=(()=>{
       hide();
       run(()=>add(session(officialProject(id))));
     });
-    $('bodyPDF').onclick=()=>{hide();printSlides(false)};
+    $('bodyPDF').onclick=e=>{hide();printSlides(false,false,e.shiftKey)};
     $('menuSave').onclick=()=>{hide();save()};
     $('styleSave').onclick=()=>setDefault(false);
     $('styleReset').onclick=()=>setDefault(true);
     bindMarkdown(api,hide);
+    PlayerExport.bind(api,hide);
     PublicCopy.bind(api,hide);
     MaterialLibrary.bind(api);
-    bindPptxImport(hide,doc=>add(session(doc,'未命名 - 导入演示',true)));
+    bindPptxImport(hide,doc=>add(session(doc,'未命名 - 导入演示',true)),()=>active);
     bindPowerPoint(api,hide,doc=>add(session(doc,'未命名 - 提取的模板')));
-    $('handout').onclick=()=>{hide();printSlides(true,true)};
+    $('handout').onclick=e=>{hide();printSlides(true,true,e.shiftKey)};
+    ExportBar.bind(api);
     await saver.setup();
     $('save').onclick=()=>save();
     for(const [id,fn] of Object.entries({blank:()=>run(async()=>add(await blank())),tutorial:()=>run(()=>add(session(tutorialProject()))),
@@ -355,7 +394,6 @@ const host=(()=>{
     const original=session(project,'',false,current);
     if(api){
       $('pasteImage').hidden=false;
-      $('export').title='选择位置并直接保存矢量 PDF';
       // An all-windows merge may arrive concurrently from several renderers.
       // Serialize the receive side, keeping independent IPC replies responsive.
       let arrivals=Promise.resolve();
@@ -370,8 +408,10 @@ const host=(()=>{
         if(result.incoming)await receive(result.incoming);
         else await load(result);
       });
+      await drainOpens();
       if(!active)await add(original);
       await api.window('ready');
+      await drainOpens();
     }else{
       document.addEventListener('visibilitychange',()=>{if(document.hidden&&firstEdit)backup()});
       window.addEventListener('pagehide',()=>{if(firstEdit)backup()});
@@ -419,9 +459,9 @@ const host=(()=>{
     const {files,text,html}=await requireValue(api).clipboard();
     return {files:files.map(f=>new File([f.data],f.name,{type:f.type})),text,html};
   }
-  function print(range,handout=false){
+  function print(range,handout=false,ask=false,labels=[]){
     if(!api) return window.print();
-    return run(async()=>{message(await api.print(active.tabId,range,handout)?'PDF 已保存。':'已取消 PDF 导出。')});
+    return run(async()=>{message(await api.print(active.tabId,range,handout,ask,labels)?'PDF 已保存。':'已取消 PDF 导出。')});
   }
   async function importPages(file){
     hide();
@@ -449,6 +489,7 @@ const host=(()=>{
       await mergeSlides(await archive.open(raw),[0],true);
     }).finally(focusPage);
   }
-  return {desktop:!!api,drop,copyCard:(...args)=>requireValue(api).copyCard(...args),saveImage:(...args)=>requireValue(api).saveImage(...args),idle,screen:(...params)=>api?.screen(...params),sheetCSS:()=>api?.sheetCSS(),
+  return {sessionInfo:()=>({documentName:active?name(active):'未命名演示',filePath:active?.filePath||'',tabId:active?.tabId||'local',dirty:!!active?.dirty,revision:active?.rev||0}),
+    opened:()=>tabs.map(t=>t.filePath).filter(Boolean),sourcePath:()=>active?.filePath,exportOptions:(ask=false)=>({id:active.tabId,ask}),desktop:!!api,drop,copyCard:(...args)=>requireValue(api).copyCard(...args),saveImage:(...args)=>requireValue(api).saveImage(...args),idle,screen:(...params)=>api?.screen(...params),sheetCSS:()=>api?.sheetCSS(),
     batch:(...params)=>requireValue(api).batch(...params),savePNG:(...params)=>requireValue(api).png(...params),navigated,cropPending,hydrate,source,importPages,copyPage,pastePage,run,start,edited,title,clipboard,readClipboard,print};
 })();

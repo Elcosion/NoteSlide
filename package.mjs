@@ -5,7 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const {unzipSync}=createRequire(import.meta.url)('./src/vendor/fflate.js');
-const dest='release/NoteSlide-win32-x64-4.0.0/';
+const dest='release/NoteSlide-win32-x64-5.0.0/';
 const app=dest+'resources/app/';
 const raw=fs.readFileSync('resources/runtime/electron.zip');
 const sha='995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3';
@@ -24,6 +24,7 @@ for(const name of fs.readdirSync('electron').filter(name=>/\.m?js$/.test(name)||
 desktop(app);
 fs.mkdirSync(dest+'bin',{recursive:true});
 fs.copyFileSync('bin/noteslide.cmd',dest+'bin/noteslide.cmd');
+fs.copyFileSync('src/core/public-auditor.js',app+'public-auditor.js');
 fs.copyFileSync('src/core/md-deck-parser.js',app+'md-deck-parser.js');
 fs.copyFileSync('ai/mcp/server.mjs',app+'server.mjs');
 fs.copyFileSync('ai/skill/SKILL.md',app+'SKILL.md');

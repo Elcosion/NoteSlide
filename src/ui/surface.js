@@ -33,7 +33,7 @@ function setTint(on,cards=cardTargets()){
   if(!cards.length)return;
   if(project.theme.surface?.presetId==='pure-white')return message('Pure White 母版不显示便签底色。');
   record('','微底色强调');
-  for(const card of cards)card.tinted=on;
+  for(const card of cards){HumanEdits.mark(card,'style');card.tinted=on}
   repaintColors(false);syncTint();
 }
 function syncSurfaces(){

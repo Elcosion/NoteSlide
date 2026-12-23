@@ -1,11 +1,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-function bindMarkdown({handle,destination,atomic}){
-  handle('markdown',async({win},{markdown,assets})=>{
+function bindMarkdown({handle,output}){
+  handle('markdown',async(client,{markdown,assets},options)=>{
     if(typeof markdown!=='string'||!Array.isArray(assets)||assets.length>4094)throw Error('Markdown 数据无效');
-    const file=await destination(win,'md','导出为 Markdown','演示文稿.md');
-    if(!file)return false;
-    const dir=path.join(path.dirname(file),'assets');
+    return output.save(client,options,'md','导出为 Markdown','',root=>markdownFiles(root,markdown,assets));
+  });
+}
+function markdownFiles(root,markdown,assets){
+    const dir=path.join(root,'assets');
     if(assets.length){
       fs.mkdirSync(dir,{recursive:true});
       if(fs.lstatSync(dir).isSymbolicLink())throw Error('请选择不含 assets 快捷链接的目录');
@@ -19,11 +21,13 @@ function bindMarkdown({handle,destination,atomic}){
       catch(e){
         if(e.code!=='EEXIST')throw e;
         const stat=fs.lstatSync(target);
-        if(!stat.isFile()||stat.size!==data.length||!data.equals(fs.readFileSync(target)))throw Error('存在同名但内容不同的图片，请换一个空目录。');
+        if(!stat.isFile()||stat.size!==data.length||!data.equals(fs.readFileSync(target))){
+          const next='figure-'+require('node:crypto').randomUUID()+path.extname(name);
+          fs.writeFileSync(path.join(dir,next),data,{flag:'wx'});
+          markdown=markdown.replaceAll('](assets/'+name+')','](assets/'+next+')');
+        }
       }
     }
-    atomic(file,markdown);
-    return true;
-  });
+    return markdown;
 }
 module.exports={bindMarkdown};

@@ -31,6 +31,7 @@ function bindDrawers(){
     }
     function check(){
       clearTimeout(timer);
+      if(pane.querySelector('#aiWorkspace:not([hidden])'))return;
       if(!overCanvas||pressed||dragging||dragPage!=null)return;
       if(pane.matches(':hover')||pane.contains(document.activeElement)&&
         activeElement().matches('input:not([type=checkbox]),select,textarea,[contenteditable]'))return;

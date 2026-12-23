@@ -21,6 +21,9 @@ function slot(el,card,rect){
     if(card.annotations?.length||card.magnifiers?.length)projectAnnotations(area,card);
     positionImage(area,card);
     const bar=element(area,'div','photoBar editOnly');
+    // The contextual toolbar already exposes these actions. Do not let a
+    // wrapping duplicate toolbar intercept center drags on small figures.
+    if(rect[2]<320||rect[3]<160)bar.classList.add('compactFigure');
     element(bar,'span','',asset.width+' × '+asset.height);
     /** @type {Array<[string,string,()=>void]>} */
     const actions=[
@@ -39,19 +42,11 @@ function slot(el,card,rect){
     if(!asset&&selected===card)chooseFile(card);
   };
   area.onpointerdown=e=>{
-    if(e.button!==0||e.ctrlKey||e.metaKey||preview||cropping||annotating||isLocked(card)||
-       eventElement(e).closest('.photoBar,.addCaption')||!area.classList.contains('enlarged'))return;
-    $('stage').focus({preventScroll:true});
-    select(card);
-    const t=card.imageTransform,{w,h}=card.rect,ox=t.offsetX,oy=t.offsetY;
-    const max=(t.zoom-1)*50;
-    gesture(e,(dx,dy)=>{
-      t.offsetX=clamp(ox+100*dx/w,-max,max);
-      t.offsetY=clamp(oy+100*dy/h,-max,max);
-      positionImage(area,card);
-    });
-    // Keep clicks on the slot for double-click cropping. Drag events still
-    // bubble to the deck's shared gesture handlers.
+    if(e.button!==0||preview||cropping||annotating||isLocked(card)||!asset||
+       eventElement(e).closest('.photoBar,.addCaption,.compareGrip'))return;
+    if((e.ctrlKey||e.metaKey)&&Free.node(card))return;
+    $('stage').focus({preventScroll:true});clearEditing();select(card);
+    Free.drag(e,card,'move');
     area.setPointerCapture(e.pointerId);
   };
   return area;
@@ -63,16 +58,16 @@ function chooseFile(c){
 function clearImage(c){
   if(isLocked(c)||!c?.imageAssetId) return;
   pending.delete(c);
-  mutate(()=>{delete c.annotations;delete c.magnifiers;delete c.imageSource;delete c.plotBox;delete c.imageAssetId;delete c.imageCrop;delete c.imageTransform;return c.id},'清空图片');
+  mutate(()=>{delete c.axisCalibration;delete c.annotations;delete c.magnifiers;delete c.imageSource;delete c.plotBox;delete c.imageAssetId;delete c.compareAssetId;delete c.compareSplit;delete c.imageCrop;delete c.imageTransform;return c.id},'清空图片');
 }
 function setZoom(card,amount,key=''){
   if(isLocked(card)||!card?.imageAssetId) return;
-  const zoom=clamp(Math.round(amount*100)/100,card.plotBox ? .05 : .7,1.6);
+  const zoom=clamp(Math.round(amount*100)/100,FigureSuite.minZoom(card),1.6);
   if(zoom===(card.imageTransform?.zoom??1)&&!(zoom===1&&(card.imageTransform?.offsetX||card.imageTransform?.offsetY)))return;
   record(key,'缩放实验图');
   const t=card.imageTransform||original(), max=Math.max(0,(zoom-1)*50);
   card.imageTransform={zoom,offsetX:clamp(t.offsetX,-max,max),offsetY:clamp(t.offsetY,-max,max)};
-  positionImage(nodeEl(card),card);
+  FigureSuite.zoom(card,true);
   syncMedia();
   changed(pages[current]);
 }
@@ -81,16 +76,20 @@ function syncMedia(){
   $('images').hidden=!['image','free-image'].includes(card?.type)||isLocked(card);
   if($('images').hidden) return;
   FigureLinks.sync(card);
+  FigureSuite.sync(card);
   const asset=project.assets[card.imageAssetId];
+  $('detailImage').toggleAttribute('disabled',!asset);
   $('annotate').disabled=$('startCrop').disabled=$('autoTrim').disabled=!asset;
   $('resetCrop').hidden=!asset||!Object.values(card.imageCrop||{}).some(Boolean);
   $('ratio').textContent=asset?asset.width+' × '+asset.height:'空图槽';
   $('ratio').title=asset?.filename||'';
+  FigureTools.info(card,asset);
   const zoom=card.imageTransform?.zoom||1;
-  $('zoom').min=card.plotBox?'5':'70';
+  $('zoom').min=String(FigureSuite.minZoom(card)*100);
   $('plotEdit').toggleAttribute('disabled',!asset);
   $('zoom').value=String(Math.round(zoom*100));
   $('percent').textContent=$('zoom').value+'%';
+  $('percent').setAttribute('aria-disabled',String(!asset));
   $('zoom').disabled=$('resetZoom').disabled=$('clear').disabled=!asset;
 }
 async function replaceImage(card,file,source='已替换图片'){
@@ -133,6 +132,7 @@ async function replaceImage(card,file,source='已替换图片'){
   }
 }
 function bindMedia(){
+  FigureSuite.bind();
   PlotTools.bind();
   FigureLinks.bind();
   $('replace').onclick=()=>chooseFile(selected);
@@ -141,26 +141,7 @@ function bindMedia(){
   $('zoom').oninput=e=>setZoom(selected,Number(eventInput(e).value)/100,'zoom-'+selected.id);
   $('zoom').onchange=()=>{group=''};
   $('resetZoom').onclick=$('zoom').ondblclick=()=>setZoom(selected,1);
-  document.addEventListener('dragover',e=>{
-    e.preventDefault();
-    if(!preview && dragPage==null) eventElement(e).closest('#deck .slot')?.classList.add('drag');
-  });
-  document.addEventListener('dragleave',e=>eventElement(e).closest('.slot')?.classList.remove('drag'));
-  document.addEventListener('drop',e=>{
-    e.preventDefault();
-    const area=eventElement(e).closest('#deck .slot');
-    if(preview)return;
-    if(!area){
-      const target=eventElement(e).closest('#deck .card');
-      if(target){select(byCard(target));replaceImage(null,e.dataTransfer?.files[0])}
-      else if(e.dataTransfer?.files[0]&&/\.pdf$/i.test(e.dataTransfer.files[0].name))void dropFigure(e.dataTransfer.files[0],current+1);
-      return;
-    }
-    area.classList.remove('drag');
-    if(isLocked(byCard(area)))return;
-    select(byCard(area));
-    replaceImage(selected,e.dataTransfer?.files[0]);
-  });
+  Insert43.bindDrops();
   $('pasteImage').onclick=()=>host.clipboard(selected);
   bindSmartPaste();
 }

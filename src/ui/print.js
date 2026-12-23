@@ -1,5 +1,5 @@
 'use strict';
-function prepareHandout(undo){return buildHandout(undo,project,cleanSheet)}
+function prepareHandout(undo){const order=VariantOrder.indices(project);return buildHandout(undo,VariantOrder.projectDeck(project),i=>cleanSheet(order[i]))}
 function textFits(scope=pages) {
   completeDeck();
   AutoFit.flush();
@@ -35,7 +35,8 @@ function togglePreview() {
 }
 
 let printing=false;
-async function printSlides(includeBackup=false,handout=false) {
+/** @param {number[]=} selection */
+async function printSlides(includeBackup=false,handout=false,ask=false,selection=undefined) {
   if(printing || isPresenting()) return;
   closeEfficiency();
   endAnnotations();
@@ -45,7 +46,7 @@ async function printSlides(includeBackup=false,handout=false) {
   clearEditing();
   if (pending.size) return message('图片正在解码，请稍后导出。');
   completeDeck();
-  const scope=pages.filter((_,i)=>includeBackup||!project.slides[i].isBackup);
+  const scope=VariantOrder.indices(project).filter(i=>selection?selection.includes(i):includeBackup||!project.slides[i].isBackup).map(i=>pages[i]);
   if(!scope.length)return message('当前工程仅有备用页，请选择导出全部 PDF。');
   if(project.logo?.enabled&&!project.assets[project.logo.assetId]) return message('全稿 Logo 原图缺失，请重新上传或移除。');
   message('正在准备 PDF…');
@@ -54,20 +55,22 @@ async function printSlides(includeBackup=false,handout=false) {
   document.body.inert=true;
   try {
     await document.fonts.ready;
-    const jobs=scope.flatMap(page=>Array.from(page.querySelectorAll('.picture img,.pageLogo img'),img=>prepareImage(img,undo,project,byCard)));
-    if((await Promise.allSettled(jobs)).some(j=>j.status==='rejected')) throw Error('decode');
     if(!textFits(scope)) return;
-    // Keep physical page offsets identical in both desktop exports. On the web
-    // the print dialog cannot accept a page range, so use print CSS instead.
-    const selected=new Set(scope),range=[];
-    if(scope.length!==pages.length)pages.forEach((page,i)=>{
-      if(selected.has(page))range.push(i+1);
-      else if(!host.desktop)page.classList.add('omitFromPrint');
-    });
+    // Bound peak memory when several linked PDF figures need high-DPI decoding.
+    for(const page of scope)for(const img of page.querySelectorAll('.picture img,.pageLogo img'))
+      await prepareImage(img,undo,project,byCard);
+    await document.fonts.ready;
+    // Print order follows the talk. Restore canonical DOM order even on cancellation.
+    const selected=new Set(scope);
+    if(project.activeVariantId){
+      for(const p of scope)$('deck').append(p);
+      undo.push(()=>{for(const p of pages)$('deck').append(p)});
+    }
+    for(const p of pages)if(!selected.has(p))p.classList.add('omitFromPrint');
     requireValue(getSelection()).removeAllRanges();
     if(!host.desktop)message('');
     if(handout)await prepareHandout(undo);
-    await host.print(range,handout);
+    await host.print([],handout,ask,handout?[]:outlineLabels(scope.map(p=>pages.indexOf(p))));
   }catch{
     message('图片加载失败或超出画布上限，请检查后再导出。');
   }finally{
